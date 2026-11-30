@@ -78,8 +78,8 @@ html[data-theme="light"] {
   --input-bg: #fffdf8;
   --text: #322b20;
   --text-strong: #211a11;
-  --muted: #776b59;
-  --muted-2: #998a73;
+  --muted: #635745;
+  --muted-2: #6b5f4a;
   --line: rgba(111, 82, 35, .15);
   --line-soft: rgba(70, 52, 25, .075);
   --line-strong: rgba(137, 103, 47, .35);

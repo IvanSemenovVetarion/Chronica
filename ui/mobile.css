@@ -73,7 +73,15 @@ body.nav-open { overflow: hidden; }
   }
   .crumb-world { max-width: 150px; }
   .topbar-actions { gap: var(--space-2); }
-  .search-trigger { display: none; }
+  .search-trigger {
+    display: inline-flex;
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+  .search-trigger span, .search-trigger kbd { display: none; }
   .clock { display: none; }
   .page {
     padding: 20px var(--space-4) calc(64px + env(safe-area-inset-bottom, 0px));
@@ -167,6 +175,9 @@ body.nav-open { overflow: hidden; }
   .modal-title { font-size: 24px; }
   .theme-row { padding: 10px; }
   .settings-row { align-items: flex-start; }
+  .settings-grid, .settings-column, .settings-card { min-width: 0; }
+  .language-switch { flex-direction: column; }
+  .language-switch-btn { width: 100%; }
   .map-stage { min-height: 300px; }
 }
 

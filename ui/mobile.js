@@ -6,10 +6,46 @@
     const backdrop = document.getElementById('sidebarBackdrop');
     if (!toggle || !sidebar) return;
 
+    let lastFocus = null;
+
+    function focusables() {
+      return Array.prototype.slice.call(sidebar.querySelectorAll('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')).filter(function (el) {
+        return !el.disabled && el.tabIndex !== -1 && el.getClientRects().length > 0;
+      });
+    }
+
+    function trapFocus(event) {
+      if (event.key !== 'Tab') return;
+      const items = focusables();
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      } else if (!sidebar.contains(document.activeElement)) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
     function setOpen(open) {
       document.body.classList.toggle('nav-open', open);
       sidebar.classList.toggle('is-open', open);
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        lastFocus = document.activeElement;
+        document.addEventListener('keydown', trapFocus, true);
+        const items = focusables();
+        if (items.length) requestAnimationFrame(function () { items[0].focus(); });
+      } else {
+        document.removeEventListener('keydown', trapFocus, true);
+        if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+        lastFocus = null;
+      }
     }
 
     toggle.addEventListener('click', function () {

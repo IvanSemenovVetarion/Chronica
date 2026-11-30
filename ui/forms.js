@@ -453,6 +453,7 @@
     const options = opts || {};
     return '<div class="form-field ' + (options.full ? 'span-full' : '') + '"><label class="field-label" for="fld_' + name + '">' + MF.esc(label) + (options.required ? ' <span class="req">✦</span>' : '') + '</label>' +
       '<input class="input" id="fld_' + name + '" name="' + name + '" type="' + (options.type || 'text') + '" value="' + MF.esc(value || '') + '" placeholder="' + MF.esc(options.placeholder || '') + '"' + (options.required ? ' required' : '') + '>' +
+      (options.errorId ? '<span class="field-error" id="' + options.errorId + '" role="alert" hidden></span>' : '') +
       (options.hint ? '<span class="field-hint">' + MF.esc(options.hint) + '</span>' : '') + '</div>';
   }
 
@@ -614,8 +615,8 @@
   function customFieldRow(field) {
     const item = field || {};
     return '<div class="custom-field-row" data-custom-field-row data-custom-field-id="' + MF.esc(item.id || '') + '">' +
-      '<input class="input custom-field-label" maxlength="40" value="' + MF.esc(item.label || '') + '" placeholder="' + MF.esc(MF.t('Название поля, например «Цветок»')) + '">' +
-      '<input class="input custom-field-value" maxlength="200" value="' + MF.esc(item.value || '') + '" placeholder="' + MF.esc(MF.t('Значение, например «Лаванда»')) + '">' +
+      '<input class="input custom-field-label" maxlength="40" aria-label="Название своего поля" value="' + MF.esc(item.label || '') + '" placeholder="' + MF.esc(MF.t('Название поля, например «Цветок»')) + '">' +
+      '<input class="input custom-field-value" maxlength="200" aria-label="Значение своего поля" value="' + MF.esc(item.value || '') + '" placeholder="' + MF.esc(MF.t('Значение, например «Лаванда»')) + '">' +
       '<button type="button" class="icon-btn is-danger" data-action="remove-custom-field" aria-label="' + MF.esc(MF.t('Удалить поле')) + '">' + MF.icon('i-x') + '</button></div>';
   }
 
@@ -807,13 +808,13 @@
     });
     const show = MF.isCharacterFieldVisible;
     const parts = [];
-    if (show('portrait')) parts.push(imageField(c.portrait, { label: 'Большой портрет', hint: 'Главное изображение героя. Нажмите на превью, чтобы открыть его крупно.' }));
-    if (show('gallery')) parts.push(galleryField(c.gallery, {}));
-    if (show('audio')) parts.push(audioField(c.audio));
-    parts.push(inputField('name', 'Имя', c.name, { required: true, placeholder: 'Например, Эйрик Вельд' }));
+    parts.push(inputField('name', 'Имя', c.name, { required: true, placeholder: 'Например, Эйрик Вельд', errorId: 'fld_name_error' }));
     if (show('title')) parts.push(inputField('title', 'Титул или прозвище', c.title, { placeholder: 'Старший Волк Хеймдаля' }));
     if (show('role')) parts.push(inputField('role', 'Роль в истории', c.role, { placeholder: 'Правитель, ведунья, наёмник…' }));
     if (show('status')) parts.push(selectField('status', 'Статус', c.status, statuses));
+    if (show('portrait')) parts.push(imageField(c.portrait, { label: 'Большой портрет', hint: 'Главное изображение героя. Нажмите на превью, чтобы открыть его крупно.' }));
+    if (show('gallery')) parts.push(galleryField(c.gallery, {}));
+    if (show('audio')) parts.push(audioField(c.audio));
     const origin = [];
     if (show('race')) {
       origin.push(selectField('raceId', 'Раса', c.raceId, races, { hint: 'Список рас ведётся в разделе «Расы».' }));
@@ -849,7 +850,19 @@
       size: 'wide', body: body, footer: formFooter(isEdit, 'Создать персонажа', character),
       formType: 'character', entityId: c.id || ''
     }), '#fld_name');
-    if (overlay) overlay.querySelector('.modal-title').setAttribute('tabindex', '-1');
+    if (overlay) {
+      overlay.querySelector('.modal-title').setAttribute('tabindex', '-1');
+      const nameField = overlay.querySelector('#fld_name');
+      const nameError = overlay.querySelector('#fld_name_error');
+      if (nameField && nameError) {
+        nameField.addEventListener('input', function () {
+          if (String(nameField.value || '').trim()) {
+            nameError.hidden = true;
+            nameField.removeAttribute('aria-invalid');
+          }
+        });
+      }
+    }
   };
 
   MF.openQuickRaceForm = function (form) {
@@ -1714,7 +1727,23 @@
 
     if (type === 'character') {
       const name = valueOf(form, 'name');
-      if (!name) { MF.toast('Имя обязательно', 'Назовите героя, чтобы сохранить запись.', 'error'); return false; }
+      if (!name) {
+        const nameField = form.querySelector('#fld_name');
+        const nameError = form.querySelector('#fld_name_error');
+        if (nameField) {
+          nameField.setAttribute('aria-invalid', 'true');
+          nameField.focus();
+        }
+        if (nameError) {
+          nameError.textContent = 'Введите имя героя — без него запись не сохранится.';
+          nameError.hidden = false;
+        }
+        return false;
+      }
+      const nameFieldOk = form.querySelector('#fld_name');
+      const nameErrorOk = form.querySelector('#fld_name_error');
+      if (nameFieldOk) nameFieldOk.removeAttribute('aria-invalid');
+      if (nameErrorOk) nameErrorOk.hidden = true;
       const existing = isEdit ? MF.getCharacter(id) : null;
       if (isEdit && !existing) return false;
       const fatherId = valueOf(form, 'fatherId');

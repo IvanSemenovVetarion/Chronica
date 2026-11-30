@@ -75,7 +75,6 @@
 
   MF.statCard = function (key, page, icon, label, count, newCount) {
     return '<button class="stat-card" data-nav="' + page + '" title="Открыть раздел «' + MF.esc(label) + '»">' +
-      '<span class="stat-icon">' + MF.icon(icon) + '</span>' +
       '<span class="stat-body"><span class="stat-value">' + count + '</span>' +
       '<span class="stat-label">' + MF.esc(label) + '</span>' +
       '<span class="stat-new ' + (newCount ? '' : 'is-empty') + '">' + (newCount ? '+' + newCount + ' за неделю' : '&nbsp;') + '</span></span>' +
@@ -137,10 +136,6 @@
       '<div class="hero-meta">' +
       (world.currentYear ? '<span>' + MF.icon('i-hourglass') + MF.esc(world.currentYear) + '</span>' : '') +
       (world.era ? '<span>' + MF.esc(world.era) + '</span>' : '') +
-      '<span>' + MF.icon('i-users') + data.characters.length + ' ' + MF.plural(data.characters.length, 'герой', 'героя', 'героев') + '</span>' +
-      '<span>' + MF.icon('i-region') + data.regions.length + ' ' + MF.plural(data.regions.length, 'регион', 'региона', 'регионов') + '</span>' +
-      '<span>' + MF.icon('i-map') + data.locations.length + ' ' + MF.plural(data.locations.length, 'земля', 'земли', 'земель') + '</span>' +
-      '<span>' + MF.icon('i-race') + data.races.length + ' ' + MF.plural(data.races.length, 'раса', 'расы', 'рас') + '</span>' +
       '</div>' +
       '<div class="hero-actions">' + heroAction +
       '<button class="btn btn-ghost btn-lg" data-action="edit-world">' + MF.icon('i-edit') + 'Описать мир</button>' +
@@ -294,7 +289,7 @@
       '<p class="page-subtitle">Собирайте героев, злодеев и случайных путников. Портреты, судьбы и родственные связи складываются в живую историю мира.</p></div>' +
       '<div class="page-head-actions"><button class="btn btn-primary" data-action="new-character">' + MF.icon('i-plus') + 'Новый персонаж</button></div></div>' +
       (hasChars ? '<div class="toolbar"><div class="toolbar-left">' +
-        '<div class="search-field">' + MF.icon('i-search') + '<input id="charSearch" type="search" placeholder="Найти героя…" value="' + MF.esc(MF.state.ui.charSearch) + '" autocomplete="off"></div>' +
+        '<div class="search-field">' + MF.icon('i-search') + '<input id="charSearch" type="search" aria-label="Найти героя" placeholder="Найти героя…" value="' + MF.esc(MF.state.ui.charSearch) + '" autocomplete="off"></div>' +
         '<div class="chip-row">' + chips + '</div></div>' +
         '<div class="toolbar-right"><span class="result-count" id="charResultCount">' + data.characters.length + ' ' + MF.plural(data.characters.length, 'персонаж', 'персонажа', 'персонажей') + '</span></div></div>' : '') +
       (hasChars ? '<div class="card-grid" id="charactersGrid">' + MF.renderCharacterGrid() + '</div>' :
@@ -355,7 +350,7 @@
       '<p class="page-subtitle">От шумных столиц до забытых руин. Локации живут внутри регионов, а каждое место хранит атмосферу, тайны и тех, кто его населяет.</p></div>' +
       '<div class="page-head-actions"><button class="btn btn-primary" data-action="new-location">' + MF.icon('i-plus') + 'Новая локация</button></div></div>' +
       (has ? '<div class="toolbar"><div class="toolbar-left">' +
-        '<div class="search-field">' + MF.icon('i-search') + '<input id="locSearch" type="search" placeholder="Найти локацию…" value="' + MF.esc(MF.state.ui.locSearch) + '"></div>' +
+        '<div class="search-field">' + MF.icon('i-search') + '<input id="locSearch" type="search" aria-label="Найти локацию" placeholder="Найти локацию…" value="' + MF.esc(MF.state.ui.locSearch) + '"></div>' +
         '<select class="select-compact" id="locRegionFilter">' + regionOptionHtml + '</select>' +
         '<select class="select-compact" id="locTypeFilter">' + optionHtml + '</select></div>' +
         '<div class="toolbar-right"><span class="result-count" id="locResultCount">' + data.locations.length + ' ' + MF.plural(data.locations.length, 'место', 'места', 'мест') + '</span></div></div>' : '') +
@@ -404,7 +399,7 @@
       '<div class="page-head"><div class="page-head-main"><div class="eyebrow">Силы мира</div><h1 class="page-title">Фракции</h1>' +
       '<p class="page-subtitle">Дома, ордена, ковены и братства. Здесь у каждой силы есть цель, лидер и цена, которую она готова заплатить.</p></div>' +
       '<div class="page-head-actions"><button class="btn btn-primary" data-action="new-faction">' + MF.icon('i-plus') + 'Новая фракция</button></div></div>' +
-      (has ? '<div class="toolbar"><div class="toolbar-left"><div class="search-field">' + MF.icon('i-search') + '<input id="factionSearch" type="search" placeholder="Найти фракцию…" value="' + MF.esc(MF.state.ui.factionSearch) + '"></div></div>' +
+      (has ? '<div class="toolbar"><div class="toolbar-left"><div class="search-field">' + MF.icon('i-search') + '<input id="factionSearch" type="search" aria-label="Найти фракцию" placeholder="Найти фракцию…" value="' + MF.esc(MF.state.ui.factionSearch) + '"></div></div>' +
         '<div class="toolbar-right"><span class="result-count" id="factionResultCount">' + data.factions.length + ' ' + MF.plural(data.factions.length, 'фракция', 'фракции', 'фракций') + '</span></div></div>' : '') +
       (has ? '<div class="factions-grid" id="factionsGrid">' + MF.renderFactionGrid() + '</div>' :
         '<div class="empty-state"><div class="empty-medallion">' + MF.icon('i-banner') + '</div><h2 class="empty-title">В мире нет сил</h2><p class="empty-text">Создайте первый дом или орден, определите его цели и лидера. Противостояние — топливо для истории.</p><button class="btn btn-primary" data-action="new-faction">' + MF.icon('i-plus') + 'Добавить фракцию</button></div>') +
@@ -452,7 +447,7 @@
       '<div class="page-head"><div class="page-head-main"><div class="eyebrow">Земли и пределы</div><h1 class="page-title">Регионы</h1>' +
       '<p class="page-subtitle">Крупные области мира: королевства, пустоши, священные холмы. Внутри каждого региона живут локации, а силы делят между собой влияние.</p></div>' +
       '<div class="page-head-actions"><button class="btn btn-primary" data-action="new-region">' + MF.icon('i-plus') + 'Новый регион</button></div></div>' +
-      (has ? '<div class="toolbar"><div class="toolbar-left"><div class="search-field">' + MF.icon('i-search') + '<input id="regionSearch" type="search" placeholder="Найти регион…" value="' + MF.esc(MF.state.ui.regionSearch) + '"></div></div>' +
+      (has ? '<div class="toolbar"><div class="toolbar-left"><div class="search-field">' + MF.icon('i-search') + '<input id="regionSearch" type="search" aria-label="Найти регион" placeholder="Найти регион…" value="' + MF.esc(MF.state.ui.regionSearch) + '"></div></div>' +
         '<div class="toolbar-right"><span class="result-count" id="regionResultCount">' + data.regions.length + ' ' + MF.plural(data.regions.length, 'регион', 'региона', 'регионов') + '</span></div></div>' : '') +
       (has ? '<div class="location-grid" id="regionsGrid">' + MF.renderRegionGrid() + '</div>' :
         '<div class="empty-state"><div class="empty-medallion">' + MF.icon('i-region') + '</div><h2 class="empty-title">Мир ещё не разделён</h2><p class="empty-text">Создайте первый регион — королевство, долину или пустошь. Локации и фракции смогут найти в нём свой дом.</p><button class="btn btn-primary" data-action="new-region">' + MF.icon('i-plus') + 'Добавить регион</button></div>') +
@@ -496,7 +491,7 @@
       '<div class="page-head"><div class="page-head-main"><div class="eyebrow">Народы мира</div><h1 class="page-title">Расы</h1>' +
       '<p class="page-subtitle">Смертные, древние, одарённые и звери. Расы задают происхождение героев, их обычаи и то, чем они отличаются друг от друга.</p></div>' +
       '<div class="page-head-actions"><button class="btn btn-primary" data-action="new-race">' + MF.icon('i-plus') + 'Новая раса</button></div></div>' +
-      (has ? '<div class="toolbar"><div class="toolbar-left"><div class="search-field">' + MF.icon('i-search') + '<input id="raceSearch" type="search" placeholder="Найти расу…" value="' + MF.esc(MF.state.ui.raceSearch) + '"></div></div>' +
+      (has ? '<div class="toolbar"><div class="toolbar-left"><div class="search-field">' + MF.icon('i-search') + '<input id="raceSearch" type="search" aria-label="Найти расу" placeholder="Найти расу…" value="' + MF.esc(MF.state.ui.raceSearch) + '"></div></div>' +
         '<div class="toolbar-right"><span class="result-count" id="raceResultCount">' + data.races.length + ' ' + MF.plural(data.races.length, 'раса', 'расы', 'рас') + '</span></div></div>' : '') +
       (has ? '<div class="factions-grid" id="racesGrid">' + MF.renderRaceGrid() + '</div>' :
         '<div class="empty-state"><div class="empty-medallion">' + MF.icon('i-race') + '</div><h2 class="empty-title">Народы ещё не названы</h2><p class="empty-text">Добавьте первую расу: людей, эльфов, детей тумана или кого-то, кого мир ещё не видел.</p><button class="btn btn-primary" data-action="new-race">' + MF.icon('i-plus') + 'Добавить расу</button></div>') +
@@ -553,7 +548,7 @@
       '<p class="page-subtitle">История, магия, религия и сказания. Всё, что делает ваш мир глубже, а решения героев — тяжелее.</p></div>' +
       '<div class="page-head-actions"><button class="btn btn-primary" data-action="new-lore">' + MF.icon('i-plus') + 'Новая статья</button></div></div>' +
       (has ? '<div class="toolbar"><div class="toolbar-left">' +
-        '<div class="search-field">' + MF.icon('i-search') + '<input id="loreSearch" type="search" placeholder="Найти в лоре…" value="' + MF.esc(MF.state.ui.loreSearch) + '"></div>' +
+        '<div class="search-field">' + MF.icon('i-search') + '<input id="loreSearch" type="search" aria-label="Найти в лоре" placeholder="Найти в лоре…" value="' + MF.esc(MF.state.ui.loreSearch) + '"></div>' +
         '<div class="chip-row">' + chips + '</div>' + sourceChips + '</div>' +
         '<div class="toolbar-right"><span class="result-count" id="loreResultCount">' + data.lore.length + ' ' + MF.plural(data.lore.length, 'статья', 'статьи', 'статей') + '</span></div></div>' : '') +
       (has ? '<div class="lore-grid" id="loreGrid">' + MF.renderLoreGrid() + '</div>' :
@@ -616,7 +611,7 @@
       '<p class="page-subtitle">' + MF.t('Книги, повести и хроники, из которых в мир приходят знания. Связывайте статьи лора с их источником.') + '</p></div>' +
       '<div class="page-head-actions"><button class="btn btn-primary" data-action="new-book">' + MF.icon('i-plus') + MF.t('Новый источник') + '</button></div></div>' +
       (has ? '<div class="toolbar"><div class="toolbar-left">' +
-        '<div class="search-field">' + MF.icon('i-search') + '<input id="librarySearch" type="search" placeholder="' + MF.t('Найти источник…') + '" value="' + MF.esc(MF.state.ui.librarySearch || '') + '"></div>' +
+        '<div class="search-field">' + MF.icon('i-search') + '<input id="librarySearch" type="search" aria-label="Найти в библиотеке" placeholder="' + MF.t('Найти источник…') + '" value="' + MF.esc(MF.state.ui.librarySearch || '') + '"></div>' +
         '<div class="chip-row">' + chips + '</div></div>' +
         '<div class="toolbar-right"><span class="result-count" id="libraryResultCount">' + data.books.length + ' ' + MF.plural(data.books.length, 'источник', 'источника', 'источников') + '</span></div></div>' : '') +
       (has ? '<div class="book-grid" id="libraryGrid">' + MF.renderLibraryGrid() + '</div>' :
@@ -849,7 +844,7 @@
       '<p class="page-subtitle">' + MF.esc(MF.LANG === 'en' ? (catalog.descriptionEn || catalog.description || MF.t('Записи этого раздела.')) : (catalog.description || catalog.descriptionEn || MF.t('Записи этого раздела.'))) + '</p></div>' +
       '<div class="page-head-actions"><button class="btn btn-subtle btn-sm" data-action="edit-catalog" data-id="' + MF.esc(catalog.id) + '">' + MF.icon('i-edit') + MF.t('Настроить раздел') + '</button>' +
       '<button class="btn btn-primary" data-action="new-catalog-item" data-catalog-id="' + MF.esc(catalog.id) + '">' + MF.icon('i-plus') + MF.t('Новая запись') + '</button></div></div>' +
-      (has ? '<div class="toolbar"><div class="toolbar-left"><div class="search-field">' + MF.icon('i-search') + '<input id="catalogSearch" type="search" placeholder="' + MF.t('Найти в разделе…') + '" value="' + MF.esc((MF.state.ui.catalogSearch || {})[catalogId] || '') + '"></div></div>' +
+      (has ? '<div class="toolbar"><div class="toolbar-left"><div class="search-field">' + MF.icon('i-search') + '<input id="catalogSearch" type="search" aria-label="Найти в разделе" placeholder="' + MF.t('Найти в разделе…') + '" value="' + MF.esc((MF.state.ui.catalogSearch || {})[catalogId] || '') + '"></div></div>' +
         '<div class="toolbar-right"><span class="result-count" id="catalogResultCount">' + items.length + ' ' + MF.plural(items.length, 'запись', 'записи', 'записей') + '</span></div></div>' : '') +
       (has ? '<div class="catalog-grid" id="catalogGrid">' + MF.renderCatalogGrid(catalogId) + '</div>' :
         '<div class="empty-state"><div class="empty-medallion">' + MF.icon(catalog.icon || 'i-scroll') + '</div><h2 class="empty-title">' + MF.t('Раздел пока пуст') + '</h2>' +

@@ -155,7 +155,7 @@
       '<p class="page-subtitle">Сцены, догадки и обрывки диалогов. Всё, что пока не стало каноном, но уже просится на страницу.</p></div>' +
       '<div class="page-head-actions"><button class="btn btn-primary" data-action="new-note">' + MF.icon('i-plus') + 'Новая заметка</button></div></div>' +
       (has ? '<div class="toolbar"><div class="toolbar-left">' +
-        '<div class="search-field">' + MF.icon('i-search') + '<input id="notesSearch" type="search" placeholder="Найти заметку…" value="' + MF.esc(MF.state.ui.notesSearch) + '" autocomplete="off"></div>' +
+        '<div class="search-field">' + MF.icon('i-search') + '<input id="notesSearch" type="search" aria-label="Найти заметку" placeholder="Найти заметку…" value="' + MF.esc(MF.state.ui.notesSearch) + '" autocomplete="off"></div>' +
         '<div class="chip-row"><button class="chip ' + (MF.state.ui.notesFilter === 'all' ? 'active' : '') + '" data-notes-filter="all">Все <span class="count">' + data.notes.length + '</span></button>' +
         '<button class="chip ' + (MF.state.ui.notesFilter === 'pinned' ? 'active' : '') + '" data-notes-filter="pinned">' + MF.icon('i-pin') + 'Закреплённые <span class="count">' + pinned + '</span></button></div>' +
         '</div><div class="toolbar-right"><span class="result-count" id="notesResultCount">' + MF.filteredNotes().length + ' ' + MF.plural(MF.filteredNotes().length, 'заметка', 'заметки', 'заметок') + '</span></div></div>' : '') +
@@ -231,7 +231,7 @@
           '<span class="pattern-option-copy"><strong>' + MF.esc(MF.t(pattern.label)) + '</strong><small>' + MF.esc(MF.t(pattern.hint)) + '</small></span></button>';
       }).join('') + '</div>' +
       '<div class="settings-subhead">Масштаб интерфейса</div>' +
-      '<div class="ui-scale-row"><input type="range" id="uiScale" min="70" max="160" step="5" value="' + MF.getUiScale() + '"><output id="uiScaleValue">' + MF.getUiScale() + '%</output>' +
+      '<div class="ui-scale-row"><input type="range" id="uiScale" aria-label="Масштаб интерфейса" min="70" max="160" step="5" value="' + MF.getUiScale() + '"><output id="uiScaleValue">' + MF.getUiScale() + '%</output>' +
       '<button class="btn btn-subtle btn-sm" data-action="reset-ui-scale">100%</button></div>' +
       '<p class="field-hint">Подходит для разных мониторов: 80–95% — компактнее, 110–130% — крупнее.</p>' +
       '<div class="settings-subhead">Шрифт</div>' +
@@ -248,7 +248,7 @@
       '<div class="custom-font-tools"><button class="btn btn-soft btn-sm" data-action="upload-font">' + MF.icon('i-font') + 'Загрузить свой шрифт</button>' +
       '<span class="field-hint">TTF, OTF, WOFF или WOFF2 · до 20 МБ. Для кириллицы проверьте поддержку в шрифте.</span></div>' +
       '<div class="settings-subhead">Название программы</div>' +
-      '<div class="app-name-row"><input class="input" id="appNameInput" value="' + MF.esc(MF.getAppName()) + '" maxlength="48" placeholder="Chronica"><button class="btn btn-soft btn-sm" data-action="save-app-name">' + MF.icon('i-check') + 'Сохранить</button></div>' +
+      '<div class="app-name-row"><input class="input" id="appNameInput" aria-label="Название программы" value="' + MF.esc(MF.getAppName()) + '" maxlength="48" placeholder="Chronica"><button class="btn btn-soft btn-sm" data-action="save-app-name">' + MF.icon('i-check') + 'Сохранить</button></div>' +
       '<p class="field-hint">Название меняется в шапке, на заставке и в заголовке окна. Технические папки и ярлыки остаются прежними.</p></section>' +
 
       '<section class="panel settings-card"><div class="section-heading"><h2 class="section-title">' + MF.icon('i-sparkles') + 'Жанр и стиль</h2><span class="section-kicker">Настроение мира</span></div>' +
@@ -361,7 +361,7 @@
       '<section class="panel settings-card sync-card"><div class="section-heading"><h2 class="section-title">' + MF.icon('i-link') + 'Совместная работа</h2><span class="section-kicker">Общая папка</span></div>' +
       '<p class="settings-description">Выберите папку, которую синхронизирует Яндекс Диск, Google Drive или OneDrive. Каждый участник работает со своей копией, а Chronica объединяет изменения по времени записи.</p>' +
       '<div class="sync-status" id="syncStatus">Не подключено</div>' +
-      '<div class="sync-folder-row"><input class="input" id="syncFolderInput" readonly placeholder="Папка не выбрана"><button class="btn btn-soft btn-sm" data-action="choose-sync-folder">' + MF.icon('i-folder') + 'Выбрать</button></div>' +
+      '<div class="sync-folder-row"><input class="input" id="syncFolderInput" aria-label="Папка общей работы" readonly placeholder="Папка не выбрана"><button class="btn btn-soft btn-sm" data-action="choose-sync-folder">' + MF.icon('i-folder') + 'Выбрать</button></div>' +
       '<div class="sync-grid"><div class="form-field"><label class="field-label" for="syncNameInput">Ваше имя в команде</label><input class="input" id="syncNameInput" maxlength="40" placeholder="Например, Анна"></div>' +
       '<label class="toggle-line sync-auto"><span class="toggle-line-copy"><strong>Автосинхронизация</strong><span>Проверять общую папку каждые 20 секунд.</span></span><span class="switch"><input type="checkbox" id="syncAutoInput" checked><span class="switch-track"></span></span></label>' +
       '<label class="toggle-line sync-auto"><span class="toggle-line-copy"><strong>Копировать изображения, аудио и шрифты</strong><span>Файлы будут складываться в ChronicaAssets. Это может увеличить размер облачной папки.</span></span><span class="switch"><input type="checkbox" id="syncAssetsInput" checked><span class="switch-track"></span></span></label></div>' +
@@ -382,7 +382,7 @@
       '<section class="panel settings-card update-card"><div class="section-heading"><h2 class="section-title">' + MF.icon('i-refresh') + 'Обновления</h2><span class="section-kicker">GitHub Releases</span></div>' +
       '<p class="settings-description">Chronica проверяет последний релиз в вашем GitHub-репозитории и может скачать установщик обновления. Репозиторий и релизы должны быть публичными.</p>' +
       '<div class="update-current">Текущая версия: <strong id="updateCurrentVersion">v' + MF.esc(MF.VERSION) + '</strong></div>' +
-      '<div class="github-row"><input class="input" id="githubRepoInput" value="' + MF.esc((MF.state.info && MF.state.info.githubRepo) || 'IvanSemenovVetarion/Chronica') + '" placeholder="владелец/репозиторий"><button class="btn btn-subtle btn-sm" data-action="save-github">' + MF.icon('i-check') + 'Сохранить</button></div>' +
+      '<div class="github-row"><input class="input" id="githubRepoInput" aria-label="GitHub-репозиторий" value="' + MF.esc((MF.state.info && MF.state.info.githubRepo) || 'IvanSemenovVetarion/Chronica') + '" placeholder="владелец/репозиторий"><button class="btn btn-subtle btn-sm" data-action="save-github">' + MF.icon('i-check') + 'Сохранить</button></div>' +
       '<div class="update-actions"><button class="btn btn-soft btn-sm" data-action="check-updates">' + MF.icon('i-refresh') + 'Проверить обновления</button>' +
       '<button class="btn btn-subtle btn-sm" data-action="open-github">' + MF.icon('i-external') + 'GitHub</button>' +
       '<button class="btn btn-primary btn-sm is-hidden" id="updateDownloadBtn" data-action="download-update">' + MF.icon('i-download') + 'Скачать обновление</button></div>' +
