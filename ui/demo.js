@@ -751,7 +751,38 @@
       { id: 'a7', kind: 'update', entityType: 'world', entityId: '', title: 'Обновлён профиль мира', at: ago(6 * 24 * 60, now) }
     ];
 
-    return {
+    const demoDates = {
+      ch_eirik: { birthYear: 1145, birthMonth: 5, birthDay: 12, deathYear: 1212, deathMonth: 11, deathDay: 3, height: '188 см', weight: '86 кг', build: 'Крупное, тяжёлое', eyes: 'Серые, как зимнее небо', hair: 'Седые, коротко стриженные', skin: 'Обветренная, со шрамом на скуле', distinguishing: 'Шрам через левую бровь, волчья татуировка на запястье', voice: 'Низкий, хриплый, говорит негромко', attire: 'Волчья шуба, кожаные наручи, кольцо дома', birthplace: 'Хеймдаль', occupation: 'Конунг', faith: 'Старые боги', languages: 'Всеобщий, северный' },
+      ch_marena: { birthYear: 1154, birthMonth: 2, birthDay: 20, deathYear: 1212, deathMonth: 11, deathDay: 9, height: '170 см', weight: '61 кг', build: 'Сухое, прямое', eyes: 'Зелёные', hair: 'Серебристо-русые, заплетённые в косу', skin: 'Бледная', distinguishing: 'Родинка над правой бровью', voice: 'Тихий, ровный', attire: 'Тёмное шерстяное платье, медные обереги', birthplace: 'Дом Вельд', occupation: 'Травница и хранительница очага', faith: 'Старые боги', languages: 'Всеобщий, северный, травяной шёпот' },
+      ch_dagmar: { birthYear: 1174, birthMonth: 8, birthDay: 3, height: '192 см', weight: '91 кг', build: 'Мощное, широкоплечее', eyes: 'Серые', hair: 'Тёмно-русые, до плеч', skin: 'Загорелая', distinguishing: 'Рассечённая правая бровь', voice: 'Гулкий', attire: 'Кольчуга, меховой плащ, топор на поясе', birthplace: 'Хеймдаль', occupation: 'Военный вождь', faith: 'Старые боги', languages: 'Всеобщий, северный' },
+      ch_kai: { birthYear: 1198, birthMonth: 3, birthDay: 17, height: '178 см', weight: '70 кг', build: 'Юношеское, ещё не раздавшееся', eyes: 'Светло-голубые', hair: 'Тёмные, непослушные', skin: 'Светлая', distinguishing: 'Кривой зуб, шрам на ладони', voice: 'Ломающийся', attire: 'Отцовский плащ не по росту', birthplace: 'Хеймдаль', occupation: 'Наследник', faith: 'Старые боги', languages: 'Всеобщий, северный' },
+      ch_ingrid: { birthYear: 1184, birthMonth: 1, birthDay: 30, height: '168 см', weight: '58 кг', build: 'Лёгкое', eyes: 'Зелёные с золотыми искрами', hair: 'Чёрные, гладкие', skin: 'Смуглая', distinguishing: 'Знак тумана на внутренней стороне запястья', voice: 'Мелодичный, с хрипотцой', attire: 'Серые слоистые одежды, серебряные подвески', birthplace: 'Туманная долина', occupation: 'Провидица', faith: 'Туман', languages: 'Всеобщий, северный, язык тумана' },
+      ch_halla: { birthYear: 1180, birthMonth: 6, birthDay: 24, height: '175 см', weight: '64 кг', build: 'Жилистое, ловкое', eyes: 'Янтарные', hair: 'Рыжие, стриженные неровно', skin: 'Веснушчатая', distinguishing: 'Ожог на левом предплечье', voice: 'Звонкий', attire: 'Кожаный доспех, зелёный плащ, лук', birthplace: 'Восточные врата', occupation: 'Хранительница врат', faith: 'Старые боги', languages: 'Всеобщий, северный' },
+      ch_brann: { birthYear: 1183, birthMonth: 10, birthDay: 2, height: '185 см', weight: '80 кг', build: 'Крепкое', eyes: 'Карие', hair: 'Тёмно-каштановые', skin: 'Смуглая', distinguishing: 'Татуировка ворона на шее', voice: 'Спокойный, насмешливый', attire: 'Чёрный камзол, перчатки без пальцев', birthplace: 'Пепельный тракт', occupation: 'Мечник без знамени', faith: 'Никакой', languages: 'Всеобщий, воровской жаргон' },
+      ch_liora: { birthYear: 1201, birthMonth: 4, birthDay: 11, height: '150 см', weight: '41 кг', build: 'Хрупкое', eyes: 'Серые', hair: 'Светло-русые, до пояса', skin: 'Очень бледная', distinguishing: 'Всегда носит лунный камень', voice: 'Шёпот', attire: 'Белое платье, тёплая накидка', birthplace: 'Дом Вельд', occupation: 'Дочь тихой луны', faith: 'Луна', languages: 'Всеобщий, северный' },
+      ch_eira: { birthYear: 1204, birthMonth: 9, birthDay: 5, height: '145 см', weight: '37 кг', build: 'Маленькое, быстрое', eyes: 'Зелёные', hair: 'Рыжие, растрёпанные', skin: 'Веснушчатая', distinguishing: 'Царапина на подбородке', voice: 'Тонкий, звонкий', attire: 'Короткая куртка, большие сапоги', birthplace: 'Вересковые пустоши', occupation: 'Следопыт', faith: 'Старые боги', languages: 'Всеобщий, северный' },
+      ch_askel: { birthYear: 1168, birthMonth: 12, birthDay: 14, height: '180 см', weight: '76 кг', build: 'Сухое, военное', eyes: 'Тёмные', hair: 'Седые, длинные', skin: 'Испещрена старыми шрамами', distinguishing: 'Пепельный орден на груди', voice: 'Ровный, усталый', attire: 'Серый плащ ордена, посох', birthplace: 'Пепельный монастырь', occupation: 'Голос Пепельного ордена', faith: 'Пепел', languages: 'Всеобщий, литургический' }
+    };
+    characters.forEach(function (character) { Object.assign(character, demoDates[character.id] || {}); });
+    const demoEventDates = {
+      ev_first_fire: { month: 3, day: 14 },
+      ev_eirik: { month: 5, day: 12 },
+      ev_war_gates: { month: 6, day: 6 },
+      ev_marena: { month: 11, day: 9 },
+      ev_coronation: { month: 4, day: 2 },
+      ev_kai: { month: 3, day: 17 },
+      ev_moon: { month: 11, day: 21 }
+    };
+    events.forEach(function (event) { Object.assign(event, demoEventDates[event.id] || {}); });
+    const relations = [
+      { id: 'rel_eirik_askel', fromId: 'ch_eirik', toId: 'ch_askel', type: 'friend', note: 'Старые союзники, но каждый помнит свою цену.' },
+      { id: 'rel_dagmar_askel', fromId: 'ch_dagmar', toId: 'ch_askel', type: 'enemy', note: 'Пепельный орден не признал новую корону.' },
+      { id: 'rel_askel_ingrid', fromId: 'ch_askel', toId: 'ch_ingrid', type: 'mentor', note: 'Учил её читать пепел, пока она не ушла к туману.' },
+      { id: 'rel_brann_dagmar', fromId: 'ch_brann', toId: 'ch_dagmar', type: 'debt', note: 'Долг крови за Ледяной лес.' },
+      { id: 'rel_halla_brann', fromId: 'ch_halla', toId: 'ch_brann', type: 'rival', note: 'Соперники в совете и в бою.' },
+      { id: 'rel_kai_liora', fromId: 'ch_kai', toId: 'ch_liora', type: 'friend', note: 'Друг детства, которому он доверяет больше, чем совету.' },
+      { id: 'rel_marena_ingrid', fromId: 'ch_marena', toId: 'ch_ingrid', type: 'ally', note: 'Травница и провидица понимают друг друга без слов.' }
+    ];    return {
       version: 1,
       world: {
         name: 'Вереск и Пепел',
@@ -762,6 +793,21 @@
         currentYear: '1212 год Т.Э.',
         cover: '',
         isDemo: true,
+        calendar: {
+          months: [],
+          eras: [
+            { name: 'Эпоха Рассвета', startYear: -9999, endYear: -1 },
+            { name: 'Третья эра', startYear: 0, endYear: '' }
+          ],
+          moons: [{ name: 'Серебряная', period: 29, offset: 3, color: '#c9d4e6' }],
+          seasons: [
+            { name: 'Весна', month: 3, day: 1 },
+            { name: 'Лето', month: 6, day: 1 },
+            { name: 'Осень', month: 9, day: 1 },
+            { name: 'Зима', month: 12, day: 1 }
+          ],
+          holidays: [{ id: 'hol_first_fire', name: 'Ночь Первого Огня', month: 3, day: 14 }]
+        },
         createdAt: createdWorld,
         updatedAt: ago(6 * 24 * 60, now)
       },
@@ -773,13 +819,53 @@
       lore,
       events,
       notes,
+      relations,
+      dndSheets: [
+        {
+          id: 'dnd_goblin_scout', name: 'Гоблин-разведчик', edition: '5e', className: 'Плут', subclass: '', level: 2,
+          species: 'Гоблин', background: 'Беглец', alignment: 'Нейтральный', abilities: { str: 8, dex: 14, con: 10, int: 10, wis: 8, cha: 8 },
+          saves: [], skills: ['stealth', 'perception'], ac: 13, hpMax: 7, hpCurrent: 7, speed: 30, hitDice: 'd6',
+          equipment: 'Кинжал, короткий лук', spells: '', features: 'Скрытность, тёмное зрение', notes: 'Разведчик у Северного моста.'
+        }
+      ],
       activity
     };
   };
 
   MF.createBlankData = function createBlankData(worldName) {
     const now = new Date().toISOString();
-    return {
+    const demoDates = {
+      ch_eirik: { birthYear: 1145, birthMonth: 5, birthDay: 12, deathYear: 1212, deathMonth: 11, deathDay: 3, height: '188 см', weight: '86 кг', build: 'Крупное, тяжёлое', eyes: 'Серые, как зимнее небо', hair: 'Седые, коротко стриженные', skin: 'Обветренная, со шрамом на скуле', distinguishing: 'Шрам через левую бровь, волчья татуировка на запястье', voice: 'Низкий, хриплый, говорит негромко', attire: 'Волчья шуба, кожаные наручи, кольцо дома', birthplace: 'Хеймдаль', occupation: 'Конунг', faith: 'Старые боги', languages: 'Всеобщий, северный' },
+      ch_marena: { birthYear: 1154, birthMonth: 2, birthDay: 20, deathYear: 1212, deathMonth: 11, deathDay: 9, height: '170 см', weight: '61 кг', build: 'Сухое, прямое', eyes: 'Зелёные', hair: 'Серебристо-русые, заплетённые в косу', skin: 'Бледная', distinguishing: 'Родинка над правой бровью', voice: 'Тихий, ровный', attire: 'Тёмное шерстяное платье, медные обереги', birthplace: 'Дом Вельд', occupation: 'Травница и хранительница очага', faith: 'Старые боги', languages: 'Всеобщий, северный, травяной шёпот' },
+      ch_dagmar: { birthYear: 1174, birthMonth: 8, birthDay: 3, height: '192 см', weight: '91 кг', build: 'Мощное, широкоплечее', eyes: 'Серые', hair: 'Тёмно-русые, до плеч', skin: 'Загорелая', distinguishing: 'Рассечённая правая бровь', voice: 'Гулкий', attire: 'Кольчуга, меховой плащ, топор на поясе', birthplace: 'Хеймдаль', occupation: 'Военный вождь', faith: 'Старые боги', languages: 'Всеобщий, северный' },
+      ch_kai: { birthYear: 1198, birthMonth: 3, birthDay: 17, height: '178 см', weight: '70 кг', build: 'Юношеское, ещё не раздавшееся', eyes: 'Светло-голубые', hair: 'Тёмные, непослушные', skin: 'Светлая', distinguishing: 'Кривой зуб, шрам на ладони', voice: 'Ломающийся', attire: 'Отцовский плащ не по росту', birthplace: 'Хеймдаль', occupation: 'Наследник', faith: 'Старые боги', languages: 'Всеобщий, северный' },
+      ch_ingrid: { birthYear: 1184, birthMonth: 1, birthDay: 30, height: '168 см', weight: '58 кг', build: 'Лёгкое', eyes: 'Зелёные с золотыми искрами', hair: 'Чёрные, гладкие', skin: 'Смуглая', distinguishing: 'Знак тумана на внутренней стороне запястья', voice: 'Мелодичный, с хрипотцой', attire: 'Серые слоистые одежды, серебряные подвески', birthplace: 'Туманная долина', occupation: 'Провидица', faith: 'Туман', languages: 'Всеобщий, северный, язык тумана' },
+      ch_halla: { birthYear: 1180, birthMonth: 6, birthDay: 24, height: '175 см', weight: '64 кг', build: 'Жилистое, ловкое', eyes: 'Янтарные', hair: 'Рыжие, стриженные неровно', skin: 'Веснушчатая', distinguishing: 'Ожог на левом предплечье', voice: 'Звонкий', attire: 'Кожаный доспех, зелёный плащ, лук', birthplace: 'Восточные врата', occupation: 'Хранительница врат', faith: 'Старые боги', languages: 'Всеобщий, северный' },
+      ch_brann: { birthYear: 1183, birthMonth: 10, birthDay: 2, height: '185 см', weight: '80 кг', build: 'Крепкое', eyes: 'Карие', hair: 'Тёмно-каштановые', skin: 'Смуглая', distinguishing: 'Татуировка ворона на шее', voice: 'Спокойный, насмешливый', attire: 'Чёрный камзол, перчатки без пальцев', birthplace: 'Пепельный тракт', occupation: 'Мечник без знамени', faith: 'Никакой', languages: 'Всеобщий, воровской жаргон' },
+      ch_liora: { birthYear: 1201, birthMonth: 4, birthDay: 11, height: '150 см', weight: '41 кг', build: 'Хрупкое', eyes: 'Серые', hair: 'Светло-русые, до пояса', skin: 'Очень бледная', distinguishing: 'Всегда носит лунный камень', voice: 'Шёпот', attire: 'Белое платье, тёплая накидка', birthplace: 'Дом Вельд', occupation: 'Дочь тихой луны', faith: 'Луна', languages: 'Всеобщий, северный' },
+      ch_eira: { birthYear: 1204, birthMonth: 9, birthDay: 5, height: '145 см', weight: '37 кг', build: 'Маленькое, быстрое', eyes: 'Зелёные', hair: 'Рыжие, растрёпанные', skin: 'Веснушчатая', distinguishing: 'Царапина на подбородке', voice: 'Тонкий, звонкий', attire: 'Короткая куртка, большие сапоги', birthplace: 'Вересковые пустоши', occupation: 'Следопыт', faith: 'Старые боги', languages: 'Всеобщий, северный' },
+      ch_askel: { birthYear: 1168, birthMonth: 12, birthDay: 14, height: '180 см', weight: '76 кг', build: 'Сухое, военное', eyes: 'Тёмные', hair: 'Седые, длинные', skin: 'Испещрена старыми шрамами', distinguishing: 'Пепельный орден на груди', voice: 'Ровный, усталый', attire: 'Серый плащ ордена, посох', birthplace: 'Пепельный монастырь', occupation: 'Голос Пепельного ордена', faith: 'Пепел', languages: 'Всеобщий, литургический' }
+    };
+    characters.forEach(function (character) { Object.assign(character, demoDates[character.id] || {}); });
+    const demoEventDates = {
+      ev_first_fire: { month: 3, day: 14 },
+      ev_eirik: { month: 5, day: 12 },
+      ev_war_gates: { month: 6, day: 6 },
+      ev_marena: { month: 11, day: 9 },
+      ev_coronation: { month: 4, day: 2 },
+      ev_kai: { month: 3, day: 17 },
+      ev_moon: { month: 11, day: 21 }
+    };
+    events.forEach(function (event) { Object.assign(event, demoEventDates[event.id] || {}); });
+    const relations = [
+      { id: 'rel_eirik_askel', fromId: 'ch_eirik', toId: 'ch_askel', type: 'friend', note: 'Старые союзники, но каждый помнит свою цену.' },
+      { id: 'rel_dagmar_askel', fromId: 'ch_dagmar', toId: 'ch_askel', type: 'enemy', note: 'Пепельный орден не признал новую корону.' },
+      { id: 'rel_askel_ingrid', fromId: 'ch_askel', toId: 'ch_ingrid', type: 'mentor', note: 'Учил её читать пепел, пока она не ушла к туману.' },
+      { id: 'rel_brann_dagmar', fromId: 'ch_brann', toId: 'ch_dagmar', type: 'debt', note: 'Долг крови за Ледяной лес.' },
+      { id: 'rel_halla_brann', fromId: 'ch_halla', toId: 'ch_brann', type: 'rival', note: 'Соперники в совете и в бою.' },
+      { id: 'rel_kai_liora', fromId: 'ch_kai', toId: 'ch_liora', type: 'friend', note: 'Друг детства, которому он доверяет больше, чем совету.' },
+      { id: 'rel_marena_ingrid', fromId: 'ch_marena', toId: 'ch_ingrid', type: 'ally', note: 'Травница и провидица понимают друг друга без слов.' }
+    ];    return {
       version: 1,
       world: {
         name: worldName || 'Мой мир',

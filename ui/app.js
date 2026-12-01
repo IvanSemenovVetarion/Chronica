@@ -5,7 +5,7 @@
   'use strict';
   const MF = window.MF = window.MF || {};
 
-  MF.VERSION = '2.0.1';
+  MF.VERSION = '2.1.0';
   MF.EDITION = 'standard';
   try {
     const editionParam = new URLSearchParams(window.location.search || '').get('edition');
@@ -38,7 +38,10 @@
     map: 'Карта мира',
     dnd: 'D&D',
     timeline: 'Хронология',
+    calendar: 'Календарь',
     tree: 'Древо рода',
+    relations: 'Связи',
+    rpg: 'НРИ',
     notes: 'Заметки',
     settings: 'Настройки'
   };
@@ -56,6 +59,16 @@
     other: { label: 'Другое', icon: 'i-more', cls: 'other' }
   };
   MF.LORE_CATEGORIES = ['История', 'Магия', 'Религия', 'Артефакты', 'Бестиарий', 'Культура', 'География', 'Персоналии', 'Другое'];
+  MF.RELATION_TYPES = {
+    friend: { label: 'Друг', icon: 'i-users', color: '#7fac8d', symmetric: true },
+    enemy: { label: 'Враг', icon: 'i-swords', color: '#cd7d72', symmetric: true },
+    ally: { label: 'Союзник', icon: 'i-shield', color: '#7fa8c4', symmetric: true },
+    rival: { label: 'Соперник', icon: 'i-swords', color: '#c5a15f', symmetric: true },
+    love: { label: 'Любовь', icon: 'i-heart', color: '#c98b9b', symmetric: true },
+    mentor: { label: 'Наставник', icon: 'i-book', color: '#b7a0d6', directed: true },
+    student: { label: 'Ученик', icon: 'i-feather', color: '#b7a0d6', directed: true },
+    debt: { label: 'Долг', icon: 'i-scroll', color: '#b58a43', directed: true }
+  };
   MF.BOOK_TYPES = ['Книга', 'Повесть', 'Рассказ', 'Сага', 'Цикл', 'Дневник', 'Хроника', 'Миф', 'Сборник', 'Другое'];
   MF.LOCATION_TYPES = ['Столица', 'Город', 'Крепость', 'Деревня', 'Долина', 'Лес', 'Горы', 'Пустошь', 'Озеро', 'Море', 'Остров', 'Руина', 'Святилище', 'Портал', 'Другое'];
   MF.FACTION_TYPES = ['Королевский дом', 'Знатный род', 'Тайный орден', 'Религиозный орден', 'Гильдия', 'Наёмное братство', 'Ковен', 'Племя', 'Союз', 'Другое'];
@@ -76,12 +89,31 @@
     { key: 'race', label: 'Раса и народ' },
     { key: 'gender', label: 'Пол' },
     { key: 'age', label: 'Возраст' },
+    { key: 'birth', label: 'Дата рождения' },
+    { key: 'death', label: 'Дата смерти' },
+    { key: 'birthplace', label: 'Место рождения' },
+    { key: 'occupation', label: 'Занятие' },
+    { key: 'faith', label: 'Вера' },
+    { key: 'languages', label: 'Языки' },
+    { key: 'height', label: 'Рост' },
+    { key: 'weight', label: 'Вес' },
+    { key: 'build', label: 'Телосложение' },
+    { key: 'eyes', label: 'Цвет глаз' },
+    { key: 'hair', label: 'Цвет волос' },
+    { key: 'skin', label: 'Кожа' },
+    { key: 'distinguishing', label: 'Особые приметы' },
+    { key: 'voice', label: 'Голос' },
+    { key: 'attire', label: 'Одежда и стиль' },
     { key: 'faction', label: 'Фракция' },
     { key: 'location', label: 'Локация' },
     { key: 'quote', label: 'Цитата' },
     { key: 'description', label: 'История' },
     { key: 'personality', label: 'Характер' },
     { key: 'appearance', label: 'Внешность' },
+    { key: 'fears', label: 'Страхи' },
+    { key: 'goals', label: 'Цели' },
+    { key: 'secret', label: 'Тайна' },
+    { key: 'habits', label: 'Привычки' },
     { key: 'palette', label: 'Палитра образа' },
     { key: 'tags', label: 'Метки' },
     { key: 'family', label: 'Семья' },
@@ -463,7 +495,10 @@
     { page: 'lore', group: 'chronicle', label: 'Лор', icon: 'i-book' },
     { page: 'library', group: 'chronicle', label: 'Библиотека', icon: 'i-scroll' },
     { page: 'timeline', group: 'chronicle', label: 'Хронология', icon: 'i-hourglass' },
+    { page: 'calendar', group: 'chronicle', label: 'Календарь', icon: 'i-calendar' },
     { page: 'tree', group: 'chronicle', label: 'Древо', icon: 'i-tree' },
+    { page: 'relations', group: 'chronicle', label: 'Связи', icon: 'i-link' },
+    { page: 'rpg', group: 'workshop', label: 'НРИ', icon: 'i-shield', rpgOnly: true },
     { page: 'dnd', group: 'workshop', label: 'D&D', icon: 'i-shield', edition: 'dnd' },
     { page: 'notes', group: 'workshop', label: 'Заметки', icon: 'i-feather' }
   ];
@@ -722,7 +757,7 @@
     MF.CORE_NAV_ITEMS.forEach(function (item) {
       const button = MF.$('.nav-item[data-nav="' + item.page + '"]');
       if (!button) return;
-      const unavailable = item.edition && item.edition !== MF.EDITION;
+      const unavailable = (item.edition && item.edition !== MF.EDITION) || (item.rpgOnly && !MF.rpgEnabled());
       button.hidden = unavailable || hidden.indexOf(item.page) !== -1;
     });
   };
@@ -1215,12 +1250,90 @@
     world.isDemo = !!world.isDemo;
     world.createdAt = world.createdAt || now;
     world.updatedAt = world.updatedAt || now;
-    ['characters', 'regions', 'races', 'locations', 'factions', 'lore', 'books', 'catalogs', 'catalogItems', 'dndSheets', 'events', 'notes', 'activity', 'tombstones'].forEach(function (key) {
+    ['characters', 'regions', 'races', 'locations', 'factions', 'lore', 'books', 'catalogs', 'catalogItems', 'dndSheets', 'events', 'notes', 'trees', 'relations', 'activity', 'tombstones'].forEach(function (key) {
       if (!Array.isArray(out[key])) out[key] = [];
     });
     out.tombstones = out.tombstones.filter(function (item) {
       return item && item.type && item.id && item.at;
     }).slice(0, 1000);
+
+    world.calendar = world.calendar && typeof world.calendar === 'object' ? world.calendar : {};
+    const calendar = world.calendar;
+    calendar.months = (Array.isArray(calendar.months) ? calendar.months : []).map(function (month, index) {
+      if (!month || typeof month !== 'object') return null;
+      const name = String(month.name || '').trim();
+      const days = Math.round(Number(month.days));
+      if (!name || !Number.isFinite(days)) return null;
+      return { name: name, days: Math.max(1, Math.min(400, days)) };
+    }).filter(Boolean);
+    calendar.eras = (Array.isArray(calendar.eras) ? calendar.eras : []).map(function (era, index) {
+      if (!era || typeof era !== 'object') return null;
+      const name = String(era.name || '').trim();
+      const startYear = Math.round(Number(era.startYear));
+      if (!name || !Number.isFinite(startYear)) return null;
+      const endYear = era.endYear === '' || era.endYear === null || era.endYear === undefined ? '' : Math.round(Number(era.endYear));
+      return { name: name, startYear: startYear, endYear: Number.isFinite(endYear) ? endYear : '' };
+    }).filter(Boolean);
+    calendar.moons = (Array.isArray(calendar.moons) ? calendar.moons : []).map(function (moon, index) {
+      if (!moon || typeof moon !== 'object') return null;
+      const name = String(moon.name || '').trim();
+      const period = Math.round(Number(moon.period));
+      if (!name || !Number.isFinite(period)) return null;
+      return {
+        name: name,
+        period: Math.max(1, Math.min(1000, period)),
+        offset: Math.round(Number(moon.offset) || 0),
+        color: /^#[0-9a-fA-F]{6}$/.test(String(moon.color || '')) ? String(moon.color).toUpperCase() : '#c5a15f'
+      };
+    }).filter(Boolean);
+    calendar.seasons = (Array.isArray(calendar.seasons) ? calendar.seasons : []).map(function (season, index) {
+      if (!season || typeof season !== 'object') return null;
+      const name = String(season.name || '').trim();
+      const month = Math.round(Number(season.month));
+      const day = Math.round(Number(season.day));
+      if (!name || !(month >= 1) || !(day >= 1)) return null;
+      return { name: name, month: month, day: day };
+    }).filter(Boolean);
+    calendar.holidays = (Array.isArray(calendar.holidays) ? calendar.holidays : []).map(function (holiday, index) {
+      if (!holiday || typeof holiday !== 'object') return null;
+      const name = String(holiday.name || '').trim();
+      const month = Math.round(Number(holiday.month));
+      const day = Math.round(Number(holiday.day));
+      if (!name || !(month >= 1) || !(day >= 1)) return null;
+      return { id: holiday.id || MF.uid('hol'), name: name, month: month, day: day };
+    }).filter(Boolean);
+
+    out.rpg = out.rpg && typeof out.rpg === 'object' ? out.rpg : {};
+    out.rpg.encounter = out.rpg.encounter && typeof out.rpg.encounter === 'object' ? out.rpg.encounter : {};
+    out.rpg.encounter.round = Math.max(1, Math.round(Number(out.rpg.encounter.round) || 1));
+    out.rpg.encounter.turn = Math.max(0, Math.round(Number(out.rpg.encounter.turn) || 0));
+    out.rpg.encounter.combatants = (Array.isArray(out.rpg.encounter.combatants) ? out.rpg.encounter.combatants : []).map(function (fighter) {
+      if (!fighter || typeof fighter !== 'object') return null;
+      const name = String(fighter.name || '').trim();
+      if (!name) return null;
+      return {
+        id: fighter.id || MF.uid('cb'),
+        name: name,
+        initiative: Math.round(Number(fighter.initiative) || 0),
+        hp: Math.round(Number(fighter.hp) || 0),
+        maxHp: Math.round(Number(fighter.maxHp) || 0),
+        note: String(fighter.note || '')
+      };
+    }).filter(Boolean);
+    out.rpg.sessions = (Array.isArray(out.rpg.sessions) ? out.rpg.sessions : []).map(function (session) {
+      if (!session || typeof session !== 'object') return null;
+      const title = String(session.title || '').trim();
+      if (!title) return null;
+      return {
+        id: session.id || MF.uid('sess'),
+        title: title,
+        date: String(session.date || ''),
+        summary: String(session.summary || ''),
+        notes: String(session.notes || ''),
+        createdAt: session.createdAt || now,
+        updatedAt: session.updatedAt || session.createdAt || now
+      };
+    }).filter(Boolean);
 
     const regionByName = {};
     out.regions.forEach(function (r) {
@@ -1273,6 +1386,33 @@
       return race;
     }
 
+    out.trees = (Array.isArray(out.trees) ? out.trees : []).map(function (tree) {
+      if (!tree || typeof tree !== 'object') return null;
+      return {
+        id: tree.id || MF.uid('tree'),
+        name: String(tree.name || '').trim() || 'Древо',
+        description: String(tree.description || ''),
+        createdAt: tree.createdAt || now,
+        updatedAt: tree.updatedAt || tree.createdAt || now
+      };
+    }).filter(Boolean);
+    if (!out.trees.length) {
+      out.trees.push({ id: MF.uid('tree'), name: MF.LANG === 'en' ? 'Main tree' : 'Основное древо', description: '', createdAt: now, updatedAt: now });
+    }
+    const treeById = {};
+    out.trees.forEach(function (tree) { treeById[tree.id] = tree; });
+    const defaultTreeId = out.trees[0].id;
+    function datePart(value, max) {
+      if (value === '' || value === null || value === undefined) return '';
+      const n = Math.round(Number(value));
+      return Number.isFinite(n) && n >= 1 && n <= max ? n : '';
+    }
+    function yearPart(value) {
+      if (value === '' || value === null || value === undefined) return '';
+      const n = Math.round(Number(value));
+      return Number.isFinite(n) ? n : '';
+    }
+
     out.characters.forEach(function (c) {
       c.id = c.id || MF.uid('ch');
       c.name = c.name || 'Без имени';
@@ -1281,6 +1421,16 @@
       c.fatherId = c.fatherId || '';
       c.motherId = c.motherId || '';
       c.gender = c.gender || 'Не указан';
+      c.treeId = c.treeId && treeById[c.treeId] ? c.treeId : defaultTreeId;
+      ['height', 'weight', 'build', 'eyes', 'hair', 'skin', 'distinguishing', 'voice', 'attire', 'birthplace', 'occupation', 'faith', 'languages', 'fears', 'goals', 'secret', 'habits'].forEach(function (key) {
+        c[key] = String(c[key] == null ? '' : c[key]).trim();
+      });
+      c.birthYear = yearPart(c.birthYear);
+      c.birthMonth = datePart(c.birthMonth, 400);
+      c.birthDay = datePart(c.birthDay, 400);
+      c.deathYear = yearPart(c.deathYear);
+      c.deathMonth = datePart(c.deathMonth, 400);
+      c.deathDay = datePart(c.deathDay, 400);
       c.appearance = c.appearance || '';
       c.gallery = (Array.isArray(c.gallery) ? c.gallery : []).map(function (item) {
         return typeof item === 'string' ? item : (item && item.url) || '';
@@ -1320,6 +1470,30 @@
       c.createdAt = c.createdAt || now;
       c.updatedAt = c.updatedAt || c.createdAt;
     });
+    const characterIds = {};
+    out.characters.forEach(function (character) { characterIds[character.id] = true; });
+    const relationSeen = {};
+    out.relations = (Array.isArray(out.relations) ? out.relations : []).map(function (relation) {
+      if (!relation || typeof relation !== 'object') return null;
+      const fromId = String(relation.fromId || '');
+      const toId = String(relation.toId || '');
+      if (!characterIds[fromId] || !characterIds[toId] || fromId === toId) return null;
+      const type = MF.RELATION_TYPES[relation.type] ? relation.type : 'friend';
+      const meta = MF.RELATION_TYPES[type];
+      const pair = meta.symmetric ? [fromId, toId].sort().join('|') : fromId + '|' + toId;
+      const key = type + '|' + pair;
+      if (relationSeen[key]) return null;
+      relationSeen[key] = true;
+      return {
+        id: relation.id || MF.uid('rel'),
+        fromId: fromId,
+        toId: toId,
+        type: type,
+        note: String(relation.note || ''),
+        createdAt: relation.createdAt || now,
+        updatedAt: relation.updatedAt || relation.createdAt || now
+      };
+    }).filter(Boolean);
     if (!out.map || typeof out.map !== 'object') out.map = {};
     out.map.background = out.map.background || 'parchment';
     out.map.image = out.map.image || '';
@@ -1444,6 +1618,8 @@
     out.events.forEach(function (e) {
       e.id = e.id || MF.uid('ev');
       e.participantIds = Array.isArray(e.participantIds) ? e.participantIds : [];
+      e.month = datePart(e.month, 400);
+      e.day = datePart(e.day, 400);
       e.createdAt = e.createdAt || now;
       e.updatedAt = e.updatedAt || e.createdAt;
     });
@@ -1456,6 +1632,160 @@
     });
     out.activity = out.activity.filter(function (a) { return a && a.at; });
     return out;
+  };
+
+  MF.DEFAULT_MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+  MF.calendarConfig = function () {
+    const world = MF.state.data && MF.state.data.world;
+    if (!world) return { months: [], eras: [], moons: [], seasons: [], holidays: [] };
+    if (!world.calendar || typeof world.calendar !== 'object') world.calendar = {};
+    const cal = world.calendar;
+    if (!Array.isArray(cal.months)) cal.months = [];
+    if (!Array.isArray(cal.eras)) cal.eras = [];
+    if (!Array.isArray(cal.moons)) cal.moons = [];
+    if (!Array.isArray(cal.seasons)) cal.seasons = [];
+    if (!Array.isArray(cal.holidays)) cal.holidays = [];
+    return cal;
+  };
+
+  MF.calendarMonths = function () {
+    const cal = MF.calendarConfig();
+    if (cal.months && cal.months.length) {
+      return cal.months.map(function (month, index) {
+        return {
+          name: String(month.name || ('Месяц ' + (index + 1))),
+          days: MF.clamp(Math.round(Number(month.days) || 30), 1, 400)
+        };
+      });
+    }
+    const names = MF.WORLD_MONTHS || (MF.LANG === 'en'
+      ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+      : ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь']);
+    return names.map(function (name, index) {
+      return { name: name, days: MF.DEFAULT_MONTH_DAYS[index] || 30 };
+    });
+  };
+
+  MF.calendarMonthDays = function (month) {
+    const months = MF.calendarMonths();
+    const item = months[Math.round(Number(month)) - 1];
+    return item ? item.days : 30;
+  };
+
+  MF.calendarYearDays = function () {
+    return MF.calendarMonths().reduce(function (sum, month) { return sum + month.days; }, 0);
+  };
+
+  MF.dayOfYear = function (month, day) {
+    const months = MF.calendarMonths();
+    const m = Math.round(Number(month));
+    const d = Math.round(Number(day));
+    let total = 0;
+    for (let i = 0; i < m - 1 && i < months.length; i++) total += months[i].days;
+    return total + Math.max(1, Math.min(months[m - 1] ? months[m - 1].days : 31, d || 1));
+  };
+
+  MF.dateFromDayOfYear = function (dayOfYear) {
+    const months = MF.calendarMonths();
+    let left = Math.max(1, Math.round(Number(dayOfYear) || 1));
+    for (let i = 0; i < months.length; i++) {
+      if (left <= months[i].days) return { month: i + 1, day: left };
+      left -= months[i].days;
+    }
+    return { month: months.length, day: months[months.length - 1].days };
+  };
+
+  MF.eraForYear = function (year) {
+    const cal = MF.calendarConfig();
+    const y = Math.round(Number(year));
+    if (Number.isFinite(y) && Array.isArray(cal.eras) && cal.eras.length) {
+      let found = null;
+      cal.eras.forEach(function (era) {
+        if (!era || !era.name) return;
+        const start = Number(era.startYear);
+        const end = era.endYear === '' || era.endYear === null || era.endYear === undefined ? Infinity : Number(era.endYear);
+        if (y >= start && y <= end && (!found || Number(era.startYear) >= Number(found.startYear))) found = era;
+      });
+      if (found) return found.name;
+    }
+    return (MF.state.data && MF.state.data.world && MF.state.data.world.era) || '';
+  };
+
+  MF.moonPhaseAt = function (dayOfYear, moon) {
+    const period = Math.max(1, Math.round(Number(moon.period) || 28));
+    const offset = Math.round(Number(moon.offset) || 0);
+    const value = ((Math.round(Number(dayOfYear) || 1) - 1 + offset) / period) % 1;
+    return value < 0 ? value + 1 : value;
+  };
+
+  MF.rpgEnabled = function () {
+    try { return localStorage.getItem('mifarium.rpgTools') === '1'; } catch (e) { return false; }
+  };
+
+  MF.setRpgEnabled = function (enabled) {
+    try { localStorage.setItem('mifarium.rpgTools', enabled ? '1' : '0'); } catch (e) {}
+    if (MF.applyNavConfig) MF.applyNavConfig();
+    if (!enabled && MF.state.page === 'rpg') MF.navigate('dashboard');
+    if (MF.state.page === 'settings') MF.renderCurrentPage({ keepScroll: true });
+    else MF.renderCurrentPage({ keepScroll: true });
+  };
+
+  MF.worldMonthName = function (month, genitive) {
+    const m = Math.round(Number(month));
+    const custom = MF.calendarConfig();
+    const monthCount = custom.months && custom.months.length ? custom.months.length : 12;
+    if (!(m >= 1 && m <= monthCount)) return '';
+    if (custom.months && custom.months.length) {
+      return (custom.months[m - 1] && custom.months[m - 1].name) || '';
+    }
+    const source = genitive && MF.LANG !== 'en' && MF.WORLD_MONTHS_GEN ? MF.WORLD_MONTHS_GEN : MF.WORLD_MONTHS;
+    return (source && source[m - 1]) || (MF.MONTHS && MF.MONTHS[m - 1]) || '';
+  };
+
+  MF.worldDateLabel = function (year, month, day) {
+    if (year === '' || year === null || year === undefined) return '';
+    const y = Math.round(Number(year));
+    if (!Number.isFinite(y)) return '';
+    const m = Math.round(Number(month));
+    const d = Math.round(Number(day));
+    const hasMonth = m >= 1 && m <= MF.calendarMonths().length;
+    const hasDay = hasMonth && d >= 1 && d <= 400;
+    if (MF.LANG === 'en') {
+      if (hasDay) return d + ' ' + MF.worldMonthName(m) + ' ' + Math.abs(y) + (y < 0 ? ' BCE' : '');
+      if (hasMonth) return MF.worldMonthName(m) + ' ' + Math.abs(y) + (y < 0 ? ' BCE' : '');
+      return Math.abs(y) + (y < 0 ? ' BCE' : '');
+    }
+    const suffix = y < 0 ? ' г. до н. э.' : ' г.';
+    if (hasDay) return d + ' ' + MF.worldMonthName(m, true) + ' ' + Math.abs(y) + suffix;
+    if (hasMonth) return MF.worldMonthName(m) + ' ' + Math.abs(y) + suffix;
+    return Math.abs(y) + suffix;
+  };
+
+  MF.characterDate = function (character, kind) {
+    if (!character) return '';
+    const prefix = kind === 'death' ? 'death' : 'birth';
+    const year = character[prefix + 'Year'];
+    if (year === '' || year === null || year === undefined) return '';
+    return MF.worldDateLabel(year, character[prefix + 'Month'], character[prefix + 'Day']);
+  };
+
+  MF.eventYearValue = function (event) {
+    if (!event) return '';
+    const raw = event.sortYear;
+    if (raw !== '' && raw !== null && raw !== undefined && Number.isFinite(Number(raw))) return Number(raw);
+    const match = String(event.dateText || '').match(/-?\d+/);
+    return match ? Number(match[0]) : '';
+  };
+
+  MF.eventDateLabel = function (event) {
+    if (!event) return '';
+    if (event.month || event.day) {
+      const structured = MF.worldDateLabel(MF.eventYearValue(event), event.month, event.day);
+      if (structured) return structured;
+    }
+    if (event.dateText) return event.dateText;
+    return MF.worldDateLabel(MF.eventYearValue(event), event.month, event.day);
   };
 
   MF.loadInitialData = async function () {
@@ -1826,9 +2156,12 @@
       lore: data.lore.length,
       books: data.books.length,
       events: data.events.length,
-      notes: data.notes.length
+      notes: data.notes.length,
+      calendar: MF.calendarEntries ? MF.calendarEntries().length : 0,
+      relations: data.relations.length,
+      rpg: data.rpg ? data.rpg.sessions.length : 0
     };
-    const ids = { characters: '#navCountCharacters', regions: '#navCountRegions', races: '#navCountRaces', locations: '#navCountLocations', factions: '#navCountFactions', lore: '#navCountLore', books: '#navCountBooks', events: '#navCountEvents', notes: '#navCountNotes' };
+    const ids = { characters: '#navCountCharacters', regions: '#navCountRegions', races: '#navCountRaces', locations: '#navCountLocations', factions: '#navCountFactions', lore: '#navCountLore', books: '#navCountBooks', events: '#navCountEvents', notes: '#navCountNotes', calendar: '#navCountCalendar', relations: '#navCountRelations', rpg: '#navCountRpg' };
     Object.keys(ids).forEach(function (key) {
       const el = MF.$(ids[key]);
       if (el) el.textContent = counts[key];
@@ -1990,6 +2323,7 @@
   /* ---------- Navigation & page lifecycle ---------- */
   MF.isValidPage = function (page) {
     if (page === 'dnd' && MF.EDITION !== 'dnd') return false;
+    if (page === 'rpg' && !MF.rpgEnabled()) return false;
     if (MF.PAGE_TITLES[page]) return true;
     if (page && page.indexOf('catalog:') === 0) return !!MF.catalogMeta(page.slice(8));
     return false;
@@ -2095,6 +2429,7 @@
   MF.getHashPage = function () {
     const hash = (window.location.hash || '').replace('#', '');
     if (hash === 'dnd' && MF.EDITION !== 'dnd') return 'dashboard';
+    if (hash === 'rpg' && !MF.rpgEnabled()) return 'dashboard';
     if (MF.PAGE_TITLES[hash]) return hash;
     if (hash.indexOf('catalog:') === 0 && MF.catalogMeta(hash.slice(8))) return hash;
     return 'dashboard';

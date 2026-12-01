@@ -154,16 +154,68 @@
       { id: 'n_halla', title: 'Halla’s disappearance', content: 'Not a swap, not a secret death. She walked into the Ice Forest on the day of her funeral, and the body was someone else. Optional thread for now.', color: 'gold', pinned: false, createdAt: agoDays(6), updatedAt: t.hal }
     ];
 
-    return {
+    const demoDates = {
+      ch_eirik: { birthYear: 1145, birthMonth: 5, birthDay: 12, deathYear: 1212, deathMonth: 11, deathDay: 3, height: '188 cm', weight: '86 kg', build: 'Heavy, broad', eyes: 'Grey as a winter sky', hair: 'Grey, cropped short', skin: 'Weathered, scarred cheek', distinguishing: 'Scar through the left brow, wolf tattoo on the wrist', voice: 'Low, hoarse, quiet', attire: 'Wolf fur, leather bracers, house ring', birthplace: 'Heymdal', occupation: 'King', faith: 'Old gods', languages: 'Common, Northern' },
+      ch_marena: { birthYear: 1154, birthMonth: 2, birthDay: 20, deathYear: 1212, deathMonth: 11, deathDay: 9, height: '170 cm', weight: '61 kg', build: 'Slender', eyes: 'Green', hair: 'Silver-blonde braid', skin: 'Pale', distinguishing: 'Mole above the right brow', voice: 'Quiet, even', attire: 'Dark wool dress, copper charms', birthplace: 'House Veld', occupation: 'Herbalist and keeper of the hearth', faith: 'Old gods', languages: 'Common, Northern' },
+      ch_dagmar: { birthYear: 1174, birthMonth: 8, birthDay: 3, height: '192 cm', weight: '91 kg', build: 'Powerful', eyes: 'Grey', hair: 'Dark brown, shoulder length', skin: 'Tanned', distinguishing: 'Split right brow', voice: 'Deep', attire: 'Mail, fur cloak, axe at the belt', birthplace: 'Heymdal', occupation: 'Warlord', faith: 'Old gods', languages: 'Common, Northern' },
+      ch_kai: { birthYear: 1198, birthMonth: 3, birthDay: 17, height: '178 cm', weight: '70 kg', build: 'Young, still filling out', eyes: 'Pale blue', hair: 'Dark, unruly', skin: 'Fair', distinguishing: 'Chipped tooth, scar on the palm', voice: 'Breaking', attire: 'His father cloak, too large', birthplace: 'Heymdal', occupation: 'Heir', faith: 'Old gods', languages: 'Common, Northern' },
+      ch_ingrid: { birthYear: 1184, birthMonth: 1, birthDay: 30, height: '168 cm', weight: '58 kg', build: 'Light', eyes: 'Green with gold flecks', hair: 'Black, smooth', skin: 'Olive', distinguishing: 'Mist mark inside the wrist', voice: 'Melodic, rough at the edges', attire: 'Grey layered robes, silver pendants', birthplace: 'Mist Valley', occupation: 'Seer', faith: 'The Mist', languages: 'Common, Northern, mist tongue' },
+      ch_halla: { birthYear: 1180, birthMonth: 6, birthDay: 24, height: '175 cm', weight: '64 kg', build: 'Wiry', eyes: 'Amber', hair: 'Red, unevenly cut', skin: 'Freckled', distinguishing: 'Burn scar on the left forearm', voice: 'Clear', attire: 'Leather armour, green cloak, bow', birthplace: 'East Gate', occupation: 'Gatekeeper', faith: 'Old gods', languages: 'Common, Northern' },
+      ch_brann: { birthYear: 1183, birthMonth: 10, birthDay: 2, height: '185 cm', weight: '80 kg', build: 'Solid', eyes: 'Brown', hair: 'Dark chestnut', skin: 'Olive', distinguishing: 'Raven tattoo on the neck', voice: 'Calm, wry', attire: 'Black coat, fingerless gloves', birthplace: 'Ash Road', occupation: 'Sellsword', faith: 'None', languages: 'Common, thieves cant' },
+      ch_liora: { birthYear: 1201, birthMonth: 4, birthDay: 11, height: '150 cm', weight: '41 kg', build: 'Frail', eyes: 'Grey', hair: 'Pale blonde, waist length', skin: 'Very pale', distinguishing: 'Always wears a moonstone', voice: 'Whisper', attire: 'White dress, warm shawl', birthplace: 'House Veld', occupation: 'Daughter of the quiet moon', faith: 'The Moon', languages: 'Common, Northern' },
+      ch_eira: { birthYear: 1204, birthMonth: 9, birthDay: 5, height: '145 cm', weight: '37 kg', build: 'Small, quick', eyes: 'Green', hair: 'Red, tangled', skin: 'Freckled', distinguishing: 'Scratch on the chin', voice: 'High, clear', attire: 'Short jacket, oversized boots', birthplace: 'Heather Wastes', occupation: 'Trailfinder', faith: 'Old gods', languages: 'Common, Northern' },
+      ch_askel: { birthYear: 1168, birthMonth: 12, birthDay: 14, height: '180 cm', weight: '76 kg', build: 'Lean, military', eyes: 'Dark', hair: 'Grey, long', skin: 'Covered in old scars', distinguishing: 'Ash order sigil on the chest', voice: 'Even, tired', attire: 'Grey order cloak, staff', birthplace: 'Ash Monastery', occupation: 'Voice of the Ash Order', faith: 'Ash', languages: 'Common, liturgical' }
+    };
+    characters.forEach(function (character) { Object.assign(character, demoDates[character.id] || {}); });
+    const demoEventDates = {
+      ev_firstfire: { month: 3, day: 14 },
+      ev_crown: { month: 5, day: 12 },
+      ev_battle: { month: 6, day: 6 },
+      ev_kai: { month: 3, day: 17 },
+      ev_lake: { month: 11, day: 21 }
+    };
+    events.forEach(function (event) { Object.assign(event, demoEventDates[event.id] || {}); });
+    const relations = [
+      { id: 'rel_eirik_askel', fromId: 'ch_eirik', toId: 'ch_askel', type: 'friend', note: 'Old allies, each still counting the price.' },
+      { id: 'rel_dagmar_askel', fromId: 'ch_dagmar', toId: 'ch_askel', type: 'enemy', note: 'The Ash Order never accepted the new crown.' },
+      { id: 'rel_askel_ingrid', fromId: 'ch_askel', toId: 'ch_ingrid', type: 'mentor', note: 'He taught her to read ash until she left for the mist.' },
+      { id: 'rel_brann_dagmar', fromId: 'ch_brann', toId: 'ch_dagmar', type: 'debt', note: 'A blood debt from the Ice Forest.' },
+      { id: 'rel_halla_brann', fromId: 'ch_halla', toId: 'ch_brann', type: 'rival', note: 'Rivals at council and in battle.' },
+      { id: 'rel_kai_liora', fromId: 'ch_kai', toId: 'ch_liora', type: 'friend', note: 'A childhood friend he trusts more than the council.' },
+      { id: 'rel_marena_ingrid', fromId: 'ch_marena', toId: 'ch_ingrid', type: 'ally', note: 'The herbalist and the seer understand each other without words.' }
+    ];    return {
       version: 1,
       world: {
         name: 'Heather & Ash', genre: 'Dark fantasy', genreId: 'fantasy',
         tagline: 'A realm where old oaths remember stones, and ash keeps the names of the fallen.',
         description: 'The north has held for a thousand years behind the black gate of Heymdal. Now the king is dead, the heir is afraid of his own blood, and the lake is answering questions no one asked.\n\nThis is a sample world. Edit it, delete it, or start your own chronicle from a blank page.',
         era: 'Third Era', currentYear: '1212 TE', cover: '', isDemo: true,
+        calendar: {
+          months: [],
+          eras: [
+            { name: 'Era of Dawn', startYear: -9999, endYear: -1 },
+            { name: 'Third Era', startYear: 0, endYear: '' }
+          ],
+          moons: [{ name: 'Silver Moon', period: 29, offset: 3, color: '#c9d4e6' }],
+          seasons: [
+            { name: 'Spring', month: 3, day: 1 },
+            { name: 'Summer', month: 6, day: 1 },
+            { name: 'Autumn', month: 9, day: 1 },
+            { name: 'Winter', month: 12, day: 1 }
+          ],
+          holidays: [{ id: 'hol_first_fire', name: 'Night of the First Fire', month: 3, day: 14 }]
+        },
         createdAt: createdWorld, updatedAt: ago(6 * 24 * 60)
       },
-      characters, regions, races, locations, factions, lore, events, notes,
+      characters, regions, races, locations, factions, lore, events, notes, relations,
+      dndSheets: [
+        {
+          id: 'dnd_goblin_scout', name: 'Goblin Scout', edition: '5e', className: 'Rogue', subclass: '', level: 2,
+          species: 'Goblin', background: 'Urchin', alignment: 'Neutral', abilities: { str: 8, dex: 14, con: 10, int: 10, wis: 8, cha: 8 },
+          saves: [], skills: ['stealth', 'perception'], ac: 13, hpMax: 7, hpCurrent: 7, speed: 30, hitDice: 'd6',
+          equipment: 'Dagger, shortbow', spells: '', features: 'Stealth, darkvision', notes: 'A scout at the North Bridge.'
+        }
+      ],
       activity: []
     };
   };

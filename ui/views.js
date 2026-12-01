@@ -236,6 +236,15 @@
     const show = MF.isCharacterFieldVisible;
     const titleLine = [show('title') ? c.title : '', show('role') ? c.role : '', show('race') ? c.race : ''].filter(Boolean)[0] || '';
     const submeta = [show('race') ? raceName : '', show('gender') && MF.isKnownGender(c.gender) ? c.gender : ''].filter(Boolean).join(' · ');
+    const vitals = [];
+    if (c.birthYear !== '' && c.birthYear !== null && c.birthYear !== undefined) {
+      vitals.push(String(c.birthYear) + (c.deathYear !== '' && c.deathYear !== null && c.deathYear !== undefined ? '—' + c.deathYear : ''));
+    }
+    if (show('height') && c.height) vitals.push(c.height);
+    if (show('build') && c.build) vitals.push(c.build);
+    if (show('eyes') && c.eyes) vitals.push(c.eyes);
+    if (show('hair') && c.hair) vitals.push(c.hair);
+    if (show('occupation') && c.occupation) vitals.push(c.occupation);
     const custom = (Array.isArray(c.customFields) ? c.customFields : []).filter(function (field) { return field && field.label; }).slice(0, 2);
     const artMarks = (show('gallery') && c.gallery && c.gallery.length) || (show('audio') && c.audio && c.audio.length) || (show('palette') && c.palette && c.palette.length);
     return '<article class="character-card" role="button" tabindex="0" data-action="open-character" data-id="' + MF.esc(c.id) + '" aria-label="Открыть персонажа ' + MF.esc(c.name) + '">' +
@@ -250,6 +259,7 @@
       '<span class="char-updated" title="Обновлено: ' + MF.esc(MF.formatDateFull(c.updatedAt)) + '">' + MF.formatDateShort(c.updatedAt) + '</span>' +
       '</div>' +
       (submeta ? '<div class="char-submeta">' + MF.icon('i-race') + '<span>' + MF.esc(submeta) + '</span></div>' : '') +
+      (vitals.length ? '<div class="char-vitals">' + vitals.slice(0, 4).map(function (value) { return '<span>' + MF.esc(value) + '</span>'; }).join('') + '</div>' : '') +
       (custom.length ? '<div class="char-custom-preview">' + custom.map(function (field) { return '<span><b>' + MF.esc(field.label) + '</b>' + MF.esc(field.value || '—') + '</span>'; }).join('') + '</div>' : '') +
       (artMarks ? '<div class="char-art-marks">' +
         (show('gallery') && c.gallery && c.gallery.length ? '<span title="Рисунки">' + MF.icon('i-gallery') + c.gallery.length + '</span>' : '') +
@@ -881,6 +891,9 @@
     if (page === 'map') return MF.renderMap();
     if (page === 'dnd' && MF.renderDnd) return MF.renderDnd();
     if (page === 'timeline' && MF.renderTimeline) return MF.renderTimeline();
+    if (page === 'calendar' && MF.renderCalendarPage) return MF.renderCalendarPage();
+    if (page === 'relations' && MF.renderRelationsPage) return MF.renderRelationsPage();
+    if (page === 'rpg' && MF.renderRpgPage) return MF.renderRpgPage();
     if (page === 'notes' && MF.renderNotes) return MF.renderNotes();
     if (page === 'settings' && MF.renderSettings) return MF.renderSettings();
     if (page === 'tree' && MF.renderTreePage) return MF.renderTreePage();
@@ -898,8 +911,14 @@
     else if (page === 'map' && MF.bindMap) MF.bindMap();
     else if (page === 'dnd' && MF.bindDnd) MF.bindDnd();
     else if (page === 'timeline' && MF.bindTimelineFilters) MF.bindTimelineFilters();
+    else if (page === 'calendar' && MF.bindCalendar) MF.bindCalendar();
+    else if (page === 'relations' && MF.bindRelations) MF.bindRelations();
+    else if (page === 'rpg' && MF.bindRpg) MF.bindRpg();
     else if (page === 'notes' && MF.bindNotesFilters) MF.bindNotesFilters();
-    else if (page === 'tree' && MF.initTree) MF.initTree();
+    else if (page === 'tree') {
+      if (MF.bindTreeToolbar) MF.bindTreeToolbar();
+      if (MF.initTree) MF.initTree();
+    }
     else if (page === 'settings' && MF.bindSettings) MF.bindSettings();
     else if (page.indexOf('catalog:') === 0 && MF.bindCatalogFilters) MF.bindCatalogFilters(page.slice(8));
     MF.refreshNavCounts();

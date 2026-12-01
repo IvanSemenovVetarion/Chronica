@@ -398,13 +398,28 @@
           <span>Хронология</span>
           <span class="nav-count" id="navCountEvents">0</span>
         </button>
+        <button class="nav-item" data-nav="calendar">
+          <svg class="icon"><use href="#i-calendar"></use></svg>
+          <span>Календарь</span>
+          <span class="nav-count" id="navCountCalendar">0</span>
+        </button>
         <button class="nav-item" data-nav="tree">
           <svg class="icon"><use href="#i-tree"></use></svg>
           <span>Древо</span>
         </button>
+        <button class="nav-item" data-nav="relations">
+          <svg class="icon"><use href="#i-link"></use></svg>
+          <span>Связи</span>
+          <span class="nav-count" id="navCountRelations">0</span>
+        </button>
       </div>
       <div class="nav-group" data-nav-group="workshop">
         <div class="nav-label">Мастерская</div>
+        <button class="nav-item" data-nav="rpg" hidden>
+          <svg class="icon"><use href="#i-shield"></use></svg>
+          <span>НРИ</span>
+          <span class="nav-count" id="navCountRpg">0</span>
+        </button>
         <button class="nav-item" data-nav="dnd" hidden>
           <svg class="icon"><use href="#i-shield"></use></svg>
           <span>D&amp;D</span>
@@ -503,8 +518,13 @@
 <script src="views.js"></script>
 <script src="pages.js"></script>
 <script src="tree.js"></script>
+<script src="calendar.js"></script>
+<script src="links.js"></script>
 <script src="forms.js"></script>
 <script src="dnd.js"></script>
+<script src="relations.js"></script>
+<script src="rpg.js"></script>
+<script src="print.js"></script>
 <script src="onboarding.js"></script>
 <script src="mobile.js"></script>
 </body>

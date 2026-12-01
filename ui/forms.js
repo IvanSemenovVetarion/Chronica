@@ -107,6 +107,7 @@
     const location = MF.locationOf(character);
     const region = MF.regionOf(character);
     const race = MF.raceOf(character);
+    const tree = character.treeId ? (MF.state.data.trees || []).find(function (item) { return item.id === character.treeId; }) : null;
     const father = character.fatherId ? MF.getCharacter(character.fatherId) : null;
     const mother = character.motherId ? MF.getCharacter(character.motherId) : null;
     const spouses = MF.spousesOf(character);
@@ -130,10 +131,21 @@
       '<h2 class="detail-title">' + MF.esc(character.name) + '</h2>' +
       (show('title') && character.title ? '<p class="detail-subtitle">' + MF.esc(character.title) + '</p>' : '') + '</div></div>';
     let content = '';
-    if (show('quote') && character.quote) content += '<blockquote class="detail-quote">«' + MF.esc(character.quote) + '»</blockquote>';
-    if (show('description')) content += '<div class="drawer-section"><h3>История</h3><p>' + MF.esc(character.description || 'История героя ещё не написана.') + '</p></div>';
-    if (show('personality') && character.personality) content += '<div class="drawer-section"><h3>Характер</h3><p>' + MF.esc(character.personality) + '</p></div>';
-    if (show('appearance') && character.appearance) content += '<div class="drawer-section"><h3>Внешность</h3><p>' + MF.esc(character.appearance) + '</p></div>';
+    if (show('quote') && character.quote) content += '<blockquote class="detail-quote">«' + MF.linkify(character.quote) + '»</blockquote>';
+    if (show('description')) content += '<div class="drawer-section"><h3>История</h3><p>' + (character.description ? MF.linkify(character.description) : 'История героя ещё не написана.') + '</p></div>';
+    if (show('personality') && character.personality) content += '<div class="drawer-section"><h3>Характер</h3><p>' + MF.linkify(character.personality) + '</p></div>';
+    const looks = [];
+    if (show('height') && character.height) looks.push(fact('Рост', MF.esc(character.height)));
+    if (show('weight') && character.weight) looks.push(fact('Вес', MF.esc(character.weight)));
+    if (show('build') && character.build) looks.push(fact('Телосложение', MF.esc(character.build)));
+    if (show('eyes') && character.eyes) looks.push(fact('Цвет глаз', MF.esc(character.eyes)));
+    if (show('hair') && character.hair) looks.push(fact('Цвет волос', MF.esc(character.hair)));
+    if (show('skin') && character.skin) looks.push(fact('Кожа', MF.esc(character.skin)));
+    if (show('distinguishing') && character.distinguishing) looks.push(fact('Особые приметы', MF.esc(character.distinguishing)));
+    if (show('voice') && character.voice) looks.push(fact('Голос', MF.esc(character.voice)));
+    if (show('attire') && character.attire) looks.push(fact('Одежда и стиль', MF.esc(character.attire)));
+    const appearanceText = show('appearance') && character.appearance ? '<p class="detail-appearance">' + MF.linkify(character.appearance) + '</p>' : '';
+    if (looks.length || appearanceText) content += '<div class="drawer-section"><h3>Внешность</h3>' + (looks.length ? facts(looks) : '') + appearanceText + '</div>';
     if (show('gallery') && gallery.length) content += '<div class="drawer-section"><h3>Галерея</h3><div class="detail-gallery">' + gallery.map(function (url, index) {
       return '<button class="gallery-thumb" data-action="view-image" data-url="' + MF.esc(url) + '" data-index="' + index + '" aria-label="Открыть рисунок ' + (index + 1) + '">' +
         '<img src="' + MF.esc(url) + '" alt="Рисунок ' + (index + 1) + '" loading="lazy"></button>';
@@ -161,6 +173,23 @@
       factsList.push(fact('Мать', mother ? '<button class="link-btn" style="padding:0;font-size:11px" data-action="open-character" data-id="' + MF.esc(mother.id) + '">' + MF.esc(mother.name) + '</button>' : '—'));
     }
     if (factsList.length) content += '<div class="drawer-section"><h3>Сведения</h3>' + facts(factsList) + '</div>';
+    const originFacts = [];
+    const birthLabel = show('birth') ? MF.characterDate(character, 'birth') : '';
+    const deathLabel = show('death') ? MF.characterDate(character, 'death') : '';
+    if (birthLabel) originFacts.push(fact('Дата рождения', MF.esc(birthLabel)));
+    if (deathLabel) originFacts.push(fact('Дата смерти', MF.esc(deathLabel)));
+    if (show('birthplace') && character.birthplace) originFacts.push(fact('Место рождения', MF.esc(character.birthplace)));
+    if (show('occupation') && character.occupation) originFacts.push(fact('Занятие', MF.esc(character.occupation)));
+    if (show('faith') && character.faith) originFacts.push(fact('Вера', MF.esc(character.faith)));
+    if (show('languages') && character.languages) originFacts.push(fact('Языки', MF.esc(character.languages)));
+    if (tree && show('family')) originFacts.push(fact('Древо', '<button class="link-btn" style="padding:0;font-size:11px" data-action="open-tree" data-tree-id="' + MF.esc(tree.id) + '">' + MF.esc(MF.t(tree.name)) + '</button>'));
+    if (originFacts.length) content += '<div class="drawer-section"><h3>Происхождение</h3>' + facts(originFacts) + '</div>';
+    const inner = [];
+    if (show('fears') && character.fears) inner.push('<p class="detail-inner"><strong>Страхи</strong><br>' + MF.linkify(character.fears) + '</p>');
+    if (show('goals') && character.goals) inner.push('<p class="detail-inner"><strong>Цели</strong><br>' + MF.linkify(character.goals) + '</p>');
+    if (show('secret') && character.secret) inner.push('<p class="detail-inner"><strong>Тайна</strong><br>' + MF.linkify(character.secret) + '</p>');
+    if (show('habits') && character.habits) inner.push('<p class="detail-inner"><strong>Привычки</strong><br>' + MF.linkify(character.habits) + '</p>');
+    if (inner.length) content += '<div class="drawer-section"><h3>Внутреннее</h3>' + inner.join('') + '</div>';
     if (show('family')) {
       content += '<div class="drawer-section"><h3>Связи</h3><div class="detail-links">' +
         (spouses.length ? spouses.map(function (spouse) { return chipCharacter(spouse, 'супруг(а)'); }).join('') : '') +
@@ -169,6 +198,14 @@
         (!spouses.length && !children.length && !siblings.length ? emptyLinks('Связи ещё не прочерчены.') : '') +
         '</div></div>';
     }
+    const relationList = MF.relationsOf ? MF.relationsOf(character.id) : [];
+    content += '<div class="drawer-section"><h3>Отношения</h3><div class="detail-links relation-chips">' +
+      (relationList.length ? relationList.map(function (entry) {
+        const meta = MF.RELATION_TYPES[entry.type] || MF.RELATION_TYPES.friend;
+        return '<button type="button" class="relation-chip relation-chip--' + MF.esc(entry.type) + '" data-action="open-character" data-id="' + MF.esc(entry.other.id) + '">' +
+          '<span class="relation-type">' + MF.esc(MF.t(meta.label)) + '</span><span>' + MF.esc(entry.other.name) + '</span></button>';
+      }).join('') : emptyLinks('Отношений пока нет.')) +
+      '</div><button type="button" class="btn btn-soft btn-sm relation-add" data-action="new-relation" data-character-id="' + MF.esc(character.id) + '">' + MF.icon('i-plus') + MF.t('Добавить связь') + '</button></div>';
     const custom = (Array.isArray(character.customFields) ? character.customFields : []).filter(function (field) { return field && field.label; });
     if (custom.length) {
       content += '<div class="drawer-section"><h3>Свои поля</h3><div class="custom-fields-view">' + custom.map(function (field) {
@@ -176,8 +213,12 @@
       }).join('') + '</div></div>';
     }
     if (show('tags')) content += tagSection(character.tags);
+    content += MF.backlinksSection('character', character.id);
     content += recordDates(character);
-    const footer = '<button class="btn btn-ghost btn-sm" data-nav="tree">' + MF.icon('i-tree') + 'Древо</button>' +
+    const footer = (MF.isAndroid ? '' : '<button class="btn btn-ghost btn-sm" data-action="print-character" data-id="' + MF.esc(character.id) + '">' + MF.icon('i-doc') + 'Печать</button>') +
+      (tree
+      ? '<button class="btn btn-ghost btn-sm" data-action="open-tree" data-tree-id="' + MF.esc(tree.id) + '">' + MF.icon('i-tree') + MF.esc(MF.t(tree.name)) + '</button>'
+      : '<button class="btn btn-ghost btn-sm" data-nav="tree">' + MF.icon('i-tree') + 'Древо</button>') +
       '<div class="footer-actions"><button class="btn btn-danger btn-sm" data-action="delete-character" data-id="' + MF.esc(character.id) + '">' + MF.icon('i-trash') + 'Удалить</button>' +
       '<button class="btn btn-primary btn-sm" data-action="edit-character" data-id="' + MF.esc(character.id) + '">' + MF.icon('i-edit') + 'Изменить</button></div>';
     appendOverlay(drawerShell(character.name, 'Персонаж ' + character.name, hero, content, footer), '.drawer-close');
@@ -196,7 +237,7 @@
       '<div class="drawer-hero-content"><div class="detail-eyebrow"><span>' + MF.esc(location.type || 'Место') + '</span>' + (region ? '<span>·</span><span>' + MF.esc(region.name) + '</span>' : '') + '</div>' +
       '<h2 class="detail-title">' + MF.esc(location.name) + '</h2>' +
       '<p class="detail-subtitle">' + MF.esc(region ? region.name : (location.region || 'Земля в вашем мире')) + '</p></div></div>';
-    let content = '<div class="drawer-section"><h3>Описание</h3><p>' + MF.esc(location.description || 'Это место ещё ждёт своего описания.') + '</p></div>';
+    let content = '<div class="drawer-section"><h3>Описание</h3><p>' + (location.description ? MF.linkify(location.description) : 'Это место ещё ждёт своего описания.') + '</p></div>';
     content += '<div class="drawer-section"><h3>Сведения</h3>' + facts([
       fact('Тип', MF.esc(location.type || '—')),
       fact('Регион', region ? '<button class="link-btn" style="padding:0;font-size:11px" data-action="open-region" data-id="' + MF.esc(region.id) + '">' + MF.esc(region.name) + '</button>' : MF.esc(location.region || '—')),
@@ -212,6 +253,7 @@
       return '<button class="relation-chip" data-action="open-event" data-id="' + MF.esc(event.id) + '">' + MF.icon(event.type) + '<span>' + MF.esc(event.title) + '</span></button>';
     }).join('') + '</div></div>';
     content += tagSection(location.tags);
+    content += MF.backlinksSection('location', location.id);
     content += recordDates(location);
     const footer = '<span style="color:var(--muted-2);font-size:9px">' + residents.length + ' ' + MF.plural(residents.length, 'обитатель', 'обитателя', 'обитателей') + '</span>' +
       '<div class="footer-actions"><button class="btn btn-danger btn-sm" data-action="delete-location" data-id="' + MF.esc(location.id) + '">' + MF.icon('i-trash') + 'Удалить</button>' +
@@ -233,8 +275,8 @@
       '<div class="drawer-hero-content"><div class="detail-eyebrow"><span>' + MF.esc(faction.type || 'Фракция') + '</span><span>·</span><span>' + MF.esc(faction.status || 'Действует') + '</span></div>' +
       '<h2 class="detail-title">' + MF.esc(faction.name) + '</h2>' +
       (faction.ideology ? '<p class="detail-subtitle">«' + MF.esc(faction.ideology) + '»</p>' : '') + '</div></div>';
-    let content = '<div class="drawer-section"><h3>О фракции</h3><p>' + MF.esc(faction.description || 'У этой силы ещё нет истории.') + '</p></div>';
-    if (faction.ideology) content += '<div class="drawer-section"><h3>Кредо</h3><p class="detail-quote">' + MF.esc(faction.ideology) + '</p></div>';
+    let content = '<div class="drawer-section"><h3>О фракции</h3><p>' + (faction.description ? MF.linkify(faction.description) : 'У этой силы ещё нет истории.') + '</p></div>';
+    if (faction.ideology) content += '<div class="drawer-section"><h3>Кредо</h3><p class="detail-quote">' + MF.linkify(faction.ideology) + '</p></div>';
     content += '<div class="drawer-section"><h3>Сведения</h3>' + facts([
       fact('Тип', MF.esc(faction.type || '—')),
       fact('Статус', MF.esc(faction.status || '—')),
@@ -245,6 +287,7 @@
     ]) + '</div>';
     if (members.length) content += '<div class="drawer-section"><h3>Участники</h3><div class="detail-links">' + members.map(function (character) { return chipCharacter(character); }).join('') + '</div></div>';
     content += tagSection(faction.tags);
+    content += MF.backlinksSection('faction', faction.id);
     content += recordDates(faction);
     const footer = '<span style="color:var(--muted-2);font-size:9px">' + members.length + ' ' + MF.plural(members.length, 'участник', 'участника', 'участников') + '</span>' +
       '<div class="footer-actions"><button class="btn btn-danger btn-sm" data-action="delete-faction" data-id="' + MF.esc(faction.id) + '">' + MF.icon('i-trash') + 'Удалить</button>' +
@@ -300,7 +343,7 @@
       '<div class="drawer-hero-content"><div class="detail-eyebrow"><span>' + MF.esc(race.type || 'Народ') + '</span><span>·</span><span>' + characters.length + ' ' + MF.plural(characters.length, 'герой', 'героя', 'героев') + '</span></div>' +
       '<h2 class="detail-title">' + MF.esc(race.name) + '</h2>' +
       (race.traits ? '<p class="detail-subtitle">' + MF.esc(race.traits) + '</p>' : '') + '</div></div>';
-    let content = '<div class="drawer-section"><h3>Об этом народе</h3><p>' + MF.esc(race.description || 'Эта раса ещё не описана.') + '</p></div>';
+    let content = '<div class="drawer-section"><h3>Об этом народе</h3><p>' + (race.description ? MF.linkify(race.description) : 'Эта раса ещё не описана.') + '</p></div>';
     content += '<div class="drawer-section"><h3>Сведения</h3>' + facts([
       fact('Тип', MF.esc(race.type || '—')),
       fact('Черты', MF.esc(race.traits || '—')),
@@ -309,6 +352,7 @@
     content += '<div class="drawer-section"><h3>Представители</h3><div class="detail-links">' +
       (characters.length ? characters.map(function (character) { return chipCharacter(character); }).join('') : emptyLinks('Пока никто не связан с этой расой.')) + '</div></div>';
     content += tagSection(race.tags);
+    content += MF.backlinksSection('race', race.id);
     content += recordDates(race);
     const footer = '<span style="color:var(--muted-2);font-size:9px">' + MF.icon('i-race') + ' Народ мира</span>' +
       '<div class="footer-actions"><button class="btn btn-danger btn-sm" data-action="delete-race" data-id="' + MF.esc(race.id) + '">' + MF.icon('i-trash') + 'Удалить</button>' +
@@ -326,14 +370,15 @@
       '<h2 class="detail-title">' + MF.esc(article.title) + '</h2>' +
       (article.summary ? '<p class="detail-subtitle">' + MF.esc(MF.clampText(article.summary, 170)) + '</p>' : '') + '</div></div>';
     let content = '';
-    if (article.summary) content += '<div class="drawer-section"><h3>Суть</h3><p class="detail-quote">' + MF.esc(article.summary) + '</p></div>';
-    content += '<div class="drawer-section"><h3>Текст статьи</h3><p class="detail-content-large">' + MF.esc(article.content || MF.t('Текст статьи ещё не написан.')) + '</p></div>';
+    if (article.summary) content += '<div class="drawer-section"><h3>Суть</h3><p class="detail-quote">' + MF.linkify(article.summary) + '</p></div>';
+    content += '<div class="drawer-section"><h3>Текст статьи</h3><p class="detail-content-large">' + (article.content ? MF.linkify(article.content) : MF.t('Текст статьи ещё не написан.')) + '</p></div>';
     const source = article.sourceId ? MF.getBook(article.sourceId) : null;
     content += '<div class="drawer-section"><h3>Сведения</h3>' + facts([
       fact('Категория', MF.esc(article.category || '—')),
       fact('Источник', source ? '<button class="link-btn" style="padding:0;font-size:11px" data-action="open-book" data-id="' + MF.esc(source.id) + '">' + MF.esc(source.title) + '</button>' : '—'),
       fact('Метки', article.tags && article.tags.length ? MF.esc(article.tags.join(', ')) : '—')
     ]) + '</div>';
+    content += MF.backlinksSection('lore', article.id);
     content += recordDates(article);
     const footer = '<span style="color:var(--muted-2);font-size:9px">' + MF.icon('i-book') + ' Статья лора</span>' +
       '<div class="footer-actions"><button class="btn btn-danger btn-sm" data-action="delete-lore" data-id="' + MF.esc(article.id) + '">' + MF.icon('i-trash') + 'Удалить</button>' +
@@ -350,19 +395,21 @@
     const participants = (event.participantIds || []).map(function (participantId) { return MF.getCharacter(participantId); }).filter(Boolean);
     const hero = '<div class="drawer-hero drawer-hero--plain" style="background:radial-gradient(ellipse at 75% 15%,rgba(197,161,95,.14),transparent 45%),linear-gradient(145deg,#1c242a,#0d1217)">' + heroClose() +
       '<div class="drawer-hero-content"><div class="detail-eyebrow"><span>' + MF.esc(type.label) + '</span><span>·</span><span>' + MF.esc(event.era || 'Вне эпох') + '</span></div>' +
-      '<div class="detail-event-date">' + MF.icon('i-calendar') + MF.esc(event.dateText || 'Дата не указана') + '</div>' +
+      '<div class="detail-event-date">' + MF.icon('i-calendar') + MF.esc(MF.eventDateLabel(event) || 'Дата не указана') + '</div>' +
       '<h2 class="detail-title">' + MF.esc(event.title) + '</h2></div></div>';
-    let content = '<div class="drawer-section"><h3>Что произошло</h3><p class="detail-content-large">' + MF.esc(event.description || MF.t('Описание события ещё ждёт летописца.')) + '</p></div>';
+    let content = '<div class="drawer-section"><h3>Что произошло</h3><p class="detail-content-large">' + (event.description ? MF.linkify(event.description) : MF.t('Описание события ещё ждёт летописца.')) + '</p></div>';
     content += '<div class="drawer-section"><h3>Сведения</h3>' + facts([
-      fact('Дата в мире', MF.esc(event.dateText || '—')),
+      fact('Дата в мире', MF.esc(MF.eventDateLabel(event) || '-')),
       fact('Эпоха', MF.esc(event.era || '—')),
       fact('Тип', MF.eventTypeBadge(event.type)),
       fact('Место', location ? '<button class="link-btn" style="padding:0;font-size:11px" data-action="open-location" data-id="' + MF.esc(location.id) + '">' + MF.esc(location.name) + '</button>' : '—')
     ]) + '</div>';
     content += '<div class="drawer-section"><h3>Участники</h3><div class="detail-links">' +
       (participants.length ? participants.map(function (character) { return chipCharacter(character); }).join('') : emptyLinks('Участники не указаны.')) + '</div></div>';
+    content += MF.backlinksSection('event', event.id);
     content += recordDates(event);
     const footer = '<span style="color:var(--muted-2);font-size:9px">' + MF.esc(event.era || type.label) + '</span>' +
+      (MF.isAndroid ? '' : '<button class="btn btn-ghost btn-sm" data-action="print-event" data-id="' + MF.esc(event.id) + '">' + MF.icon('i-doc') + 'Печать</button>') +
       '<div class="footer-actions"><button class="btn btn-danger btn-sm" data-action="delete-event" data-id="' + MF.esc(event.id) + '">' + MF.icon('i-trash') + 'Удалить</button>' +
       '<button class="btn btn-primary btn-sm" data-action="edit-event" data-id="' + MF.esc(event.id) + '">' + MF.icon('i-edit') + 'Изменить</button></div>';
     appendOverlay(drawerShell(event.title, 'Событие ' + event.title, hero, content, footer), '.drawer-close');
@@ -377,7 +424,7 @@
       '<div class="drawer-hero-content"><div class="detail-eyebrow"><span>Заметка</span><span>·</span><span>' + MF.esc(color.label) + '</span>' + (note.pinned ? '<span>·</span><span>Закреплена</span>' : '') + '</div>' +
       '<h2 class="detail-title">' + MF.esc(note.title || 'Без названия') + '</h2>' +
       '<p class="detail-subtitle">' + MF.esc(MF.formatDateFull(note.createdAt)) + '</p></div></div>';
-    const content = '<div class="drawer-section"><p class="detail-content-large" style="white-space:pre-line">' + MF.esc(note.content || MF.t('Заметка пока пуста.')) + '</p></div>' + recordDates(note);
+    const content = '<div class="drawer-section"><p class="detail-content-large" style="white-space:pre-line">' + (note.content ? MF.linkify(note.content) : MF.t('Заметка пока пуста.')) + '</p></div>' + MF.backlinksSection('note', note.id) + recordDates(note);
     const footer = '<button class="btn btn-ghost btn-sm" data-action="pin-note" data-id="' + MF.esc(note.id) + '">' + MF.icon('i-pin') + (note.pinned ? 'Открепить' : 'Закрепить') + '</button>' +
       '<div class="footer-actions"><button class="btn btn-danger btn-sm" data-action="delete-note" data-id="' + MF.esc(note.id) + '">' + MF.icon('i-trash') + 'Удалить</button>' +
       '<button class="btn btn-primary btn-sm" data-action="edit-note" data-id="' + MF.esc(note.id) + '">' + MF.icon('i-edit') + 'Изменить</button></div>';
@@ -396,7 +443,7 @@
       '<div class="drawer-hero-content"><div class="detail-eyebrow"><span>' + MF.esc(book.type || 'Книга') + '</span><span>·</span><span>' + MF.esc(book.author || 'Автор не указан') + '</span></div>' +
       '<h2 class="detail-title">' + MF.esc(book.title) + '</h2>' +
       (book.year ? '<p class="detail-subtitle">' + MF.esc(book.year) + '</p>' : '') + '</div></div>';
-    let content = '<div class="drawer-section"><h3>Об источнике</h3><p>' + MF.esc(book.description || 'Источник ещё не описан.') + '</p></div>';
+    let content = '<div class="drawer-section"><h3>Об источнике</h3><p>' + (book.description ? MF.linkify(book.description) : 'Источник ещё не описан.') + '</p></div>';
     content += '<div class="drawer-section"><h3>Сведения</h3>' + facts([
       fact('Тип', MF.esc(book.type || '—')),
       fact('Автор', MF.esc(book.author || '—')),
@@ -408,6 +455,7 @@
         return '<button class="relation-chip" data-action="open-lore" data-id="' + MF.esc(article.id) + '">' + MF.icon('i-book') + '<span>' + MF.esc(article.title) + '</span></button>';
       }).join('') : emptyLinks('Пока нет статей, связанных с этим источником.')) + '</div></div>';
     content += tagSection(book.tags);
+    content += MF.backlinksSection('book', book.id);
     content += recordDates(book);
     const footer = '<span style="color:var(--muted-2);font-size:9px">' + MF.icon('i-scroll') + ' Источник лора</span>' +
       '<div class="footer-actions"><button class="btn btn-danger btn-sm" data-action="delete-book" data-id="' + MF.esc(book.id) + '">' + MF.icon('i-trash') + 'Удалить</button>' +
@@ -473,6 +521,24 @@
     }).join('');
     return '<div class="form-field ' + (options.full ? 'span-full' : '') + '"><label class="field-label" for="fld_' + name + '">' + MF.esc(label) + '</label>' +
       '<select class="select" id="fld_' + name + '" name="' + name + '">' + list + '</select>' +
+      (options.hint ? '<span class="field-hint">' + MF.esc(options.hint) + '</span>' : '') + '</div>';
+  }
+
+  function worldDateField(prefix, label, source, opts) {
+    const options = opts || {};
+    const item = source || {};
+    const day = item[prefix + 'Day'] || '';
+    const month = item[prefix + 'Month'] || '';
+    const year = item[prefix + 'Year'] || '';
+    const months = (MF.calendarMonths ? MF.calendarMonths() : []).map(function (monthItem, index) {
+      return '<option value="' + (index + 1) + '"' + (String(month) === String(index + 1) ? ' selected' : '') + '>' + MF.esc(monthItem.name) + '</option>';
+    }).join('');
+    return '<div class="form-field span-full"><span class="field-label">' + MF.esc(label) + '</span>' +
+      '<div class="date-row">' +
+      '<input class="input" id="fld_' + prefix + 'Day" name="' + prefix + 'Day" type="number" min="1" max="400" value="' + MF.esc(day) + '" placeholder="' + MF.t('День') + '" aria-label="' + MF.t('День') + '">' +
+      '<select class="select" id="fld_' + prefix + 'Month" name="' + prefix + 'Month" aria-label="' + MF.t('Месяц') + '"><option value="">' + MF.t('Месяц') + '</option>' + months + '</select>' +
+      '<input class="input" id="fld_' + prefix + 'Year" name="' + prefix + 'Year" type="number" value="' + MF.esc(year) + '" placeholder="' + MF.t('Год') + '" aria-label="' + MF.t('Год') + '">' +
+      '</div>' +
       (options.hint ? '<span class="field-hint">' + MF.esc(options.hint) + '</span>' : '') + '</div>';
   }
 
@@ -807,6 +873,10 @@
       return { id: other.id, label: other.name + (other.title ? ' · ' + other.title : ''), checked: (c.spouseIds || []).indexOf(other.id) !== -1 };
     });
     const show = MF.isCharacterFieldVisible;
+    const trees = MF.state.data.trees || [];
+    const activeTree = MF.activeTree ? MF.activeTree() : (trees[0] || null);
+    const defaultTreeId = (activeTree && activeTree.id) || (trees[0] && trees[0].id) || '';
+    const treeOptions = trees.map(function (tree) { return { value: tree.id, label: MF.t(tree.name) }; });
     const parts = [];
     parts.push(inputField('name', 'Имя', c.name, { required: true, placeholder: 'Например, Эйрик Вельд', errorId: 'fld_name_error' }));
     if (show('title')) parts.push(inputField('title', 'Титул или прозвище', c.title, { placeholder: 'Старший Волк Хеймдаля' }));
@@ -823,18 +893,40 @@
     }
     if (show('gender')) origin.push(selectField('gender', 'Пол', c.gender, genders));
     if (show('age')) origin.push(inputField('age', 'Возраст', c.age, { placeholder: '38 лет' }));
+    if (show('birth')) origin.push(worldDateField('birth', 'Дата рождения', c, { hint: 'Дата попадёт в календарь мира.' }));
+    if (show('death')) origin.push(worldDateField('death', 'Дата смерти', c, { hint: 'Оставьте пустым, если герой ещё жив или дата неизвестна.' }));
+    if (show('birthplace')) origin.push(inputField('birthplace', 'Место рождения', c.birthplace, { placeholder: 'Хеймдаль, Север' }));
+    if (show('occupation')) origin.push(inputField('occupation', 'Занятие', c.occupation, { placeholder: 'Кузнец, травница, капитан' }));
+    if (show('faith')) origin.push(inputField('faith', 'Вера', c.faith, { placeholder: 'Старые боги, Церковь Пепла' }));
+    if (show('languages')) origin.push(inputField('languages', 'Языки', c.languages, { placeholder: 'Всеобщий, северный' }));
     if (show('faction')) origin.push(selectField('factionId', 'Фракция', c.factionId, factions));
     if (show('location')) origin.push(selectField('locationId', 'Локация', c.locationId, locations));
     if (origin.length) parts.push('<div class="form-section">Происхождение</div>' + origin.join(''));
+    const looks = [];
+    if (show('height')) looks.push(inputField('height', 'Рост', c.height, { placeholder: '182 см' }));
+    if (show('weight')) looks.push(inputField('weight', 'Вес', c.weight, { placeholder: '78 кг' }));
+    if (show('build')) looks.push(inputField('build', 'Телосложение', c.build, { placeholder: 'Сухое, жилистое' }));
+    if (show('eyes')) looks.push(inputField('eyes', 'Цвет глаз', c.eyes, { placeholder: 'Серые, как зимнее небо' }));
+    if (show('hair')) looks.push(inputField('hair', 'Цвет волос', c.hair, { placeholder: 'Тёмно-русые, с проседью' }));
+    if (show('skin')) looks.push(inputField('skin', 'Кожа', c.skin, { placeholder: 'Бледная, обветренная' }));
+    if (show('distinguishing')) looks.push(inputField('distinguishing', 'Особые приметы', c.distinguishing, { placeholder: 'Шрам через левую бровь, татуировка на запястье' }));
+    if (show('voice')) looks.push(inputField('voice', 'Голос', c.voice, { placeholder: 'Низкий, хриплый, говорит негромко' }));
+    if (show('attire')) looks.push(inputField('attire', 'Одежда и стиль', c.attire, { placeholder: 'Волчья шуба, кожаные наручи, кольцо дома' }));
+    if (show('appearance')) looks.push(textareaField('appearance', 'Внешность', c.appearance, { placeholder: 'Рост, волосы, глаза, шрамы, одежда, характерные детали…' }));
+    if (looks.length) parts.push('<div class="form-section">Внешность</div>' + looks.join(''));
     const story = [];
     if (show('quote')) story.push(inputField('quote', 'Цитата', c.quote, { full: true, placeholder: 'Фраза, которая раскрывает героя' }));
-    if (show('description')) story.push(textareaField('description', 'История', c.description, { cls: 'form-textarea-tall', placeholder: 'Прошлое, мотивы, поворотные события…' }));
+    if (show('description')) story.push(textareaField('description', 'История', c.description, { cls: 'form-textarea-tall', placeholder: 'Прошлое, мотивы, поворотные события…', hint: 'Упоминайте других через [[Имя]] — ссылка появится в карточке.' }));
     if (show('personality')) story.push(textareaField('personality', 'Характер', c.personality, { placeholder: 'Привычки, страхи, противоречия…' }));
-    if (show('appearance')) story.push(textareaField('appearance', 'Внешность', c.appearance, { placeholder: 'Рост, волосы, глаза, шрамы, одежда, характерные детали…' }));
+    if (show('fears')) story.push(textareaField('fears', 'Страхи', c.fears, { placeholder: 'Чего герой боится и почему' }));
+    if (show('goals')) story.push(textareaField('goals', 'Цели', c.goals, { placeholder: 'Чего герой хочет добиться' }));
+    if (show('secret')) story.push(textareaField('secret', 'Тайна', c.secret, { placeholder: 'Что герой скрывает от других' }));
+    if (show('habits')) story.push(inputField('habits', 'Привычки', c.habits, { full: true, placeholder: 'Постукивает пальцами, пьёт только холодный чай' }));
     if (show('palette')) story.push(paletteField(c.palette));
     if (show('tags')) story.push(inputField('tags', 'Метки', (c.tags || []).join(', '), { full: true, placeholder: 'основатель, династия, север' }));
     if (story.length) parts.push('<div class="form-section">Характер и история</div>' + story.join(''));
     parts.push(customFieldsField(c.customFields));
+    parts.push('<div class="form-section">Древо</div>' + selectField('treeId', 'Древо', c.treeId || defaultTreeId, treeOptions, { full: true, hint: 'Герой может быть только в одном древе. Новое древо создаётся на странице «Древо».' }));
     if (show('family')) {
       parts.push('<div class="form-section">Семья</div>' +
         selectField('fatherId', 'Отец', c.fatherId, parents) +
@@ -1060,7 +1152,7 @@
       selectField('category', 'Категория', l.category, categories) +
       selectField('sourceId', 'Источник', l.sourceId, sources, { full: true, hint: 'Книга, повесть или хроника, из которой взята статья. Источники ведутся в разделе «Библиотека».' }) +
       textareaField('summary', 'Краткое содержание', l.summary, { placeholder: 'О чём эта статья в двух-трёх предложениях?' }) +
-      textareaField('content', 'Полный текст', l.content, { cls: 'form-textarea-xl', placeholder: 'Расскажите предание, опишите закон или устройство магии…' }) +
+      textareaField('content', 'Полный текст', l.content, { cls: 'form-textarea-xl', placeholder: 'Расскажите предание, опишите закон или устройство магии…', hint: 'Упоминайте других через [[Имя]] — ссылка появится в статье.' }) +
       inputField('tags', 'Метки', (l.tags || []).join(', '), { full: true, placeholder: 'древность, договор, пепел' }) +
       timestampInline(article) + '</div>';
     appendOverlay(modalShell({
@@ -1358,13 +1450,87 @@
     appendOverlay(drawerShell(item.name, MF.catalogName(catalog), hero, content, footer), '.drawer-close');
   };
 
+  MF.openTreeForm = function (id) {
+    const isEdit = !!id;
+    const tree = id ? (MF.state.data.trees || []).find(function (item) { return item.id === id; }) : null;
+    const body = '<div class="form-grid">' +
+      inputField('name', 'Название древа', tree ? MF.t(tree.name) : '', { full: true, required: true, placeholder: 'Дом Вельд' }) +
+      textareaField('description', 'Описание древа', tree ? tree.description : '', { placeholder: 'Кто входит в это древо, чем он знаменит, какие связи важны' }) +
+      '</div>';
+    appendOverlay(modalShell({
+      title: isEdit ? 'Переименовать древо' : 'Новое древо',
+      eyebrow: 'Древо рода',
+      subtitle: 'Отдельное древо для семьи, дома или линии. Герои разных древ не смешиваются.',
+      size: 'medium', body: body,
+      footer: formFooter(isEdit, 'Создать древо', tree),
+      formType: 'tree', entityId: id || ''
+    }), '#fld_name');
+  };
+
+  MF.openTreeMemberPicker = function () {
+    const active = MF.activeTree();
+    if (!active) return;
+    const trees = MF.state.data.trees || [];
+    const list = MF.state.data.characters.filter(function (character) { return character.treeId !== active.id; });
+    const body = '<div class="tree-member-list">' + (list.length ? list.map(function (character) {
+      const current = trees.find(function (tree) { return tree.id === character.treeId; });
+      return '<button type="button" class="tree-member-row" data-action="tree-pick-character" data-id="' + MF.esc(character.id) + '">' +
+        '<span class="tree-member-copy"><strong>' + MF.esc(character.name) + '</strong><small>' + (current ? MF.t('Сейчас в') + ' «' + MF.esc(MF.t(current.name)) + '»' : MF.t('Без древа')) + '</small></span>' +
+        '<span class="tree-member-plus">' + MF.icon('i-plus') + '</span></button>';
+    }).join('') : '<p class="tree-member-empty">' + MF.t('Все герои уже в этом древе') + '</p>') + '</div>';
+    appendOverlay(modalShell({
+      title: 'Добавить героя',
+      eyebrow: 'Древо рода',
+      subtitle: 'Герой перейдёт в древо «' + MF.t(active.name) + '». Карточка и связи сохранятся.',
+      size: 'medium', body: body,
+      footer: '<button type="button" class="btn btn-ghost" data-action="close-overlay">Закрыть</button>'
+    }), '.modal-close');
+  };
+
+  MF.openRelationForm = function (characterId, relationId) {
+    const data = MF.state.data;
+    const relation = relationId ? (data.relations || []).find(function (item) { return item.id === relationId; }) : null;
+    const isEdit = !!relation;
+    if (data.characters.length < 2) {
+      MF.toast('Нужно два героя', 'Добавьте второго персонажа, чтобы связать их.', 'info');
+      return;
+    }
+    const fromId = relation ? relation.fromId : (characterId || data.characters[0].id);
+    const other = data.characters.find(function (character) { return character.id !== fromId; });
+    const toId = relation ? relation.toId : (other ? other.id : '');
+    const type = relation ? relation.type : 'friend';
+    const typeOptions = Object.keys(MF.RELATION_TYPES).map(function (key) {
+      return { value: key, label: MF.t(MF.RELATION_TYPES[key].label) };
+    });
+    const characterOptions = data.characters.map(function (character) {
+      return { value: character.id, label: character.name + (character.title ? ' · ' + character.title : '') };
+    });
+    const body = '<div class="form-grid">' +
+      selectField('fromId', 'Кто', fromId, characterOptions) +
+      selectField('toId', 'С кем', toId, characterOptions) +
+      selectField('type', 'Тип связи', type, typeOptions) +
+      textareaField('note', 'Заметка', relation ? relation.note : '', { placeholder: 'Почему они связаны, что между ними произошло' }) +
+      '</div>';
+    appendOverlay(modalShell({
+      title: isEdit ? 'Изменить связь' : 'Новая связь',
+      eyebrow: 'Отношения',
+      subtitle: 'Связи живут поверх семейных древ: дружба, вражда, наставничество, долг.',
+      size: 'medium', body: body,
+      footer: formFooter(isEdit, 'Добавить связь', relation),
+      formType: 'relation', entityId: relationId || ''
+    }), '#fld_fromId');
+  };
+
   /* ---------- Event form ---------- */
   MF.openEventForm = function (id) {
     const isEdit = !!id;
     const event = isEdit ? MF.getEntity('event', id) : null;
     if (isEdit && !event) return;
-    const e = event || { title: '', dateText: '', sortYear: '', era: '', type: 'politics', locationId: '', participantIds: [], description: '', image: '' };
+    const e = event || { title: '', dateText: '', sortYear: '', month: '', day: '', era: '', type: 'politics', locationId: '', participantIds: [], description: '', image: '' };
     const types = Object.keys(MF.EVENT_TYPES).map(function (key) { return { value: key, label: MF.EVENT_TYPES[key].label }; });
+    const monthOptions = [{ value: '', label: '— ' + MF.t('Месяц') + ' —' }].concat((MF.calendarMonths ? MF.calendarMonths() : []).map(function (month, index) {
+      return { value: index + 1, label: month.name };
+    }));
     const locations = selectOptionsFor(MF.state.data.locations.map(function (location) { return { value: location.id, label: location.name }; }), '— без локации —');
     const participants = MF.state.data.characters.map(function (character) {
       return { id: character.id, label: character.name + (character.title ? ' · ' + character.title : ''), checked: (e.participantIds || []).indexOf(character.id) !== -1 };
@@ -1374,9 +1540,11 @@
       '<div class="form-section">Событие</div>' +
       inputField('title', 'Название', e.title, { required: true, placeholder: 'Битва у Ледяного леса' }) +
       selectField('type', 'Тип', e.type, types) +
-      inputField('dateText', 'Дата в мире', e.dateText, { placeholder: '1204 г. Т.Э.' }) +
-      inputField('sortYear', 'Год для сортировки', e.sortYear, { type: 'number', placeholder: '1204', hint: 'Число, по которому события выстраиваются в хронологию.' }) +
+      inputField('day', 'День', e.day || '', { type: 'number', placeholder: '6', hint: 'Можно указать только год — тогда событие попадёт в календарь без точной даты.' }) +
+      selectField('month', 'Месяц', e.month || '', monthOptions) +
+      inputField('sortYear', 'Год', e.sortYear, { type: 'number', placeholder: '1204', hint: 'Число, по которому события выстраиваются в хронологию.' }) +
       inputField('era', 'Эпоха', e.era, { placeholder: 'Третья эра' }) +
+      inputField('dateText', 'Дата словами', e.dateText, { placeholder: '6 мая 1204 г.', hint: 'Необязательно. Если пусто, дата соберётся из дня, месяца и года.' }) +
       selectField('locationId', 'Локация', e.locationId, locations) +
       textareaField('description', 'Описание', e.description, { cls: 'form-textarea-tall', placeholder: 'Что произошло, кто был там и что изменилось после?' }) +
       '<div class="form-field span-full"><span class="field-label">Участники</span>' + checkboxGrid('participantIds', participants) + '</div>' +
@@ -1405,7 +1573,7 @@
       }).join('') + '</div><input type="hidden" name="color" id="noteColorValue" value="' + MF.esc(color) + '"></div>' +
       '<div class="form-field span-full"><label class="toggle-line"><span class="toggle-line-copy"><strong>Закрепить на доске</strong><span>Важная заметка поднимется в начало списка.</span></span>' +
       '<span class="switch"><input type="checkbox" name="pinned"' + (n.pinned ? ' checked' : '') + '><span class="switch-track"></span></span></label></div>' +
-      textareaField('content', 'Текст заметки', n.content, { cls: 'form-textarea-xl', placeholder: 'Пишите свободно. Для абзацев используйте переносы строк.' }) +
+      textareaField('content', 'Текст заметки', n.content, { cls: 'form-textarea-xl', placeholder: 'Пишите свободно. Для абзацев используйте переносы строк.', hint: 'Упоминайте других через [[Имя]] — ссылка появится в заметке.' }) +
       timestampInline(note) + '</div>';
     appendOverlay(modalShell({
       title: isEdit ? 'Изменить заметку' : 'Новая заметка',
@@ -1779,6 +1947,34 @@
       else entity.gender = entity.gender || (MF.LANG === 'en' ? 'Not specified' : 'Не указан');
       if (form.elements.age) entity.age = valueOf(form, 'age');
       else entity.age = entity.age || '';
+      ['height', 'weight', 'build', 'eyes', 'hair', 'skin', 'distinguishing', 'voice', 'attire', 'birthplace', 'occupation', 'faith', 'languages', 'fears', 'goals', 'secret', 'habits'].forEach(function (key) {
+        if (form.elements[key]) entity[key] = valueOf(form, key);
+        else entity[key] = entity[key] || '';
+      });
+      ['birth', 'death'].forEach(function (prefix) {
+        if (!form.elements[prefix + 'Year']) return;
+        const year = valueOf(form, prefix + 'Year');
+        const month = valueOf(form, prefix + 'Month');
+        const day = valueOf(form, prefix + 'Day');
+        entity[prefix + 'Year'] = year === '' ? '' : Number(year);
+        const m = Math.round(Number(month));
+        const d = Math.round(Number(day));
+        const maxDay = m >= 1 ? MF.calendarMonthDays(m) : 400;
+        entity[prefix + 'Month'] = m >= 1 && m <= MF.calendarMonths().length ? m : '';
+        entity[prefix + 'Day'] = d >= 1 && d <= maxDay ? d : '';
+      });
+      if (form.elements.treeId) {
+        const nextTreeId = valueOf(form, 'treeId');
+        if (nextTreeId && nextTreeId !== entity.treeId) {
+          entity.treeId = nextTreeId;
+          entity.treeX = null;
+          entity.treeY = null;
+        }
+      }
+      if (!entity.treeId && MF.activeTree) {
+        const fallbackTree = MF.activeTree();
+        if (fallbackTree) entity.treeId = fallbackTree.id;
+      }
       if (form.elements.status) entity.status = valueOf(form, 'status') || (MF.LANG === 'en' ? 'Unknown' : 'Неизвестно');
       else entity.status = entity.status || (MF.LANG === 'en' ? 'Unknown' : 'Неизвестно');
       if (form.elements.factionId) entity.factionId = valueOf(form, 'factionId');
@@ -2078,6 +2274,11 @@
       const sortYearRaw = valueOf(form, 'sortYear');
       entity.sortYear = sortYearRaw === '' ? '' : Number(sortYearRaw);
       if (isNaN(entity.sortYear)) entity.sortYear = '';
+      const monthRaw = Math.round(Number(valueOf(form, 'month')));
+      const dayRaw = Math.round(Number(valueOf(form, 'day')));
+      entity.month = monthRaw >= 1 && monthRaw <= MF.calendarMonths().length ? monthRaw : '';
+      const maxEventDay = entity.month ? MF.calendarMonthDays(entity.month) : 400;
+      entity.day = dayRaw >= 1 && dayRaw <= maxEventDay ? dayRaw : '';
       entity.era = valueOf(form, 'era');
       entity.type = valueOf(form, 'type') || 'other';
       entity.locationId = valueOf(form, 'locationId');
@@ -2089,6 +2290,51 @@
       displayName = entity.title;
       page = 'timeline';
       markActivity('event', isEdit ? 'update' : 'create', entity.id, entity.title);
+    }
+
+    if (type === 'tree') {
+      const name = valueOf(form, 'name');
+      if (!name) { MF.toast('Название обязательно', 'У древа должно быть имя.', 'error'); return false; }
+      if (!Array.isArray(data.trees)) data.trees = [];
+      const existing = isEdit ? data.trees.find(function (item) { return item.id === id; }) : null;
+      const entity = existing || { id: MF.uid('tree'), createdAt: now };
+      entity.name = name;
+      entity.description = valueOf(form, 'description');
+      entity.updatedAt = now;
+      if (!existing) data.trees.push(entity);
+      MF.setActiveTree(entity.id);
+      displayName = entity.name;
+      page = 'tree';
+    }
+
+    if (type === 'relation') {
+      const fromId = valueOf(form, 'fromId');
+      const toId = valueOf(form, 'toId');
+      if (!fromId || !toId) { MF.toast('Выберите героев', 'У связи должны быть две стороны.', 'error'); return false; }
+      if (fromId === toId) { MF.toast('Нельзя связать героя с собой', 'Выберите другого персонажа.', 'error'); return false; }
+      const relType = valueOf(form, 'type') || 'friend';
+      const meta = MF.RELATION_TYPES[relType] || MF.RELATION_TYPES.friend;
+      const existing = isEdit ? (data.relations || []).find(function (item) { return item.id === id; }) : null;
+      const duplicate = (data.relations || []).some(function (item) {
+        if (existing && item.id === existing.id) return false;
+        if (item.type !== relType) return false;
+        if (meta.symmetric) {
+          return (item.fromId === fromId && item.toId === toId) || (item.fromId === toId && item.toId === fromId);
+        }
+        return item.fromId === fromId && item.toId === toId;
+      });
+      if (duplicate) { MF.toast('Такая связь уже есть', 'Измените существующую связь.', 'info'); return false; }
+      const entity = existing || { id: MF.uid('rel'), createdAt: now };
+      entity.fromId = fromId;
+      entity.toId = toId;
+      entity.type = relType;
+      entity.note = valueOf(form, 'note');
+      entity.updatedAt = now;
+      if (!existing) data.relations.push(entity);
+      const fromCharacter = MF.getCharacter(fromId);
+      const toCharacter = MF.getCharacter(toId);
+      displayName = (fromCharacter ? fromCharacter.name : '?') + ' — ' + (toCharacter ? toCharacter.name : '?');
+      page = 'relations';
     }
 
     if (type === 'note') {
@@ -2167,6 +2413,7 @@
             event.participantIds = (event.participantIds || []).filter(function (participantId) { return participantId !== id; });
           });
           data.factions.forEach(function (faction) { if (faction.leaderId === id) faction.leaderId = ''; });
+          data.relations = (data.relations || []).filter(function (relation) { return relation.fromId !== id && relation.toId !== id; });
         }
         if (type === 'location') {
           data.characters.forEach(function (character) { if (character.locationId === id) character.locationId = ''; });
@@ -3014,6 +3261,45 @@
       return;
     }
     if (action === 'new-character') { event.preventDefault(); MF.openCharacterForm(); return; }
+    if (action === 'new-tree') { event.preventDefault(); MF.openTreeForm(); return; }
+    if (action === 'edit-tree') { event.preventDefault(); MF.openTreeForm(id); return; }
+    if (action === 'delete-tree') { event.preventDefault(); MF.deleteTree(id); return; }
+    if (action === 'tree-add-character') { event.preventDefault(); MF.openTreeMemberPicker(); return; }
+    if (action === 'print-character') { event.preventDefault(); MF.printCharacter(id); return; }
+    if (action === 'print-event') { event.preventDefault(); MF.printEvent(id); return; }
+    if (action === 'print-world') { event.preventDefault(); MF.printWorld(); return; }
+    if (action === 'calendar-settings') { event.preventDefault(); MF.openCalendarSettings(); return; }
+    if (action === 'new-relation') {
+      event.preventDefault();
+      MF.openRelationForm(actionEl.getAttribute('data-character-id'));
+      return;
+    }
+    if (action === 'edit-relation') { event.preventDefault(); MF.openRelationForm(null, id); return; }
+    if (action === 'delete-relation') {
+      event.preventDefault();
+      const relation = (MF.state.data.relations || []).find(function (item) { return item.id === id; });
+      if (!relation) return;
+      MF.openConfirm({
+        title: 'Удалить связь?',
+        text: MF.relationLabel(relation) + (relation.note ? ' — ' + relation.note : ''),
+        confirmLabel: 'Удалить',
+        onConfirm: async function () {
+          MF.state.data.relations = MF.state.data.relations.filter(function (item) { return item.id !== id; });
+          await MF.saveNow();
+          MF.renderCurrentPage({ keepScroll: true });
+          MF.toast('Связь удалена', 'Герои остались на месте.', 'success');
+        }
+      });
+      return;
+    }
+    if (action === 'tree-pick-character') { event.preventDefault(); MF.assignCharacterToTree(id); return; }
+    if (action === 'open-tree') {
+      event.preventDefault();
+      const treeId = actionEl.getAttribute('data-tree-id');
+      if (treeId) MF.setActiveTree(treeId);
+      MF.navigate('tree');
+      return;
+    }
     if (action === 'new-region') { event.preventDefault(); MF.openRegionForm(); return; }
     if (action === 'new-location') { event.preventDefault(); MF.openLocationForm(); return; }
     if (action === 'new-location-in-region') { event.preventDefault(); MF.openLocationForm(null, actionEl.getAttribute('data-id')); return; }
@@ -3153,6 +3439,11 @@
     if (action === 'open-race') { event.preventDefault(); MF.openRaceSheet(id); return; }
     if (action === 'open-lore') { event.preventDefault(); MF.openLoreSheet(id); return; }
     if (action === 'open-book') { event.preventDefault(); MF.openBookSheet(id); return; }
+    if (action === 'open-mention') {
+      event.preventDefault();
+      MF.openMention(actionEl.getAttribute('data-kind'), id);
+      return;
+    }
     if (action === 'open-event') { event.preventDefault(); MF.openEventSheet(id); return; }
     if (action === 'open-note') { event.preventDefault(); MF.openNoteSheet(id); return; }
     if (action === 'open-activity') {

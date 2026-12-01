@@ -13,12 +13,15 @@
       if (ui.timelineType !== 'all' && event.type !== ui.timelineType) return false;
       return true;
     }).sort(function (a, b) {
-      const ay = Number(a.sortYear);
-      const by = Number(b.sortYear);
-      const av = isNaN(ay) ? 0 : ay;
-      const bv = isNaN(by) ? 0 : by;
+      const ay = MF.eventYearValue(a);
+      const by = MF.eventYearValue(b);
+      const av = ay === '' ? 0 : Number(ay);
+      const bv = by === '' ? 0 : Number(by);
       if (av !== bv) return av - bv;
-      return String(a.dateText || '').localeCompare(String(b.dateText || ''), 'ru');
+      const am = Number(a.month) || 0;
+      const bm = Number(b.month) || 0;
+      if (am !== bm) return am - bm;
+      return (Number(a.day) || 0) - (Number(b.day) || 0);
     });
   };
 
@@ -35,7 +38,7 @@
       '<div class="timeline-card-head"><div>' + MF.eventTypeBadge(event.type) + '</div>' +
       '<span class="date-stamp" title="Добавлено: ' + MF.esc(MF.formatDateFull(event.createdAt)) + '">' + MF.icon('i-clock') + MF.formatDateShort(event.createdAt) + ' · ' + MF.formatTime(event.createdAt) + '</span></div>' +
       '<h3 class="timeline-title">' + MF.esc(event.title) + '</h3>' +
-      (event.dateText ? '<div class="timeline-meta" style="border:0;padding:0;margin-top:4px;color:var(--gold)"><span>' + MF.icon('i-calendar') + MF.esc(event.dateText) + '</span></div>' : '') +
+      (MF.eventDateLabel(event) ? '<div class="timeline-meta" style="border:0;padding:0;margin-top:4px;color:var(--gold)"><span>' + MF.icon('i-calendar') + MF.esc(MF.eventDateLabel(event)) + '</span></div>' : '') +
       '<p class="timeline-description">' + MF.esc(MF.clampText(event.description || 'Подробности этого события ещё ждут летописца.', 280)) + '</p>' +
       '<div class="timeline-meta">' +
       (location ? '<span>' + MF.icon('i-pin') + MF.esc(location.name) + '</span>' : '') +
@@ -275,6 +278,16 @@
       '<div class="settings-row" style="margin-top:12px"><div class="settings-row-copy"><strong>Свои поля в карточке</strong><span>Цветок, запах, талисман, любимый напиток — добавляются прямо в форме героя.</span></div>' +
       '<button class="btn btn-subtle btn-sm" data-action="reset-character-fields">' + MF.icon('i-refresh') + 'Вернуть все</button></div></section>' +
 
+      '<section class="panel settings-card"><div class="section-heading"><h2 class="section-title">' + MF.icon('i-shield') + 'Мастерская</h2><span class="section-kicker">НРИ и печать</span></div>' +
+      '<p class="settings-description">Инструменты для настольной игры по умолчанию выключены, чтобы не загромождать летопись. Включите их, когда готовите сессию.</p>' +
+      '<label class="settings-row" style="cursor:pointer"><div class="settings-row-copy"><strong>Инструменты для НРИ</strong><span>Статблоки, инициатива и заметки сессий. По умолчанию скрыты.</span></div>' +
+      '<span class="switch"><input type="checkbox" id="rpgToolsToggle"' + (MF.rpgEnabled() ? ' checked' : '') + '><span class="switch-track"></span></span></label>' +
+      '<div class="settings-row"><div class="settings-row-copy"><strong>Календарь мира</strong><span>Месяцы, эры, луны, сезоны и праздники.</span></div>' +
+      '<button class="btn btn-soft btn-sm" data-action="calendar-settings">' + MF.icon('i-calendar') + 'Настроить</button></div>' +
+      (MF.isAndroid ? '' : '<div class="settings-row"><div class="settings-row-copy"><strong>Печать летописи</strong><span>Сохранить весь мир в PDF через диалог печати.</span></div>' +
+        '<button class="btn btn-soft btn-sm" data-action="print-world">' + MF.icon('i-doc') + 'Печать</button></div>') +
+      '</section>' +
+
       '<section class="panel settings-card"><div class="section-heading"><h2 class="section-title">' + MF.icon('i-globe') + 'Профиль мира</h2><span class="section-kicker">Текущий мир</span></div>' +
       '<div class="world-mini"><div class="world-mini-mark">' + MF.esc(worldLetter) + '</div><div class="world-mini-copy"><strong>' + MF.esc(world.name) + '</strong>' +
       '<small>' + MF.esc([world.genre || 'Фэнтези', world.era, world.currentYear].filter(Boolean).join(' · ')) + '</small></div>' +
@@ -413,6 +426,14 @@
         MF.setCoreNavVisible(button.getAttribute('data-menu-core'), button.checked);
       });
     });
+    const rpgToggle = MF.$('#rpgToolsToggle');
+    if (rpgToggle) {
+      rpgToggle.addEventListener('change', function () {
+        MF.setRpgEnabled(rpgToggle.checked);
+        if (MF.toast) MF.toast(rpgToggle.checked ? 'Инструменты для НРИ включены' : 'Инструменты для НРИ скрыты',
+          rpgToggle.checked ? 'В меню появилась «Мастерская мастера».' : 'Летопись осталась без игровых инструментов.', 'success');
+      });
+    }
     MF.$$('[data-character-field]').forEach(function (button) {
       button.addEventListener('change', function () {
         MF.setCharacterFieldVisible(button.getAttribute('data-character-field'), button.checked);

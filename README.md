@@ -4,7 +4,7 @@
   <p><strong>Тихая мастерская для больших историй.</strong></p>
   <p>Миры, герои, древо рода, карта и летопись — в одном локальном приложении для Windows и Android.</p>
 
-  [![Release](https://img.shields.io/badge/release-v2.0.1-d3ac68?style=flat-square)](https://github.com/IvanSemenovVetarion/Chronica/releases)
+  [![Release](https://img.shields.io/badge/release-v2.1.0-d3ac68?style=flat-square)](https://github.com/IvanSemenovVetarion/Chronica/releases)
   [![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-1f6feb?style=flat-square)](#требования)
   [![Android](https://img.shields.io/badge/Android-7.0%2B-3ddc84?style=flat-square)](ANDROID.md)
   [![License](https://img.shields.io/badge/license-MIT-7f8f6b?style=flat-square)](LICENSE)
@@ -20,7 +20,7 @@
 папке на вашем компьютере. При желании их можно синхронизировать через общую
 папку Яндекс Диска, Google Drive, OneDrive или сетевую папку.
 
-Это спокойный инструмент для автора:
+В этом релизе — **классическая Chronica**. Это спокойный инструмент для автора:
 открыть мир, записать героя, связать род, нарисовать карту и сохранить всё
 в Word, Excel, JSON или ZIP-архив.
 
@@ -36,7 +36,7 @@
 |---|---|
 | [**ChronicaSetup.exe**](https://github.com/IvanSemenovVetarion/Chronica/releases/latest/download/ChronicaSetup.exe) | Установщик для Windows 10/11 x64. Создаёт ярлыки и запись в «Приложениях». |
 | [**Chronica-portable.zip**](https://github.com/IvanSemenovVetarion/Chronica/releases/latest/download/Chronica-portable.zip) | Портативная версия. Распакуйте и запустите `Chronica.exe`. |
-| [**Chronica-Android-2.0.1.apk**](https://github.com/IvanSemenovVetarion/Chronica/releases/latest/download/Chronica-Android-2.0.1.apk) | Android 7.0+. Адаптивное приложение для телефона и планшета. |
+| [**Chronica-Android-2.1.0.apk**](https://github.com/IvanSemenovVetarion/Chronica/releases/latest/download/Chronica-Android-2.1.0.apk) | Android 7.0+. Адаптивное приложение для телефона и планшета. |
 | [Все релизы](https://github.com/IvanSemenovVetarion/Chronica/releases) | История версий и заметки к обновлениям. |
 
 После установки Chronica проверяет обновления через GitHub Releases. Если
@@ -136,7 +136,7 @@
 
 ### Android
 
-Установите `Chronica-Android-2.0.1.apk` на Android 7.0+. На телефоне меню
+Установите `Chronica-Android-2.1.0.apk` на Android 7.0+. На телефоне меню
 становится выдвижным, карточки и формы — одноколоночными; на планшете
 сохраняется двухколоночная компоновка. Данные хранятся внутри приложения.
 
@@ -191,13 +191,14 @@ build.cmd
 - `dist\ChronicaSetup.exe` — установщик;
 - `dist\Chronica-portable.zip` — портативная версия.
 
-Android APK:
+Android APK собирается в отдельной папке проекта:
 
 ```bat
+cd ..\Chronica-Android
 build-android.cmd
 ```
 
-Результат: `dist\Chronica-Android-2.0.1.apk`.
+Результат: `Chronica-Android\dist\Chronica-Android-2.1.0.apk`.
 
 `build/`, `dist/`, `backups/` и пользовательские папки данных исключены из Git.
 Для Windows-сборки не нужны npm, Node.js или Visual Studio. Для Android нужны
@@ -209,15 +210,15 @@ JDK 17 и Android SDK 35; подробности — в [`ANDROID.md`](ANDROID.m
 src/            C#: запуск, окно, мост JavaScript ↔ C#, экспорт, обновления
 installer/      установщик и деинсталлятор
 ui/             интерфейс: HTML, CSS, JavaScript, шрифты и изображения
-android/        Android-оболочка WebView и файловый мост
 vendor/         WebView2 SDK
 docs/           страница проекта для GitHub Pages
 licenses/       тексты сторонних лицензий
 build.cmd       сборка приложения и установщика
-build-android.cmd сборка APK
 README.txt      подробное руководство пользователя
 ANDROID.md      Android-версия и обмен данными
 ```
+
+Android-проект лежит рядом, в `..\Chronica-Android`.
 
 
 ## Лицензия и сторонние компоненты

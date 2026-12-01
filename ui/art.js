@@ -286,9 +286,9 @@
   };
 
   MF.eventYearLabel = function (event) {
-    if (!event) return '—';
-    const match = String(event.dateText || '').match(/-?\d+/);
-    return match ? match[0].replace('-', '−') : '—';
+    if (!event) return '-';
+    const year = MF.eventYearValue ? MF.eventYearValue(event) : '';
+    return year === '' ? '-' : String(year);
   };
 
   MF.tagList = function (tags, limit) {

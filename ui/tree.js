@@ -21,8 +21,89 @@
     return out || 'I';
   }
 
+  MF.treeList = function () {
+    return Array.isArray(MF.state.data && MF.state.data.trees) ? MF.state.data.trees : [];
+  };
+
+  MF.activeTree = function () {
+    const list = MF.treeList();
+    if (!list.length) return null;
+    let id = MF.state.activeTreeId;
+    if (!id) {
+      try { id = localStorage.getItem('mifarium.activeTree') || ''; } catch (e) {}
+    }
+    if (!id || !list.some(function (tree) { return tree.id === id; })) id = list[0].id;
+    MF.state.activeTreeId = id;
+    return list.find(function (tree) { return tree.id === id; }) || list[0];
+  };
+
+  MF.setActiveTree = function (id) {
+    const list = MF.treeList();
+    if (!list.some(function (tree) { return tree.id === id; })) return;
+    MF.state.activeTreeId = id;
+    try { localStorage.setItem('mifarium.activeTree', id); } catch (e) {}
+  };
+
+  MF.treeCharacters = function () {
+    const data = MF.state.data;
+    if (!data) return [];
+    const active = MF.activeTree();
+    if (!active) return data.characters.slice();
+    return data.characters.filter(function (character) { return character.treeId === active.id; });
+  };
+
+  MF.assignCharacterToTree = function (characterId) {
+    const tree = MF.activeTree();
+    const character = MF.getCharacter(characterId);
+    if (!tree || !character) return;
+    character.treeId = tree.id;
+    character.treeX = null;
+    character.treeY = null;
+    character.updatedAt = MF.nowISO();
+    MF.toast('Герой добавлен в древо', '«' + character.name + '» теперь в древе «' + tree.name + '».', 'success');
+    MF.saveNow().then(function () {
+      if (MF.closeAllOverlays) MF.closeAllOverlays();
+      if (MF.state.page === 'tree') MF.renderCurrentPage({ keepScroll: true });
+    }).catch(function () {});
+  };
+
+  MF.deleteTree = function (id) {
+    const list = MF.treeList();
+    if (list.length <= 1) {
+      MF.toast('Нельзя удалить последнее древо', 'В мире должно остаться хотя бы одно древо.', 'info');
+      return;
+    }
+    const tree = list.find(function (item) { return item.id === id; });
+    if (!tree) return;
+    const fallback = list.find(function (item) { return item.id !== id; });
+    const members = MF.state.data.characters.filter(function (character) { return character.treeId === id; }).length;
+    MF.openConfirm({
+      title: 'Удалить древо «' + tree.name + '»?',
+      text: members
+        ? members + ' ' + MF.plural(members, 'герой', 'героя', 'героев') + ' перейдёт в древо «' + fallback.name + '». Сами карточки останутся.'
+        : 'Древо пустое. Карточки героев останутся на месте.',
+      confirmLabel: 'Удалить',
+      danger: true,
+      onConfirm: async function () {
+        MF.state.data.characters.forEach(function (character) {
+          if (character.treeId === id) {
+            character.treeId = fallback.id;
+            character.treeX = null;
+            character.treeY = null;
+            character.updatedAt = MF.nowISO();
+          }
+        });
+        MF.state.data.trees = list.filter(function (item) { return item.id !== id; });
+        MF.setActiveTree(fallback.id);
+        await MF.saveNow();
+        MF.renderCurrentPage({ keepScroll: true });
+        MF.toast('Древо удалено', 'Герои перенесены в «' + fallback.name + '».', 'success');
+      }
+    });
+  };
+
   MF.computeTree = function () {
-    const characters = MF.state.data.characters.slice();
+    const characters = MF.treeCharacters().slice();
     if (!characters.length) return { characters: [], units: [], stageW: 900, stageH: 500, generations: 0, connections: '', spouseLines: '' };
     const byId = {};
     characters.forEach(function (character) { byId[character.id] = character; });
@@ -145,7 +226,6 @@
         unit.members.forEach(function (member, index) {
           member.__treeX = unit.x + index * (NODE_W + NODE_GAP);
           member.__treeY = unit.y;
-          member.__treeUnit = unit;
         });
         x += unit.width + ROW_GAP;
       });
@@ -298,12 +378,42 @@
 
   MF.renderTreePage = function () {
     const data = MF.state.data;
+    const activeTree = MF.activeTree();
+    const treeChars = MF.treeCharacters();
+    const countLabel = MF.LANG === 'en'
+      ? treeChars.length + (treeChars.length === 1 ? ' hero' : ' heroes')
+      : treeChars.length + ' ' + MF.plural(treeChars.length, 'герой', 'героя', 'героев');
+    const treeSubtitle = MF.LANG === 'en'
+      ? countLabel + (activeTree ? ' in «' + MF.t(activeTree.name) + '»' : '') + '. Not every character is related — keep a separate tree for each family.'
+      : countLabel + (activeTree ? ' в древе «' + MF.t(activeTree.name) + '»' : '') + '. Не все герои связаны между собой — для каждой семьи можно вести своё древо.';
+    const head = '<div class="page-head"><div class="page-head-main"><div class="eyebrow">' + MF.t('Хроника рода') + '</div><h1 class="page-title">' + MF.t('Древо рода') + '</h1>' +
+      '<p class="page-subtitle">' + MF.esc(treeSubtitle) + '</p></div>' +
+      '<div class="page-head-actions"><button class="btn btn-primary" data-action="new-character">' + MF.icon('i-plus') + MF.t('Новый герой') + '</button></div></div>';
+    const toolbar = '<div class="tree-toolbar">' +
+      '<label class="tree-picker"><span class="field-label">' + MF.t('Древо') + '</span>' +
+      '<select class="select" id="treeSelect" aria-label="' + MF.t('Древо') + '">' +
+      (data.trees || []).map(function (item) {
+        return '<option value="' + MF.esc(item.id) + '"' + (activeTree && item.id === activeTree.id ? ' selected' : '') + '>' + MF.esc(MF.t(item.name)) + '</option>';
+      }).join('') + '</select></label>' +
+      '<button class="btn btn-soft btn-sm" data-action="new-tree">' + MF.icon('i-plus') + MF.t('Новое древо') + '</button>' +
+      (activeTree ? '<button class="btn btn-subtle btn-sm" data-action="edit-tree" data-id="' + MF.esc(activeTree.id) + '">' + MF.icon('i-edit') + MF.t('Переименовать') + '</button>' +
+        '<button class="btn btn-subtle btn-sm" data-action="delete-tree" data-id="' + MF.esc(activeTree.id) + '">' + MF.icon('i-trash') + MF.t('Удалить древо') + '</button>' : '') +
+      '<span class="tree-toolbar-gap"></span>' +
+      '<button class="btn btn-ghost btn-sm" data-action="tree-add-character">' + MF.icon('i-users') + MF.t('Добавить героя') + '</button>' +
+      '</div>';
     if (!data.characters.length) {
-      return '<div class="view tree-page"><div class="page-head"><div class="page-head-main"><div class="eyebrow">Кровные узы</div><h1 class="page-title">Древо рода</h1>' +
-        '<p class="page-subtitle">Свяжите героев узами крови и брака — и увидите, как складывается история династии.</p></div></div>' +
-        '<div class="tree-shell" style="min-height:520px"><div class="tree-empty"><div class="empty-medallion">' + MF.icon('i-tree') + '</div>' +
-        '<h2 class="empty-title">Древо ещё не посажено</h2><p class="empty-text">Добавьте первого персонажа и укажите его родителей, супругов и детей. Древо построится само.</p>' +
-        '<button class="btn btn-primary" data-action="new-character">' + MF.icon('i-plus') + 'Добавить персонажа</button></div></div></div>';
+      return '<div class="view tree-page">' + head + toolbar +
+        '<div class="tree-shell" style="min-height:460px"><div class="tree-empty"><div class="empty-medallion">' + MF.icon('i-tree') + '</div>' +
+        '<h2 class="empty-title">' + MF.t('Древо ещё не создано') + '</h2><p class="empty-text">' + MF.t('Добавьте первого героя и укажите его родителей, супругов и детей. Древо построится само.') + '</p>' +
+        '<button class="btn btn-primary" data-action="new-character">' + MF.icon('i-plus') + MF.t('Создать персонажа') + '</button></div></div></div>';
+    }
+    if (!treeChars.length) {
+      return '<div class="view tree-page">' + head + toolbar +
+        '<div class="tree-shell" style="min-height:460px"><div class="tree-empty"><div class="empty-medallion">' + MF.icon('i-tree') + '</div>' +
+        '<h2 class="empty-title">' + MF.t('В этом древе пока нет героев') + '</h2>' +
+        '<p class="empty-text">' + MF.t('Добавьте героя в это древо — или создайте отдельное древо для другой семьи.') + '</p>' +
+        '<div class="tree-empty-actions"><button class="btn btn-primary" data-action="tree-add-character">' + MF.icon('i-users') + MF.t('Добавить героя') + '</button>' +
+        '<button class="btn btn-soft" data-action="new-tree">' + MF.icon('i-plus') + MF.t('Новое древо') + '</button></div></div></div></div>';
     }
 
     const tree = MF.computeTree();
@@ -311,7 +421,7 @@
     const nodes = tree.characters.map(function (character) { return MF.treeNodeMarkup(character, query); }).join('');
     const bands = tree.manual ? '' : tree.gens.map(function (list, depth) {
       return '<div class="tree-band" style="top:' + (12 + depth * GEN_GAP) + 'px;height:' + GEN_GAP + 'px;width:' + tree.stageW + 'px">' +
-        '<span class="tree-band-label">' + roman(depth + 1) + ' ' + MF.t('поколение') + '</span></div>';
+        '<span class="tree-band-label">' + roman(depth + 1) + ' ' + MF.t('Поколение') + '</span></div>';
     }).join('');
     const anchors = tree.anchors.map(function (anchor) {
       return '<circle class="tree-junction" cx="' + anchor.x.toFixed(1) + '" cy="' + anchor.y.toFixed(1) + '" r="2.3"/>';
@@ -320,17 +430,13 @@
       return '<path class="spouse-gem" d="M' + gem.x.toFixed(1) + ' ' + (gem.y - 3.5).toFixed(1) +
         'l3.5 3.5 -3.5 3.5 -3.5 -3.5z"/>';
     }).join('');
-    const connectedCount = data.characters.filter(function (character) {
+    const connectedCount = treeChars.filter(function (character) {
       return character.fatherId || character.motherId || (character.spouseIds && character.spouseIds.length) || MF.childrenOf(character.id).length;
     }).length;
 
-    return '<div class="view tree-page">' +
-      '<div class="page-head"><div class="page-head-main"><div class="eyebrow">Кровные узы</div><h1 class="page-title">Древо рода</h1>' +
-      '<p class="page-subtitle">' + data.characters.length + ' ' + MF.plural(data.characters.length, 'герой', 'героя', 'героев') + ', ' +
-      connectedCount + ' ' + MF.plural(connectedCount, 'связь', 'связи', 'связей') + '. Тяните полотно, приближайте и ищите нужное имя.</p></div>' +
-      '<div class="page-head-actions"><button class="btn btn-primary" data-action="new-character">' + MF.icon('i-plus') + 'Новый персонаж</button></div></div>' +
+    return '<div class="view tree-page">' + head + toolbar +
       '<div class="tree-shell' + (MF.state.tree.editing ? ' is-editing' : '') + (MF.state.tree.linkMode ? ' is-linking' : '') + '"><div class="tree-viewport" id="treeViewport">' +
-      '<div class="tree-search"><div class="search-field">' + MF.icon('i-search') + '<input id="treeSearch" type="search" placeholder="' + MF.t('Найти в древе…') + '" value="' + MF.esc(MF.state.ui.treeSearch || '') + '" autocomplete="off" aria-label="' + MF.t('Поиск по древу') + '"></div></div>' +
+      '<div class="tree-search"><div class="search-field">' + MF.icon('i-search') + '<input id="treeSearch" type="search" placeholder="' + MF.t('Найти в древе…') + '" value="' + MF.esc(MF.state.ui.treeSearch || '') + '" autocomplete="off" aria-label="' + MF.t('Найти в древе') + '"></div></div>' +
       '<div class="tree-controls">' +
       '<button class="icon-btn" id="treeZoomOut" title="' + MF.t('Уменьшить') + '" aria-label="' + MF.t('Уменьшить') + '">' + MF.icon('i-zoom-out') + '</button>' +
       '<span class="tree-zoom-readout" id="treeZoomReadout">100%</span>' +
@@ -338,12 +444,12 @@
       '<span class="control-divider"></span>' +
       '<button class="icon-btn" id="treeFit" title="' + MF.t('Показать всё древо') + '" aria-label="' + MF.t('Показать всё древо') + '">' + MF.icon('i-maximize') + '</button>' +
       '<span class="control-divider"></span>' +
-      '<button class="icon-btn tree-edit-btn' + (MF.state.tree.editing ? ' is-active' : '') + '" id="treeEdit" title="' + MF.t('Редактировать расположение') + '" aria-label="' + MF.t('Редактировать расположение') + '">' + MF.icon('i-edit') + '</button>' +
+      '<button class="icon-btn tree-edit-btn' + (MF.state.tree.editing ? ' is-active' : '') + '" id="treeEdit" title="' + MF.t('Редактировать должности') + '" aria-label="' + MF.t('Редактировать должности') + '">' + MF.icon('i-edit') + '</button>' +
       (MF.state.tree.editing ? '<button class="icon-btn tree-link-btn' + (MF.state.tree.linkMode ? ' is-active' : '') + '" id="treeLink" title="' + MF.t('Связать персонажей') + '" aria-label="' + MF.t('Связать персонажей') + '">' + MF.icon('i-link') + '</button>' +
-        '<button class="icon-btn" id="treeReset" title="' + MF.t('Сбросить расположение') + '" aria-label="' + MF.t('Сбросить расположение') + '">' + MF.icon('i-refresh') + '</button>' : '') +
+        '<button class="icon-btn" id="treeReset" title="' + MF.t('Сбросить должности') + '" aria-label="' + MF.t('Сбросить должности') + '">' + MF.icon('i-refresh') + '</button>' : '') +
       '</div>' +
-      '<div class="tree-legend"><span><i class="legend-line"></i>' + MF.t('кровь') + '</span><span><i class="legend-line legend-line--spouse"></i>' + MF.t('брак') + '</span><span><i class="legend-dot"></i>' + MF.t('жив') + '</span></div>' +
-      '<div class="tree-hint">' + MF.icon('i-move') + (MF.state.tree.linkMode ? MF.t('Выберите первого персонажа, затем второго — и задайте связь.') : (MF.state.tree.editing ? MF.t('Перетаскивайте карточки. Связи в карточках обновятся автоматически.') : MF.t('тяните полотно · колесо — масштаб'))) + '</div>' +
+      '<div class="tree-legend"><span><i class="legend-line"></i>' + MF.t('Родство') + '</span><span><i class="legend-line legend-line--spouse"></i>' + MF.t('Брак') + '</span><span><i class="legend-dot"></i>' + MF.t('Дом') + '</span></div>' +
+      '<div class="tree-hint">' + MF.icon('i-move') + (MF.state.tree.linkMode ? MF.t('Выберите первого персонажа, затем второго — и создайте связь.') : (MF.state.tree.editing ? MF.t('Перетаскивайте карточки. Связи и браки обновляются автоматически.') : MF.t('Двигайте холст и меняйте масштаб.'))) + '</div>' +
       '<div class="tree-stage" id="treeStage" style="width:' + tree.stageW + 'px;height:' + tree.stageH + 'px">' +
       bands +
       '<svg class="tree-svg" width="' + tree.stageW + '" height="' + tree.stageH + '" viewBox="0 0 ' + tree.stageW + ' ' + tree.stageH + '">' +
@@ -353,7 +459,6 @@
       anchors + gems + '</svg>' +
       nodes + '</div></div></div></div>';
   };
-
   MF.applyTreeTransform = function () {
     const stage = MF.$('#treeStage');
     if (!stage) return;
@@ -396,12 +501,22 @@
     MF.applyTreeTransform();
   };
 
+  MF.bindTreeToolbar = function () {
+    const select = MF.$('#treeSelect');
+    if (!select) return;
+    select.addEventListener('change', function () {
+      MF.setActiveTree(select.value);
+      MF.state.tree.userAdjusted = false;
+      MF.renderCurrentPage();
+    });
+  };
+
   MF.initTree = function () {
     const viewport = MF.$('#treeViewport');
     const stage = MF.$('#treeStage');
     if (!viewport || !stage) return;
     const tree = MF.state.tree;
-    const key = MF.state.data.characters.map(function (character) {
+    const key = (MF.state.activeTreeId || '') + '|' + MF.treeCharacters().map(function (character) {
       return character.id + ':' + (character.fatherId || '') + ':' + (character.motherId || '') + ':' + (character.spouseIds || []).join(',');
     }).join('|');
     if (tree.layoutKey !== key) {

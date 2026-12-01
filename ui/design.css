@@ -840,3 +840,200 @@ html[data-theme="light"] .hero-tagline { color: var(--text-secondary); }
   outline: 2px solid color-mix(in srgb, var(--accent) 72%, transparent);
   outline-offset: 2px;
 }
+
+/* ---------- Character vitals, dates, trees, calendar ---------- */
+.char-vitals { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 6px; color: var(--text-secondary); font-size: var(--fs-caption); line-height: 1.45; }
+.char-vitals span + span::before { content: '·'; margin-right: 8px; color: var(--text-muted); }
+.detail-appearance { margin-top: 12px; color: var(--text-secondary); line-height: 1.65; }
+.detail-inner { margin: 0 0 10px; color: var(--text-secondary); line-height: 1.6; }
+.detail-inner strong { color: var(--text-primary); font-size: var(--fs-small); }
+.date-row { display: grid; grid-template-columns: 84px minmax(0, 1fr) 110px; gap: var(--space-2); }
+.tree-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); }
+.tree-picker { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.tree-picker .select { min-width: 180px; }
+.tree-toolbar-gap { flex: 1; }
+.tree-empty-actions { display: flex; gap: var(--space-2); justify-content: center; flex-wrap: wrap; margin-top: var(--space-3); }
+.tree-member-list { display: flex; flex-direction: column; gap: 4px; max-height: 50vh; overflow-y: auto; }
+.tree-member-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-primary); color: var(--text-primary); text-align: left; cursor: pointer; }
+.tree-member-row:hover { border-color: var(--accent); background: var(--bg-secondary); }
+.tree-member-copy { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.tree-member-copy small { color: var(--text-muted); font-size: var(--fs-caption); }
+.tree-member-plus { width: 26px; height: 26px; display: grid; place-items: center; border: 1px solid var(--border-subtle); border-radius: 50%; color: var(--accent); }
+.tree-member-empty { margin: 8px 0; color: var(--text-muted); font-size: var(--fs-small); }
+
+.calendar-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-3); margin-bottom: var(--space-4); }
+.calendar-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.calendar-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border: 1px solid var(--border-subtle); border-radius: var(--radius-full); background: var(--bg-secondary); color: var(--text-secondary); font-size: var(--fs-small); cursor: pointer; }
+.calendar-chip span { color: var(--text-muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+.calendar-chip.is-active { border-color: var(--accent); color: var(--text-primary); background: var(--bg-elevated); }
+.calendar-year-picker { display: flex; align-items: center; gap: 8px; }
+.calendar-year { margin-bottom: var(--space-4); }
+.calendar-year-head { display: flex; align-items: baseline; gap: 10px; padding: 0 2px var(--space-2); border-bottom: 1px solid var(--border-subtle); }
+.calendar-year-value { font-family: var(--font-heading); font-size: 24px; color: var(--text-primary); }
+.calendar-year-count { color: var(--text-muted); font-size: var(--fs-caption); }
+.calendar-list { display: flex; flex-direction: column; }
+.calendar-entry { display: grid; grid-template-columns: 76px 32px minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 2px; border-bottom: 1px solid var(--border-subtle); }
+.calendar-entry:last-child { border-bottom: 0; }
+.calendar-date { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.calendar-date strong { font-family: var(--font-heading); font-size: 20px; line-height: 1.1; color: var(--text-primary); }
+.calendar-date span { color: var(--text-muted); font-size: 10px; line-height: 1.3; }
+.calendar-entry-icon { width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid var(--border-subtle); border-radius: 50%; color: var(--accent); }
+.calendar-entry-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; }
+.calendar-entry-copy strong { font-size: var(--fs-small); color: var(--text-primary); font-weight: 600; }
+.calendar-entry-copy span { font-size: var(--fs-caption); color: var(--text-muted); }
+.calendar-entry:hover .calendar-entry-copy strong { color: var(--accent-hover); }
+.calendar-empty-actions { display: flex; gap: var(--space-2); justify-content: center; flex-wrap: wrap; margin-top: var(--space-4); }
+
+@media (max-width: 560px) {
+  .date-row { grid-template-columns: 70px minmax(0, 1fr) 92px; }
+  .calendar-entry { grid-template-columns: 64px 26px minmax(0, 1fr); gap: 8px; }
+  .calendar-year-value { font-size: 20px; }
+  .calendar-year-picker { width: 100%; }
+  .calendar-year-picker .select { flex: 1; }
+  .tree-picker { width: 100%; }
+  .tree-picker .select { flex: 1; min-width: 0; }
+  .tree-toolbar .btn { flex: 0 0 auto; }
+}
+
+/* ---------- Mentions and backlinks ---------- */
+.mention { display: inline; padding: 0; border: 0; background: none; color: var(--accent-hover); font: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-underline-offset: 2px; cursor: pointer; }
+.mention:hover { color: var(--accent); text-decoration-color: var(--accent); }
+.mention--broken { color: var(--text-muted); text-decoration-style: dotted; }
+.backlinks-section .backlinks { display: flex; flex-direction: column; gap: 6px; }
+.backlink { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 9px 11px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-primary); text-align: left; cursor: pointer; }
+.backlink:hover { border-color: var(--accent); background: var(--bg-secondary); }
+.backlink strong { color: var(--text-primary); font-size: var(--fs-small); }
+.backlink span { color: var(--text-muted); font-size: var(--fs-caption); line-height: 1.45; }
+
+/* ---------- Relations ---------- */
+.relation-chips { align-items: flex-start; }
+.relation-type { color: var(--accent); font-size: 9px; letter-spacing: .06em; text-transform: uppercase; margin-right: 5px; }
+.relation-add { margin-top: 10px; }
+.relation-chip--friend .relation-type { color: #7fac8d; }
+.relation-chip--enemy .relation-type { color: #cd7d72; }
+.relation-chip--ally .relation-type { color: #7fa8c4; }
+.relation-chip--rival .relation-type { color: #c5a15f; }
+.relation-chip--love .relation-type { color: #c98b9b; }
+.relation-chip--mentor .relation-type, .relation-chip--student .relation-type, .relation-chip--debt .relation-type { color: #b7a0d6; }
+.relations-toolbar { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
+.relation-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.relation-filter { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border: 1px solid var(--border-subtle); border-radius: var(--radius-full); background: var(--bg-secondary); color: var(--text-secondary); font-size: var(--fs-small); cursor: pointer; }
+.relation-filter i { width: 7px; height: 7px; border-radius: 50%; }
+.relation-filter span { color: var(--text-muted); font-size: 10px; }
+.relation-filter.is-active { border-color: var(--accent); color: var(--text-primary); background: var(--bg-elevated); }
+.relations-canvas { position: relative; width: 100%; aspect-ratio: 1100 / 720; min-height: 360px; margin-bottom: var(--space-4); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: radial-gradient(ellipse at 50% 45%, var(--bg-secondary), var(--bg-primary)); overflow: hidden; }
+.relations-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.relation-edge { fill: none; stroke-width: 2; opacity: .55; }
+.relation-edge:hover { opacity: 1; stroke-width: 3; }
+.relation-node { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 7px; max-width: 190px; padding: 6px 9px 6px 6px; border: 1px solid var(--border-subtle); border-radius: var(--radius-full); background: var(--bg-elevated); color: var(--text-primary); text-align: left; cursor: pointer; box-shadow: var(--shadow-card); }
+.relation-node:hover { border-color: var(--accent); }
+.relation-node-avatar { flex: 0 0 auto; width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--border-strong); border-radius: 50%; font-family: var(--font-heading); font-size: 11px; color: var(--accent); }
+.relation-node-copy { display: flex; flex-direction: column; min-width: 0; }
+.relation-node-copy strong { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.relation-node-copy small { color: var(--text-muted); font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.relation-list { display: flex; flex-direction: column; gap: 4px; }
+.relation-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-secondary); }
+.relation-row > i { width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; }
+.relation-row-copy { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.relation-row-copy strong { font-size: var(--fs-small); color: var(--text-primary); }
+.relation-row-copy span { font-size: var(--fs-caption); color: var(--text-muted); }
+
+/* ---------- Calendar sky and settings ---------- */
+.calendar-sky { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-3); margin-bottom: var(--space-4); }
+.calendar-sky-card { padding: var(--space-3); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--bg-secondary); }
+.calendar-sky-title { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; color: var(--text-primary); font-size: var(--fs-small); font-weight: 600; }
+.calendar-sky-title .icon { width: 15px; height: 15px; color: var(--accent); }
+.calendar-sky-card ul { display: flex; flex-direction: column; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.calendar-sky-card li { display: flex; justify-content: space-between; gap: 10px; color: var(--text-muted); font-size: var(--fs-caption); line-height: 1.4; }
+.calendar-sky-card li strong { color: var(--text-secondary); font-weight: 500; text-align: right; }
+.moon-dot { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; }
+.calendar-year-era { color: var(--text-muted); font-size: var(--fs-caption); }
+.cal-edit-row { display: grid; grid-template-columns: minmax(100px, 1.4fr) 100px 100px 40px; gap: 6px; align-items: center; margin-bottom: 6px; }
+.cal-edit-row[data-cal-row="months"] { grid-template-columns: minmax(120px, 1fr) 90px 40px; }
+.cal-edit-row[data-cal-row="moons"] { grid-template-columns: minmax(110px, 1fr) 80px 80px 44px 40px; }
+.cal-edit-row[data-cal-row="seasons"], .cal-edit-row[data-cal-row="holidays"] { grid-template-columns: minmax(120px, 1fr) minmax(100px, 1fr) 70px 40px; }
+.cal-edit-row .input, .cal-edit-row .select { min-width: 0; }
+.cal-color { padding: 3px; cursor: pointer; }
+.cal-settings-section { padding-bottom: var(--space-3); margin-bottom: var(--space-3); border-bottom: 1px solid var(--border-subtle); }
+.cal-settings-section:last-child { border-bottom: 0; margin-bottom: 0; }
+.cal-settings-section .section-heading { margin-bottom: var(--space-2); }
+.cal-settings-section h3 { font-family: var(--font-heading); font-size: 17px; font-weight: 500; }
+
+/* ---------- RPG ---------- */
+.rpg-tabs { display: flex; gap: 6px; margin-bottom: var(--space-4); border-bottom: 1px solid var(--border-subtle); }
+.rpg-tab { padding: 9px 12px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text-muted); font-size: var(--fs-small); cursor: pointer; }
+.rpg-tab.is-active { color: var(--text-primary); border-bottom-color: var(--accent); }
+.rpg-section { border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-4); background: var(--bg-secondary); }
+.rpg-round { color: var(--accent); font-size: var(--fs-small); }
+.rpg-initiative-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: var(--space-3); }
+.rpg-fighter-form { display: grid; grid-template-columns: minmax(120px, 1fr) 100px 90px auto; gap: 6px; margin-bottom: var(--space-3); }
+.rpg-fighters { display: flex; flex-direction: column; gap: 4px; }
+.rpg-fighter { display: grid; grid-template-columns: 26px minmax(0, 1fr) 48px 70px 34px; gap: 8px; align-items: center; padding: 8px 10px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-primary); }
+.rpg-fighter.is-current { border-color: var(--accent); background: var(--bg-elevated); }
+.rpg-fighter-order { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--bg-secondary); color: var(--text-muted); font-size: 10px; }
+.rpg-fighter-main { display: flex; flex-direction: column; min-width: 0; }
+.rpg-fighter-main strong { font-size: var(--fs-small); }
+.rpg-fighter-main small { color: var(--text-muted); font-size: 10px; }
+.rpg-fighter-init { color: var(--accent); font-family: var(--font-heading); font-size: 18px; text-align: center; }
+.rpg-fighter-hp { color: var(--text-secondary); font-size: var(--fs-small); text-align: right; }
+.rpg-empty { padding: 14px; color: var(--text-muted); font-size: var(--fs-small); text-align: center; }
+.rpg-session-form { margin-bottom: var(--space-4); }
+.rpg-form-actions { display: flex; gap: 6px; margin-top: 10px; }
+.rpg-sessions { display: flex; flex-direction: column; gap: 8px; }
+.rpg-session { padding: 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-primary); }
+.rpg-session-head { display: flex; justify-content: space-between; gap: 10px; }
+.rpg-session-head strong { display: block; font-size: var(--fs-body); }
+.rpg-session-head small { color: var(--text-muted); font-size: var(--fs-caption); }
+.rpg-session-actions { display: flex; gap: 4px; }
+.rpg-session p { margin: 8px 0 0; color: var(--text-secondary); font-size: var(--fs-small); line-height: 1.55; }
+.rpg-session-notes { margin-top: 6px; color: var(--text-muted); font-size: var(--fs-caption); line-height: 1.55; }
+
+/* ---------- Print ---------- */
+.print-root { display: none; }
+body.print-mode .app-shell, body.print-mode .sidebar, body.print-mode .topbar { display: none !important; }
+@media print {
+  @page { size: A4; margin: 16mm 14mm; }
+  body { background: #fff !important; color: #111 !important; }
+  body > *:not(.print-root) { display: none !important; }
+  .print-root { display: block !important; }
+  .print-doc { font-family: Georgia, 'Times New Roman', serif; color: #111; background: #fff; max-width: 100%; }
+  .print-head { border-bottom: 1px solid #222; padding-bottom: 10mm; margin-bottom: 8mm; }
+  .print-kicker { font-family: Arial, sans-serif; font-size: 9pt; letter-spacing: .16em; text-transform: uppercase; color: #666; }
+  .print-head h1 { font-size: 30pt; margin: 4mm 0 2mm; font-weight: 500; }
+  .print-subtitle { font-style: italic; font-size: 14pt; margin: 0 0 2mm; color: #333; }
+  .print-meta { font-family: Arial, sans-serif; font-size: 9pt; color: #666; margin: 0; }
+  .print-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 8mm; margin: 0 0 8mm; }
+  .print-facts div { break-inside: avoid; }
+  .print-facts dt { font-family: Arial, sans-serif; font-size: 8pt; letter-spacing: .06em; text-transform: uppercase; color: #777; }
+  .print-facts dd { margin: 1mm 0 0; font-size: 11pt; }
+  .print-block { margin: 0 0 7mm; break-inside: avoid; }
+  .print-block h2 { font-size: 18pt; border-bottom: 1px solid #999; padding-bottom: 2mm; }
+  .print-block h3 { font-size: 12pt; margin: 0 0 2mm; text-transform: uppercase; letter-spacing: .06em; font-family: Arial, sans-serif; color: #555; }
+  .print-block p, .print-line p { font-size: 11pt; line-height: 1.55; margin: 0; }
+  .print-line { margin-bottom: 5mm; break-inside: avoid; }
+  .print-line strong { font-size: 12pt; }
+  .print-line span { color: #666; font-size: 9pt; }
+  .print-quote { border-left: 2px solid #999; margin: 0 0 7mm; padding-left: 5mm; font-style: italic; font-size: 13pt; }
+  .print-foot { margin-top: 10mm; border-top: 1px solid #999; padding-top: 3mm; font-family: Arial, sans-serif; font-size: 8pt; color: #888; }
+}
+
+@media (max-width: 700px) {
+  .relations-canvas { aspect-ratio: 1 / 1; min-height: 300px; }
+  .relation-node { max-width: 150px; padding: 4px 7px 4px 4px; }
+  .relation-node-avatar { width: 23px; height: 23px; font-size: 9px; }
+  .relation-node-copy strong { font-size: 10px; }
+  .relation-node-copy small { display: none; }
+  .relation-row { flex-wrap: wrap; }
+  .cal-edit-row, .cal-edit-row[data-cal-row="months"], .cal-edit-row[data-cal-row="moons"], .cal-edit-row[data-cal-row="seasons"], .cal-edit-row[data-cal-row="holidays"] { grid-template-columns: 1fr; }
+  .cal-edit-row .icon-btn { justify-self: end; }
+  .rpg-fighter-form { grid-template-columns: 1fr 1fr; }
+  .rpg-fighter-form .btn { grid-column: 1 / -1; }
+  .rpg-fighter { grid-template-columns: 22px minmax(0, 1fr) 40px 34px; }
+  .rpg-fighter-hp { display: none; }
+  .calendar-sky { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 560px) {
+  .relations-canvas { display: none; }
+  .relations-page .relation-list { margin-top: 0; }
+}
