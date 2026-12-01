@@ -2216,7 +2216,7 @@
         data.dndSheets.push(entity);
       }
       displayName = entity.name;
-      page = 'dnd';
+      page = MF.EDITION === 'dnd' ? 'dnd' : 'rpg';
       markActivity('dndSheet', isEdit ? 'update' : 'create', entity.id, entity.name);
     }
 
