@@ -2,7 +2,7 @@
   <img src="docs/assets/sigil.svg" width="92" alt="Chronica">
   <h1>Chronica</h1>
   <p><strong>Тихая мастерская для больших историй.</strong></p>
-  <p>Миры, герои, древо рода, карта и летопись — в одном локальном приложении для Windows.</p>
+  <p>Миры, герои, древо рода, карта и летопись — в одном локальном приложении для Windows и Android.</p>
 
   [![Release](https://img.shields.io/badge/release-v2.0.1-d3ac68?style=flat-square)](https://github.com/IvanSemenovVetarion/Chronica/releases)
   [![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-1f6feb?style=flat-square)](#требования)
