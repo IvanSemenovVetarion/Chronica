@@ -5,7 +5,7 @@
   'use strict';
   const MF = window.MF = window.MF || {};
 
-  MF.VERSION = '2.3.0';
+  MF.VERSION = '2.4.0';
   MF.EDITION = 'standard';
   try {
     const editionParam = new URLSearchParams(window.location.search || '').get('edition');
@@ -137,6 +137,11 @@
     { id: 'steel', label: 'Холодная сталь', mode: 'dark', bg: '#0b1014', surface: '#152027', accent: '#9fb3c8', hint: 'Сталь и туман' },
     { id: 'moss', label: 'Мшистый камень', mode: 'dark', bg: '#12150b', surface: '#1e2312', accent: '#c0b877', hint: 'Мох и олива' },
     { id: 'light', label: 'Пергамент', mode: 'light', bg: '#ece5d8', surface: '#f4eee2', accent: '#97702d', hint: 'Тёплая бумага' },
+    { id: 'parchment', label: 'Охра', mode: 'light', bg: '#f3ead9', surface: '#fffaf0', accent: '#9a6a2f', hint: 'Тёплая бумага и охра' },
+    { id: 'ivory', label: 'Слоновая кость', mode: 'light', bg: '#f1f0eb', surface: '#fffefa', accent: '#5f7f96', hint: 'Прохладный свет и синий' },
+    { id: 'sage', label: 'Шалфей', mode: 'light', bg: '#e9efe4', surface: '#f9fcf5', accent: '#5f7d55', hint: 'Светлая зелень и мята' },
+    { id: 'rose', label: 'Розовая бумага', mode: 'light', bg: '#f3e8e7', surface: '#fff9f8', accent: '#a56570', hint: 'Нежный румянец и вино' },
+    { id: 'blueprint', label: 'Чертёж', mode: 'light', bg: '#e6edf3', surface: '#f9fcff', accent: '#4f708c', hint: 'Голубая калька и графит' },
     { id: 'dungeon', label: 'Подземелье', mode: 'dark', bg: '#0d0c0a', surface: '#1c1915', accent: '#c79a56', hint: 'Факелы и камень' },
     { id: 'dragon', label: 'Драконье пламя', mode: 'dark', bg: '#160806', surface: '#2a100d', accent: '#d06a4f', hint: 'Угли и золото' },
     { id: 'heraldry', label: 'Геральдика', mode: 'dark', bg: '#071225', surface: '#102543', accent: '#c9a95c', hint: 'Знамёна и сталь' },
@@ -1350,6 +1355,33 @@
         updatedAt: session.updatedAt || session.createdAt || now
       };
     }).filter(Boolean);
+    out.rpg.table = out.rpg.table && typeof out.rpg.table === 'object' ? out.rpg.table : {};
+    out.rpg.table.role = out.rpg.table.role === 'gm' ? 'gm' : 'player';
+    out.rpg.table.profileName = String(out.rpg.table.profileName || 'Игрок').slice(0, 80);
+    out.rpg.table.roomCode = String(out.rpg.table.roomCode || '').slice(0, 40);
+    out.rpg.table.map = String(out.rpg.table.map || '');
+    out.rpg.table.members = (Array.isArray(out.rpg.table.members) ? out.rpg.table.members : []).map(function (member) {
+      if (!member || typeof member !== 'object') return null;
+      const name = String(member.name || '').trim();
+      if (!name) return null;
+      return { id: member.id || MF.uid('mbr'), name: name.slice(0, 80), role: member.role === 'gm' ? 'gm' : 'player' };
+    }).filter(Boolean);
+    out.rpg.table.chat = (Array.isArray(out.rpg.table.chat) ? out.rpg.table.chat : []).map(function (message) {
+      if (!message || typeof message !== 'object') return null;
+      const text = String(message.text || '').trim();
+      if (!text) return null;
+      return {
+        id: message.id || MF.uid('msg'),
+        author: String(message.author || 'Игрок').slice(0, 80),
+        role: message.role === 'gm' ? 'gm' : 'player',
+        kind: message.kind === 'roll' ? 'roll' : 'text',
+        text: text.slice(0, 2000),
+        formula: String(message.formula || '').slice(0, 120),
+        total: message.total == null ? '' : String(message.total).slice(0, 30),
+        detail: String(message.detail || '').slice(0, 500),
+        at: message.at || now
+      };
+    }).filter(Boolean).slice(-200);
 
     const regionByName = {};
     out.regions.forEach(function (r) {
@@ -1557,6 +1589,10 @@
       sheet.spells = sheet.spells || '';
       sheet.features = sheet.features || '';
       sheet.notes = sheet.notes || '';
+      sheet.kind = sheet.kind === 'monster' ? 'monster' : 'character';
+      sheet.portrait = sheet.portrait || '';
+      sheet.money = sheet.money || '';
+      sheet.allies = sheet.allies || '';
       sheet.createdAt = sheet.createdAt || now;
       sheet.updatedAt = sheet.updatedAt || sheet.createdAt;
     });
@@ -2258,11 +2294,15 @@
   MF.setTheme = function (theme, options) {
     const opts = options || {};
     const meta = MF.themeMeta(theme);
-    document.documentElement.setAttribute('data-theme', meta.id);
+    const light = meta.mode === 'light';
+    const root = document.documentElement;
+    root.setAttribute('data-theme', light ? 'light' : meta.id);
+    if (light) root.setAttribute('data-palette', meta.id);
+    else root.removeAttribute('data-palette');
     try { localStorage.setItem('mifarium.theme', meta.id); } catch (e) {}
     MF.syncThemeUI();
     if (MF.isNative) {
-      MF.invoke('setTheme', { theme: meta.id }).catch(function () {});
+      MF.invoke('setTheme', { theme: light ? 'light' : meta.id }).catch(function () {});
     }
     if (opts.announce) {
       MF.toast('Тема «' + meta.label + '»', meta.hint + '.', 'success');

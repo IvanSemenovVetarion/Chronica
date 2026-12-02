@@ -19,9 +19,16 @@
     }
     if (savedAppName) document.title = savedAppName + ' - хранитель миров';
     var savedTheme = localStorage.getItem('mifarium.theme') || 'dark';
-    var validThemes = ['dark', 'light', 'emerald', 'rosequartz', 'wine', 'sapphire', 'amethyst', 'obsidian', 'copper', 'ocean', 'plum', 'steel', 'moss', 'dungeon', 'dragon', 'heraldry', 'nebula', 'terminal', 'starship', 'bloodmoon', 'grimoire', 'jade', 'rust', 'brass', 'frost'];
+    var validThemes = ['dark', 'light', 'parchment', 'ivory', 'sage', 'rose', 'blueprint', 'emerald', 'rosequartz', 'wine', 'sapphire', 'amethyst', 'obsidian', 'copper', 'ocean', 'plum', 'steel', 'moss', 'dungeon', 'dragon', 'heraldry', 'nebula', 'terminal', 'starship', 'bloodmoon', 'grimoire', 'jade', 'rust', 'brass', 'frost'];
     if (validThemes.indexOf(savedTheme) === -1) savedTheme = 'dark';
-    document.documentElement.dataset.theme = savedTheme;
+    var lightThemes = ['light', 'parchment', 'ivory', 'sage', 'rose', 'blueprint'];
+    if (lightThemes.indexOf(savedTheme) !== -1) {
+      document.documentElement.dataset.theme = 'light';
+      document.documentElement.dataset.palette = savedTheme;
+    } else {
+      document.documentElement.dataset.theme = savedTheme;
+      document.documentElement.removeAttribute('data-palette');
+    }
     var savedFont = localStorage.getItem('mifarium.font') || 'forum';
     var validFonts = ['forum', 'manuscript', 'antiqua', 'modern', 'classic', 'script', 'compact'];
     var customFonts = [];
@@ -53,6 +60,7 @@
 <link rel="stylesheet" href="story.css">
 <link rel="stylesheet" href="overlays.css">
 <link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="themes-light.css">
 <link rel="stylesheet" href="patterns.css">
 <link rel="stylesheet" href="map.css">
 <link rel="stylesheet" href="dnd.css">

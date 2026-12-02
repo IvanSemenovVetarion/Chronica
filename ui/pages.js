@@ -222,16 +222,19 @@
       '</section>' +
 
       '<section class="panel settings-card"><div class="section-heading"><h2 class="section-title">' + MF.icon('i-moon') + 'Оформление</h2><span class="section-kicker">Палитра и шрифт</span></div>' +
-      '<p class="settings-description">Выберите настроение летописи: благородные тёмные палитры, тёплый пергамент и книжный шрифт. Всё меняется сразу и сохраняется.</p>' +
-      '<div class="settings-subhead">Палитра</div>' +
-      '<div class="theme-list">' +
-      MF.THEMES.map(function (theme) {
-        return '<button class="theme-row ' + (MF.getTheme() === theme.id ? 'active' : '') + '" data-theme-choice="' + MF.esc(theme.id) + '" aria-label="Тема ' + MF.esc(theme.label) + '">' +
-          '<span class="theme-row-swatch" style="background:linear-gradient(90deg,' + MF.esc(theme.bg) + ' 0 40%,' + MF.esc(theme.surface) + ' 40% 70%,' + MF.esc(theme.accent) + ' 70% 100%)"></span>' +
-          '<span class="theme-row-copy"><strong>' + MF.esc(theme.label) + '</strong><small>' + MF.esc(theme.hint) + '</small></span>' +
-          '<span class="chk">' + MF.icon('i-check') + '</span></button>';
-      }).join('') +
-      '</div>' +
+      '<p class="settings-description">Выберите настроение летописи: благородные тёмные палитры, светлая бумага и книжный шрифт. Всё меняется сразу и сохраняется.</p>' +
+      '<div class="settings-subhead">Палитра <span class="theme-current-label">' + MF.esc((MF.themeMeta(MF.getTheme()) || MF.THEMES[0]).label) + '</span></div>' +
+      '<div class="theme-groups">' +
+      [['dark', 'Тёмные'], ['light', 'Светлые']].map(function (group) {
+        const list = MF.THEMES.filter(function (theme) { return theme.mode === group[0]; });
+        return '<div class="theme-group"><span class="theme-group-label">' + group[1] + '</span><div class="theme-chip-grid">' +
+          list.map(function (theme) {
+            const active = MF.getTheme() === theme.id;
+            return '<button type="button" class="theme-chip' + (active ? ' active' : '') + '" data-theme-choice="' + MF.esc(theme.id) + '" title="' + MF.esc(theme.label + ' — ' + theme.hint) + '" aria-label="Тема ' + MF.esc(theme.label) + '" style="--sw-bg:' + MF.esc(theme.bg) + ';--sw-surface:' + MF.esc(theme.surface) + ';--sw-accent:' + MF.esc(theme.accent) + '">' +
+              (active ? '<span class="theme-chip-check">' + MF.icon('i-check') + '</span>' : '') + '</button>';
+          }).join('') + '</div></div>';
+      }).join('') + '</div>' +
+      '<p class="theme-current-hint">' + MF.esc((MF.themeMeta(MF.getTheme()) || MF.THEMES[0]).hint) + '</p>' +
       '<div class="settings-subhead">Узор фона</div>' +
       '<div class="pattern-grid">' + MF.PATTERNS.map(function (pattern) {
         return '<button class="pattern-option ' + (MF.getPattern() === pattern.id ? 'active' : '') + '" data-pattern-choice="' + MF.esc(pattern.id) + '" aria-label="' + MF.esc(pattern.label) + '">' +

@@ -212,8 +212,8 @@
         {
           id: 'dnd_goblin_scout', name: 'Goblin Scout', edition: '5e', className: 'Rogue', subclass: '', level: 2,
           species: 'Goblin', background: 'Urchin', alignment: 'Neutral', abilities: { str: 8, dex: 14, con: 10, int: 10, wis: 8, cha: 8 },
-          saves: [], skills: ['stealth', 'perception'], ac: 13, hpMax: 7, hpCurrent: 7, speed: 30, hitDice: 'd6',
-          equipment: 'Dagger, shortbow', spells: '', features: 'Stealth, darkvision', notes: 'A scout at the North Bridge.'
+          saves: [], skills: ['stealth', 'perception'], ac: 13, hpMax: 7, hpCurrent: 7, speed: 30, hitDice: 'd6', kind: 'monster',
+          equipment: 'Dagger, shortbow', spells: '', features: 'Stealth, darkvision', notes: 'A scout at the North Bridge.', money: '', allies: '', portrait: ''
         }
       ],
       activity: []

@@ -1200,7 +1200,8 @@
     const s = sheet || {
       name: '', edition: '5e', className: '', subclass: '', level: 1, species: '', background: '', alignment: '',
       abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }, saves: [], skills: [],
-      ac: 10, hpMax: 10, hpCurrent: 10, speed: 30, hitDice: 'd8', equipment: '', spells: '', features: '', notes: ''
+      ac: 10, hpMax: 10, hpCurrent: 10, speed: 30, hitDice: 'd8', equipment: '', spells: '', features: '', notes: '',
+      kind: 'character', portrait: '', money: '', allies: ''
     };
     const editions = MF.DND_EDITIONS.map(function (edition) { return { value: edition.id, label: MF.LANG === 'en' ? edition.labelEn : edition.label }; });
     const classes = selectOptionsFor(MF.DND_CLASSES.map(function (entry) { return { value: entry.name, label: MF.dndLabel(entry, 'name') + ' · ' + entry.hit + ' · ' + entry.primary }; }), '— выберите класс —');
@@ -1213,7 +1214,9 @@
     }).join('');
     const body = '<div class="form-grid">' +
       '<div class="form-section">Лист персонажа</div>' +
+      imageField(s.portrait, { wide: true, label: 'Портрет', hint: 'PNG, JPG или WebP. Портрет появится на игровом столе и в карточке листа.' }) +
       inputField('name', 'Имя персонажа', s.name, { required: true, placeholder: 'Например, Лира Вельд' }) +
+      '<div class="form-field"><label class="field-label" for="fld_kind">Тип листа</label><select class="select" id="fld_kind" name="kind"><option value="character"' + (s.kind !== 'monster' ? ' selected' : '') + '>Персонаж игрока</option><option value="monster"' + (s.kind === 'monster' ? ' selected' : '') + '>Монстр / противник (виден мастеру)</option></select></div>' +
       '<div class="form-field"><label class="field-label" for="fld_edition">Издание</label><select class="select" id="fld_edition" name="edition">' + editions.map(function (edition) { return '<option value="' + MF.esc(edition.value) + '"' + (s.edition === edition.value ? ' selected' : '') + '>' + MF.esc(edition.label) + '</option>'; }).join('') + '</select></div>' +
       selectField('className', 'Класс', s.className, classes) +
       inputField('subclass', 'Подкласс / архетип', s.subclass, { placeholder: 'Например, Школа Иллюзий' }) +
@@ -1233,9 +1236,11 @@
       '<div class="form-field span-full"><span class="field-label">Спасброски</span>' + checkboxGrid('saves', saves) + '</div>' +
       '<div class="form-field span-full"><span class="field-label">Навыки</span>' + checkboxGrid('skills', skills) + '</div>' +
       '<div class="form-section">Снаряжение и способности</div>' +
-      textareaField('equipment', 'Снаряжение', s.equipment, { cls: 'form-textarea-tall', placeholder: 'Оружие, броня, зелья, инструменты…' }) +
+      inputField('money', 'Монеты', s.money, { placeholder: '15 зм, 8 см, 2 мм' }) +
+      textareaField('equipment', 'Предметы и снаряжение', s.equipment, { cls: 'form-textarea-tall', placeholder: 'Оружие, броня, зелья, инструменты…' }) +
       textareaField('spells', 'Заклинания', s.spells, { cls: 'form-textarea-tall', placeholder: 'Круг, школа, подготовленные заклинания…' }) +
       textareaField('features', 'Умения и особенности', s.features, { cls: 'form-textarea-tall', placeholder: 'Классовые умения, черты, особенности вида…' }) +
+      textareaField('allies', 'Союзники', s.allies, { cls: 'form-textarea-tall', placeholder: 'Кто с вами в отряде, кому можно доверять…' }) +
       textareaField('notes', 'Заметки', s.notes, { cls: 'form-textarea-tall', placeholder: 'Предыстория, цели, долги, секреты…' }) +
       timestampInline(sheet) + '</div>';
     appendOverlay(modalShell({
@@ -2210,6 +2215,10 @@
       entity.spells = valueOf(form, 'spells');
       entity.features = valueOf(form, 'features');
       entity.notes = valueOf(form, 'notes');
+      entity.kind = valueOf(form, 'kind') === 'monster' ? 'monster' : 'character';
+      entity.portrait = valueOf(form, 'image');
+      entity.money = valueOf(form, 'money');
+      entity.allies = valueOf(form, 'allies');
       entity.updatedAt = now;
       if (!existing) {
         if (!Array.isArray(data.dndSheets)) data.dndSheets = [];

@@ -824,8 +824,8 @@
         {
           id: 'dnd_goblin_scout', name: 'Гоблин-разведчик', edition: '5e', className: 'Плут', subclass: '', level: 2,
           species: 'Гоблин', background: 'Беглец', alignment: 'Нейтральный', abilities: { str: 8, dex: 14, con: 10, int: 10, wis: 8, cha: 8 },
-          saves: [], skills: ['stealth', 'perception'], ac: 13, hpMax: 7, hpCurrent: 7, speed: 30, hitDice: 'd6',
-          equipment: 'Кинжал, короткий лук', spells: '', features: 'Скрытность, тёмное зрение', notes: 'Разведчик у Северного моста.'
+          saves: [], skills: ['stealth', 'perception'], ac: 13, hpMax: 7, hpCurrent: 7, speed: 30, hitDice: 'd6', kind: 'monster',
+          equipment: 'Кинжал, короткий лук', spells: '', features: 'Скрытность, тёмное зрение', notes: 'Разведчик у Северного моста.', money: '', allies: '', portrait: ''
         }
       ],
       activity

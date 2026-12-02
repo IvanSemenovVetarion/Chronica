@@ -16,6 +16,7 @@
     transmutation: 'Преобразование'
   };
   const CATS = [
+    { id: 'rules', label: 'Правила', icon: 'i-book' },
     { id: 'spells', label: 'Заклинания', icon: 'i-spell-evocation' },
     { id: 'monsters', label: 'Бестиарий', icon: 'i-shield' },
     { id: 'classes', label: 'Классы', icon: 'i-users' },
@@ -28,6 +29,138 @@
     fighter: 'Воин', monk: 'Монах', paladin: 'Паладин', ranger: 'Следопыт',
     rogue: 'Плут', sorcerer: 'Чародей', warlock: 'Колдун', wizard: 'Волшебник'
   };
+
+  const SRD_EXTRA = {
+    backgrounds: [
+      {
+        id: 'background_criminal', name: 'Преступник',
+        text: '<p>Вы выживали в тени закона: воровством, взломом, контрабандой или иным ремеслом, которое не любят обсуждать вслух. Улицы научили вас замечать охрану, пути отхода и цену молчания.</p>',
+        skills: 'Ловкость рук, Скрытность', languages: '',
+        equipment: 'Ломик, тёмная одежда, набор для взлома, 15 зм',
+        featureTitle: 'Криминальный контакт',
+        featureText: '<p>У вас есть надёжный контакт в преступном мире. Он может подсказать, кто держит район, где сбыть добычу и кого лучше не спрашивать о прошлом.</p>'
+      },
+      {
+        id: 'background_sage', name: 'Мудрец',
+        text: '<p>Вы провели годы над книгами, картами и древними текстами. Вас интересует не власть, а ответы: кто построил эти руины, что означает знак на обороте страницы и почему старая легенда повторяется в трёх землях.</p>',
+        skills: 'Магия, История', languages: 'Два языка на выбор',
+        equipment: 'Чернильница, перо, нож для бумаги, письмо от коллеги, 10 зм',
+        featureTitle: 'Исследователь',
+        featureText: '<p>Если вы не знаете ответа, то знаете, где его искать. Вы можете вспомнить нужный архив, библиотеку или специалиста, если вопрос относится к вашей области знаний.</p>'
+      },
+      {
+        id: 'background_soldier', name: 'Солдат',
+        text: '<p>Вы знаете, как выглядит строй, как звучит приказ и как быстро заканчивается тишина перед атакой. Война дала вам дисциплину, товарищей и привычку проверять оружие перед сном.</p>',
+        skills: 'Атлетика, Запугивание', languages: '',
+        equipment: 'Кинжал, старый мундир, игральные кости, 10 зм',
+        featureTitle: 'Воинское звание',
+        featureText: '<p>У вас есть звание и репутация в армии или отряде. Солдаты, которые признают вашу власть, могут предоставить ночлег, транспорт или доступ к командованию.</p>'
+      }
+    ],
+    feats: [
+      {
+        id: 'feat_alert', name: 'Внимательный', prereq: 'Нет',
+        text: '<p>Вы всегда настороже. Добавляйте бонус владения к броскам инициативы. Сразу после броска инициативы вы можете обменяться результатами с одним согласным союзником, если он ещё не ходил в этом раунде.</p>'
+      },
+      {
+        id: 'feat_magic_initiate', name: 'Посвящённый в магию', prereq: 'Нет',
+        text: '<p>Выберите список заклинаний: жреца, друида или волшебника. Вы узнаёте два заговора и одно заклинание 1-го уровня из этого списка. Заклинание 1-го уровня можно наложить без ячейки один раз, затем — после длинного отдыха. Базовая характеристика — Интеллект, Мудрость или Харизма (на ваш выбор).</p>'
+      },
+      {
+        id: 'feat_savage_attacker', name: 'Свирепый атакующий', prereq: 'Нет',
+        text: '<p>Один раз в свой ход, когда вы попадаете по цели оружием, вы можете бросить кости урона дважды и выбрать лучший результат.</p>'
+      },
+      {
+        id: 'feat_skilled', name: 'Умелый', prereq: 'Нет',
+        text: '<p>Вы получаете владение любыми тремя навыками или инструментами на свой выбор. Можно выбрать один и тот же вид дважды, если это разные навыки или инструменты.</p>'
+      },
+      {
+        id: 'feat_asi', name: 'Улучшение характеристик', prereq: 'Уровень 4+',
+        text: '<p>Увеличьте одну характеристику на 2 или две характеристики на 1. Значение характеристики не может превысить 20. Эта черта заменяет обычное повышение характеристик при получении уровня.</p>'
+      }
+    ],
+    rules: [
+      {
+        id: 'rule_d20', name: 'Проверки d20', kicker: 'Основа',
+        text: '<p>Проверка — это d20 плюс модификатор характеристики, а иногда и бонус владения. Мастер сравнивает результат со сложностью (Сл). Если результат равен Сл или выше — успех.</p><p>Атака сравнивается с Классом Доспеха (КД), спасбросок — со Сл эффекта. Натуральная 20 на атаке — критическое попадание, натуральная 1 — автоматический промах.</p>'
+      },
+      {
+        id: 'rule_advantage', name: 'Преимущество и помеха', kicker: 'Основа',
+        text: '<p>Преимущество: бросьте два d20 и возьмите лучший результат. Помеха: бросьте два d20 и возьмите худший. Преимущество и помеха не складываются: если есть и то и другое — бросайте один d20.</p>'
+      },
+      {
+        id: 'rule_proficiency', name: 'Владение и бонус', kicker: 'Основа',
+        text: '<p>Бонус владения зависит от уровня: +2 на 1–4, +3 на 5–8, +4 на 9–12, +5 на 13–16, +6 на 17–20. Его добавляют к проверкам навыков, спасброскам и атакам, которыми персонаж владеет.</p>'
+      },
+      {
+        id: 'rule_actions', name: 'Действия в бою', kicker: 'Бой',
+        text: '<p>В свой ход можно совершить одно действие, одно бонусное действие (если есть чем), переместиться и бесплатно взаимодействовать с одним предметом. Реакция расходуется вне своего хода.</p><p>Основные действия: Атака, Рывок, Отход, Уклонение, Помощь, Поиск, Подготовка, Использование предмета, Захват, Толчок.</p>'
+      },
+      {
+        id: 'rule_bonus', name: 'Бонусное действие и реакция', kicker: 'Бой',
+        text: '<p>Бонусное действие доступно только по способности, заклинанию или особенности. Реакция — ответ на конкретный триггер: провоцированную атаку, падение, заклинание. Одна реакция до начала вашего следующего хода.</p>'
+      },
+      {
+        id: 'rule_movement', name: 'Движение и укрытие', kicker: 'Бой',
+        text: '<p>Скорость показывает, сколько футов можно пройти за ход. Труднопроходимая местность стоит вдвое. Укрытие на половину даёт +2 к КД и спасброскам Ловкости, на три четверти — +5, полное укрытие нельзя выбрать целью.</p>'
+      },
+      {
+        id: 'rule_conditions', name: 'Состояния', kicker: 'Бой',
+        text: '<p>Состояния меняют проверки, атаки и движение: ослеплённый, очарованный, оглохший, испуганный, схваченный, недееспособный, невидимый, парализованный, окаменевший, отравленный, сбитый с ног, схваченный, ошеломлённый, без сознания.</p><p>Конкретные эффекты смотрите в книге правил SRD; вкратце — состояние всегда уточняет, что именно нельзя делать и какие броски получают преимущество или помеху.</p>'
+      },
+      {
+        id: 'rule_rest', name: 'Короткий и длинный отдых', kicker: 'Отдых',
+        text: '<p>Короткий отдых — не менее часа: можно потратить Кости хитов, чтобы восстановить хиты, и получить ресурсы, которые восстанавливаются на коротком отдыхе. Длинный отдых — не менее восьми часов: восстанавливаются все хиты и большинство ресурсов, включая ячейки заклинаний.</p>'
+      },
+      {
+        id: 'rule_death', name: 'Смерть и спасброски', kicker: 'Бой',
+        text: '<p>На 0 хитов персонаж падает без сознания и начинает делать спасброски от смерти. Три успеха — стабилизация, три провала — смерть. Урон по лежащему без сознания считается провалом (критическое попадание — двумя).</p>'
+      },
+      {
+        id: 'rule_magic', name: 'Заклинания и концентрация', kicker: 'Магия',
+        text: '<p>Заклинание требует ячейку, время накладывания, дистанцию, компоненты и длительность. Концентрация удерживает эффект: при получении урона нужен спасбросок Телосложения со Сл 10 или половина урона (что выше).</p>'
+      },
+      {
+        id: 'rule_opportunity', name: 'Провоцированные атаки', kicker: 'Бой',
+        text: '<p>Когда существо покидает досягаемость противника, тот может реакцией совершить одну рукопашную атаку. Отход и некоторые заклинания позволяют уйти без провокации.</p>'
+      },
+      {
+        id: 'rule_grapple', name: 'Захват и толчок', kicker: 'Бой',
+        text: '<p>Захват и толчок — особые атаки: проверка Атлетики против Атлетики или Акробатики цели. Захват снижает скорость цели до 0, толчок сбивает с ног или отталкивает на 5 футов.</p>'
+      },
+      {
+        id: 'rule_initiative', name: 'Инициатива', kicker: 'Бой',
+        text: '<p>В начале боя все бросают d20 + модификатор Ловкости. Порядок хода — от большего к меньшему. При равенстве решает Мастер или сравниваются модификаторы Ловкости.</p>'
+      },
+      {
+        id: 'rule_dc', name: 'Сложность проверок', kicker: 'Мастеру',
+        text: '<p>Ориентиры: очень легко — 5, легко — 10, средне — 15, сложно — 20, очень сложно — 25, почти невозможно — 30. Не просите бросок, если успех очевиден или провал неинтересен.</p>'
+      },
+      {
+        id: 'rule_equipment', name: 'Снаряжение и монеты', kicker: 'Снаряжение',
+        text: '<p>Монеты: 1 пм = 10 зм = 100 см = 1000 мм. Обычное оружие: кинжал 1d4, короткий меч 1d6, длинный меч 1d8 (1d10 двумя руками), боевой топор 1d8, короткий лук 1d6, длинный лук 1d8, арбалет 1d8. Лёгкая броня: 11–12 + Лов, средняя: 13–14 + Лов (макс. 2), тяжёлая: 16–18 без бонуса Лов.</p><p>Щит даёт +2 КД. Набор путешественника, верёвка, факелы, паёк и зелья лечения — базовый минимум отряда.</p>'
+      },
+      {
+        id: 'rule_discord', name: 'Игра по Discord', kicker: 'За столом',
+        text: '<p>1. Каждый создаёт лист в «НРИ → Игровой стол» и нажимает «Поделиться».</p><p>2. Код персонажа отправляется в Discord; друг вставляет его в «Импорт персонажа».</p><p>3. Мастер включает режим «Мастер», загружает карту и добавляет монстров из бестиария.</p><p>4. Игроки видят общий стол, своих союзников, монеты, предметы и заклинания.</p><p>5. Броски кубиков и сообщения попадают в чат стола; результат можно продублировать в Discord.</p>'
+      },
+      {
+        id: 'rule_table', name: 'Общий стол и роли', kicker: 'За столом',
+        text: '<p>Режим «Игрок» показывает персонажей, союзников, монеты, предметы и заклинания. Режим «Мастер» дополнительно показывает монстров и позволяет загружать карту.</p><p>Сейчас стол локальный: данные хранятся в летописи и переносятся кодом персонажа. Сетевой сервер для онлайна появится позже; структура стола уже хранит профиль, роли, карту и чат.</p>'
+      }
+    ]
+  };
+
+  function allItems(cat) {
+    const base = (MF.SRD && MF.SRD[cat]) || [];
+    const extra = SRD_EXTRA[cat] || [];
+    const seen = {};
+    return base.concat(extra).filter(function (item) {
+      if (!item || !item.id || seen[item.id]) return false;
+      seen[item.id] = true;
+      return true;
+    });
+  }
 
   function ui() { return MF.state.ui = MF.state.ui || {}; }
   function data() { return MF.state.data || {}; }
@@ -79,12 +212,13 @@
     if (cat === 'classes') return 'i-users';
     if (cat === 'species') return 'i-race';
     if (cat === 'backgrounds') return 'i-book';
+    if (cat === 'rules') return 'i-book';
     return 'i-feather';
   }
 
   function filteredItems(cat) {
     const state = ui();
-    const all = (MF.SRD && MF.SRD[cat]) || [];
+    const all = allItems(cat);
     const query = String(state.srdQuery || '').trim().toLowerCase();
     return all.filter(function (item) {
       if (cat === 'spells') {
@@ -93,7 +227,7 @@
         if (state.srdClass && state.srdClass !== 'all' && (!item.classes || item.classes.indexOf(state.srdClass) === -1)) return false;
       }
       if (!query) return true;
-      const hay = [item.name, item.type, item.levelLabel, item.cr, item.schoolRu].filter(Boolean).join(' ').toLowerCase();
+      const hay = [item.name, item.type, item.levelLabel, item.cr, item.schoolRu, item.kicker, item.prereq].filter(Boolean).join(' ').toLowerCase();
       return hay.indexOf(query) !== -1;
     }).sort(function (a, b) {
       if (cat === 'spells' && a.level !== b.level) return a.level - b.level;
@@ -107,6 +241,7 @@
     if (cat === 'classes') return [item.hit, item.saves].filter(Boolean).join(' · ');
     if (cat === 'species') return (item.sections || []).length ? (item.sections[0].title || '') : '';
     if (cat === 'backgrounds') return item.skills || '';
+    if (cat === 'rules') return item.kicker || '';
     return item.prereq || '';
   }
 
@@ -156,6 +291,9 @@
       html += (item.sections || []).map(function (section) {
         return '<section class="srd-body"><h3>' + MF.esc(section.title) + '</h3>' + section.text + '</section>';
       }).join('');
+      if (table().role === 'gm') {
+        html += '<div class="srd-add-row"><button class="btn btn-soft btn-sm" type="button" data-rpg-add-monster="' + MF.esc(item.id) + '">' + MF.icon('i-plus') + 'На стол мастера</button></div>';
+      }
     } else if (cat === 'classes') {
       html += '<div class="srd-meta">' +
         [['Кость хитов', item.hit], ['Спасброски', item.saves], ['Броня', item.armor], ['Оружие', item.weapons], ['Инструменты', item.tools], ['Навыки', item.skills]]
@@ -178,6 +316,8 @@
           }).join('') + '</div>';
       html += '<div class="srd-body">' + (item.text || '') + '</div>';
       if (item.featureTitle) html += '<section class="srd-body"><h3>' + MF.esc(item.featureTitle) + '</h3>' + (item.featureText || '') + '</section>';
+    } else if (cat === 'rules') {
+      html += '<div class="srd-body">' + (item.text || '') + '</div>';
     } else {
       if (item.prereq) html += '<div class="srd-meta"><span><b>Требование</b>' + MF.esc(item.prereq) + '</span></div>';
       html += '<div class="srd-body">' + (item.text || '') + '</div>';
@@ -211,7 +351,7 @@
     if (selected) state.srdDetail = selected.id;
 
     const cats = CATS.map(function (entry) {
-      const count = (MF.SRD[entry.id] || []).length;
+      const count = allItems(entry.id).length;
       return '<button type="button" class="srd-cat' + (cat === entry.id ? ' is-active' : '') + '" data-rpg-srd-cat="' + entry.id + '">' +
         MF.icon(entry.icon) + '<span>' + entry.label + '</span><b>' + count + '</b></button>';
     }).join('');
@@ -247,6 +387,41 @@
       '<p class="srd-source">SRD 5.2.1 © Wizards of the Coast, CC-BY-4.0. Источник: sycarion/5e-2024-SRD. Перевод и адаптация для Chronica.</p></div>';
   };
 
+  function table() {
+    const data = MF.state.data || (MF.state.data = {});
+    data.rpg = data.rpg || {};
+    data.rpg.table = data.rpg.table || {};
+    const t = data.rpg.table;
+    t.role = t.role === 'gm' ? 'gm' : 'player';
+    t.profileName = t.profileName || 'Игрок';
+    t.map = t.map || '';
+    t.chat = Array.isArray(t.chat) ? t.chat : [];
+    return t;
+  }
+
+  function tableSave() {
+    if (MF.saveNow) MF.saveNow().catch(function () {});
+  }
+
+  function pushChat(entry) {
+    const t = table();
+    t.chat.push(Object.assign({ id: MF.uid('msg'), at: new Date().toISOString() }, entry));
+    t.chat = t.chat.slice(-200);
+    tableSave();
+  }
+
+  function chatRows(t) {
+    if (!t.chat.length) return '<div class="rpg-empty">Пока тихо. Броски и сообщения появятся здесь.</div>';
+    return t.chat.slice(-40).map(function (message) {
+      if (message.kind === 'roll') {
+        return '<div class="rpg-chat-row is-roll"><div><strong>' + MF.esc(message.author) + '</strong>' +
+          '<small>' + MF.esc(message.formula || '') + (message.detail ? ' · ' + MF.esc(message.detail) : '') + '</small></div>' +
+          '<b>' + MF.esc(message.total == null ? '' : message.total) + '</b></div>';
+      }
+      return '<div class="rpg-chat-row"><strong>' + MF.esc(message.author) + '</strong><p>' + MF.esc(message.text) + '</p></div>';
+    }).join('');
+  }
+
   function tableCard(sheet) {
     const abilities = sheet.abilities || {};
     const dex = Number(abilities.dex) || 10;
@@ -256,26 +431,62 @@
     const mini = ['str', 'dex', 'con', 'int', 'wis', 'cha'].map(function (key) {
       return '<span><b>' + key.toUpperCase() + '</b>' + (abilities[key] || 10) + '<small>' + MF.dndModifier(abilities[key] || 10) + '</small></span>';
     }).join('');
-    return '<article class="rpg-party-card"><header><div><strong>' + MF.esc(sheet.name) + '</strong><small>' +
-      MF.esc([MF.dndClassLabel(sheet.className), sheet.species, sheet.level ? 'ур. ' + sheet.level : ''].filter(Boolean).join(' · ')) + '</small></div>' +
+    const initials = String(sheet.name || '?').trim().slice(0, 2).toUpperCase();
+    const avatar = sheet.portrait
+      ? '<span class="rpg-party-avatar has-image" style="background-image:url(&quot;' + MF.esc(sheet.portrait) + '&quot;)" aria-hidden="true"></span>'
+      : '<span class="rpg-party-avatar" aria-hidden="true">' + MF.esc(initials) + '</span>';
+    const money = sheet.money ? '<div class="rpg-party-line"><b>Монеты</b>' + MF.esc(sheet.money) + '</div>' : '';
+    const items = sheet.equipment ? '<div class="rpg-party-line"><b>Предметы</b>' + MF.esc(String(sheet.equipment).replace(/\n+/g, ' · ').slice(0, 120)) + '</div>' : '';
+    const spells = sheet.spells ? '<div class="rpg-party-line"><b>Заклинания</b>' + MF.esc(String(sheet.spells).replace(/\n+/g, ' · ').slice(0, 120)) + '</div>' : '';
+    const allies = sheet.allies ? '<div class="rpg-party-line"><b>Союзники</b>' + MF.esc(String(sheet.allies).replace(/\n+/g, ' · ').slice(0, 100)) + '</div>' : '';
+    return '<article class="rpg-party-card' + (sheet.kind === 'monster' ? ' is-monster' : '') + '"><header>' + avatar +
+      '<div class="rpg-party-copy"><strong>' + MF.esc(sheet.name) + '</strong><small>' +
+      MF.esc([MF.dndClassLabel(sheet.className), sheet.species, sheet.level ? 'ур. ' + sheet.level : ''].filter(Boolean).join(' · ')) + '</small>' +
+      (sheet.kind === 'monster' ? '<span class="rpg-party-badge">монстр</span>' : '') + '</div>' +
       '<span class="rpg-party-ac">КД <b>' + MF.esc(sheet.ac || '—') + '</b></span></header>' +
       '<div class="rpg-party-hp"><span><b>' + hpNow + '</b> / ' + hpMax + ' хитов</span><div><i style="width:' + pct + '%"></i></div></div>' +
-      '<div class="rpg-party-abilities">' + mini + '</div>' +
-      (sheet.spells ? '<p class="rpg-party-spells">' + MF.esc(String(sheet.spells).split('\n').filter(Boolean).slice(0, 3).join(' · ')) + '</p>' : '') +
+      '<div class="rpg-party-abilities">' + mini + '</div>' + money + items + spells + allies +
       '<footer><button class="btn btn-soft btn-sm" type="button" data-action="edit-dnd-sheet" data-id="' + MF.esc(sheet.id) + '">' + MF.icon('i-edit') + 'Открыть лист</button>' +
       '<button class="btn btn-ghost btn-sm" type="button" data-rpg-table-init="' + MF.esc(sheet.id) + '">' + MF.icon('i-swords') + 'В инициативу</button>' +
-      '<button class="btn btn-ghost btn-sm" type="button" data-rpg-table-d20="' + MF.esc(sheet.id) + '">d20 ' + MF.dndModifier(dex) + '</button></footer></article>';
+      '<button class="btn btn-ghost btn-sm" type="button" data-rpg-table-d20="' + MF.esc(sheet.id) + '">d20 ' + MF.dndModifier(dex) + '</button>' +
+      '<button class="btn btn-ghost btn-sm" type="button" data-rpg-share-sheet="' + MF.esc(sheet.id) + '">' + MF.icon('i-upload') + 'Поделиться</button></footer></article>';
   }
 
   MF.renderGameTable = function () {
-    const list = sheets();
-    return '<div class="rpg-section rpg-table"><div class="section-heading"><h2 class="section-title">' + MF.icon('i-users') + 'Игровой стол</h2>' +
+    const t = table();
+    const gm = t.role === 'gm';
+    const all = sheets();
+    const characters = all.filter(function (sheet) { return sheet.kind !== 'monster'; });
+    const monsters = all.filter(function (sheet) { return sheet.kind === 'monster'; });
+    const map = t.map
+      ? '<img class="rpg-map-image" src="' + MF.esc(t.map) + '" alt="Карта стола">'
+      : '<div class="rpg-map-empty">' + MF.icon('i-map') + '<span>' + (gm ? 'Загрузите карту поля боя или города.' : 'Мастер ещё не загрузил карту.') + '</span></div>';
+    const charsHtml = characters.length
+      ? '<div class="rpg-party-grid">' + characters.map(tableCard).join('') + '</div>'
+      : '<div class="empty-state rpg-table-empty"><div class="empty-medallion">' + MF.icon('i-users') + '</div><h2 class="empty-title">Персонажей пока нет</h2><p class="empty-text">Создайте лист персонажа или импортируйте код друга.</p><button class="btn btn-primary" data-action="new-dnd-sheet">' + MF.icon('i-plus') + 'Новый лист</button></div>';
+    const monstersHtml = gm
+      ? '<div class="rpg-table-subhead"><h3>Монстры</h3><span>видит только мастер</span></div>' +
+        (monsters.length ? '<div class="rpg-party-grid">' + monsters.map(tableCard).join('') + '</div>' : '<div class="rpg-empty">Добавьте монстра из бестиария или создайте лист с типом «Монстр».</div>')
+      : '';
+    return '<div class="rpg-table-shell"><section class="rpg-section rpg-table-main"><div class="section-heading"><h2 class="section-title">' + MF.icon('i-users') + 'Игровой стол</h2>' +
       '<div class="rpg-table-actions"><button class="btn btn-soft btn-sm" data-rpg-party-init>' + MF.icon('i-swords') + 'Инициатива всем</button>' +
+      '<button class="btn btn-ghost btn-sm" data-rpg-import-sheet>' + MF.icon('i-upload') + 'Импорт персонажа</button>' +
       '<button class="btn btn-primary btn-sm" data-action="new-dnd-sheet">' + MF.icon('i-plus') + 'Новый лист</button></div></div>' +
-      '<p class="rpg-table-hint">Здесь собраны все листы персонажей и противников. Откройте лист, добавьте бойца в инициативу или бросьте d20 с его модификатором Ловкости.</p>' +
-      (list.length ? '<div class="rpg-party-grid">' + list.map(tableCard).join('') + '</div>' :
-        '<div class="empty-state"><div class="empty-medallion">' + MF.icon('i-users') + '</div><h2 class="empty-title">Стол пока пуст</h2><p class="empty-text">Создайте лист персонажа, чтобы видеть его за столом.</p><button class="btn btn-primary" data-action="new-dnd-sheet">' + MF.icon('i-plus') + 'Новый лист</button></div>') +
-      '</div>';
+      '<div class="rpg-table-bar"><div class="rpg-role-switch"><span>Вы:</span>' +
+      '<button type="button" class="rpg-role' + (!gm ? ' is-active' : '') + '" data-rpg-role="player">Игрок</button>' +
+      '<button type="button" class="rpg-role' + (gm ? ' is-active' : '') + '" data-rpg-role="gm">Мастер</button></div>' +
+      '<input class="input" id="rpgTableName" value="' + MF.esc(t.profileName) + '" maxlength="80" aria-label="Ваше имя за столом">' +
+      '<button class="btn btn-soft btn-sm" data-rpg-save-profile>Сохранить</button><span class="rpg-table-online">локальный стол · онлайн позже</span></div>' +
+      '<div class="rpg-table-map"><div class="rpg-table-map-head"><h3>Карта</h3>' + (gm ? '<button class="btn btn-ghost btn-sm" data-rpg-map-upload>' + MF.icon('i-upload') + 'Загрузить карту</button>' : '') + '</div>' + map + '</div>' +
+      '<div class="rpg-table-subhead"><h3>Персонажи</h3><span>' + characters.length + ' за столом</span></div>' + charsHtml + monstersHtml +
+      '<p class="rpg-table-hint">Игроки видят персонажей, союзников, монеты, предметы и заклинания. Монстры и карта мастера доступны только в режиме «Мастер». Код персонажа можно передать в Discord, а друг импортирует его кнопкой «Импорт персонажа».</p></section>' +
+      '<aside class="rpg-section rpg-table-side"><div class="rpg-table-side-head"><h2>Чат стола</h2><span>локально</span></div>' +
+      '<div class="rpg-chat" id="rpgChat">' + chatRows(t) + '</div>' +
+      '<div class="rpg-chat-dice">' + [4, 6, 8, 10, 12, 20, 100].map(function (sides) {
+        return '<button type="button" class="rpg-chat-die" data-rpg-chat-die="' + sides + '">d' + sides + '</button>';
+      }).join('') + '</div>' +
+      '<form class="rpg-chat-form" id="rpgChatForm"><input class="input" id="rpgChatInput" maxlength="500" placeholder="Сообщение столу…" aria-label="Сообщение столу"><button class="btn btn-primary btn-sm" type="submit">' + MF.icon('i-arrow-right') + '</button></form>' +
+      '<p class="field-hint">Броски кубиков попадают в чат. Сообщения и броски сохраняются в летописи; сервер для онлайна появится позже.</p></aside></div>';
   };
 
   function diceHistoryHtml(history) {
@@ -325,6 +536,13 @@
     ui().rpgDiceLast = result;
     saveDiceHistory();
     paintDice(result);
+    const t = table();
+    pushChat({
+      author: t.profileName || 'Игрок', role: t.role, kind: 'roll',
+      text: result.formula, formula: result.formula, total: result.total, detail: result.detail
+    });
+    const chat = MF.$('#rpgChat');
+    if (chat) chat.innerHTML = chatRows(t);
   }
 
   function addToInitiative(sheetIds, all) {
@@ -351,6 +569,73 @@
       MF.state.ui.rpgTab = 'initiative';
       MF.renderCurrentPage({ keepScroll: true });
     }
+  }
+
+  function encodeSheet(sheet) {
+    const copy = {
+      name: sheet.name, edition: sheet.edition, className: sheet.className, subclass: sheet.subclass,
+      level: sheet.level, species: sheet.species, background: sheet.background, alignment: sheet.alignment,
+      abilities: sheet.abilities, saves: sheet.saves, skills: sheet.skills, ac: sheet.ac,
+      hpMax: sheet.hpMax, hpCurrent: sheet.hpCurrent, speed: sheet.speed, hitDice: sheet.hitDice,
+      proficiency: sheet.proficiency, equipment: sheet.equipment, spells: sheet.spells,
+      features: sheet.features, notes: sheet.notes, kind: sheet.kind, money: sheet.money, allies: sheet.allies
+    };
+    return btoa(unescape(encodeURIComponent(JSON.stringify({ kind: 'chronica.dndSheet', v: 1, sheet: copy }))));
+  }
+
+  function decodeSheet(code) {
+    const text = decodeURIComponent(escape(atob(String(code || '').trim())));
+    const payload = JSON.parse(text);
+    if (!payload || payload.kind !== 'chronica.dndSheet' || !payload.sheet || !payload.sheet.name) throw new Error('bad code');
+    return payload.sheet;
+  }
+
+  function plainText(htmlText) {
+    return String(htmlText || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function addMonsterToTable(id) {
+    const monster = (MF.SRD.monsters || []).find(function (entry) { return entry.id === id; });
+    if (!monster) return;
+    const data = MF.state.data;
+    data.dndSheets = data.dndSheets || [];
+    const ac = parseInt(String(monster.ac || ''), 10) || 10;
+    const hp = parseInt(String(monster.hp || ''), 10) || 10;
+    const speed = parseInt(String(monster.speed || ''), 10) || 30;
+    const features = (monster.sections || []).map(function (section) {
+      return section.title + ': ' + plainText(section.text);
+    }).join('\n\n').slice(0, 4000);
+    data.dndSheets.push({
+      id: MF.uid('dnd'), createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+      name: monster.name, kind: 'monster', edition: '5e', className: 'Монстр', subclass: '',
+      level: 1, species: monster.type || '', background: '', alignment: '',
+      abilities: monster.abilities || {}, saves: [], skills: [], ac: ac, hpMax: hp, hpCurrent: hp,
+      speed: speed, hitDice: '', proficiency: '+2', equipment: '', spells: '', features: features,
+      notes: 'SRD 5.2.1 · ' + (monster.cr ? 'CR ' + monster.cr : ''), money: '', allies: '', portrait: ''
+    });
+    tableSave();
+    MF.toast('Монстр на столе', monster.name + ' добавлен в список мастера.', 'success');
+    ui().rpgTab = 'table';
+    MF.renderCurrentPage({ keepScroll: true });
+  }
+
+  function readImageFile(file, maxSize, callback) {
+    const reader = new FileReader();
+    reader.onload = function () {
+      const img = new Image();
+      img.onload = function () {
+        const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        callback(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = function () { callback(''); };
+      img.src = reader.result;
+    };
+    reader.onerror = function () { callback(''); };
+    reader.readAsDataURL(file);
   }
 
   MF.bindSrdTools = function () {
@@ -466,6 +751,105 @@
       ui().rpgDiceLast = null;
       saveDiceHistory();
       MF.renderCurrentPage({ keepScroll: true });
+    });
+
+    MF.$$('[data-rpg-role]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        const t = table();
+        t.role = button.getAttribute('data-rpg-role') === 'gm' ? 'gm' : 'player';
+        tableSave();
+        MF.renderCurrentPage({ keepScroll: true });
+      });
+    });
+    const profileInput = MF.$('#rpgTableName');
+    const saveProfile = function () {
+      const t = table();
+      t.profileName = (profileInput && profileInput.value || '').trim().slice(0, 80) || 'Игрок';
+      tableSave();
+      MF.toast('Имя сохранено', 'За столом вы — ' + t.profileName + '.', 'success');
+    };
+    const profileButton = MF.$('[data-rpg-save-profile]');
+    if (profileButton) profileButton.addEventListener('click', saveProfile);
+    if (profileInput) profileInput.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') { event.preventDefault(); saveProfile(); }
+    });
+
+    const chatForm = MF.$('#rpgChatForm');
+    if (chatForm) chatForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      const input = MF.$('#rpgChatInput');
+      const text = (input && input.value || '').trim();
+      if (!text) return;
+      const t = table();
+      pushChat({ author: t.profileName, role: t.role, kind: 'text', text: text });
+      if (input) input.value = '';
+      const box = MF.$('#rpgChat');
+      if (box) { box.innerHTML = chatRows(t); box.scrollTop = box.scrollHeight; }
+    });
+    MF.$$('[data-rpg-chat-die]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        rollDice('1d' + button.getAttribute('data-rpg-chat-die'), 'normal');
+      });
+    });
+    const chatBox = MF.$('#rpgChat');
+    if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+
+    const mapButton = MF.$('[data-rpg-map-upload]');
+    if (mapButton) mapButton.addEventListener('click', function () {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'image/*';
+      input.onchange = function () {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        readImageFile(file, 1600, function (dataUrl) {
+          if (!dataUrl) { MF.toast('Карта не загрузилась', 'Попробуйте PNG или JPG.', 'error'); return; }
+          table().map = dataUrl;
+          tableSave();
+          MF.toast('Карта загружена', 'Игроки увидят её на столе.', 'success');
+          MF.renderCurrentPage({ keepScroll: true });
+        });
+      };
+      input.click();
+    });
+
+    MF.$$('[data-rpg-share-sheet]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        const sheet = sheets().find(function (entry) { return entry.id === button.getAttribute('data-rpg-share-sheet'); });
+        if (!sheet) return;
+        const code = encodeSheet(sheet);
+        const done = function () { MF.toast('Код персонажа скопирован', 'Отправьте его в Discord — друг нажмёт «Импорт персонажа».', 'success'); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(done).catch(function () { window.prompt('Скопируйте код персонажа', code); });
+        } else {
+          window.prompt('Скопируйте код персонажа', code);
+        }
+      });
+    });
+    const importButton = MF.$('[data-rpg-import-sheet]');
+    if (importButton) importButton.addEventListener('click', function () {
+      const code = window.prompt('Вставьте код персонажа из Discord:');
+      if (!code) return;
+      try {
+        const sheet = decodeSheet(code);
+        sheet.id = MF.uid('dnd');
+        sheet.createdAt = new Date().toISOString();
+        sheet.updatedAt = sheet.createdAt;
+        sheet.portrait = '';
+        sheet.kind = sheet.kind === 'monster' ? 'monster' : 'character';
+        MF.state.data.dndSheets = MF.state.data.dndSheets || [];
+        MF.state.data.dndSheets.push(sheet);
+        tableSave();
+        MF.toast('Персонаж импортирован', sheet.name + ' появился за столом.', 'success');
+        MF.renderCurrentPage({ keepScroll: true });
+      } catch (error) {
+        MF.toast('Код не подошёл', 'Скопируйте код целиком, без лишних символов.', 'error');
+      }
+    });
+
+    const addMonster = MF.$('[data-rpg-add-monster]');
+    if (addMonster) addMonster.addEventListener('click', function () {
+      addMonsterToTable(addMonster.getAttribute('data-rpg-add-monster'));
     });
   };
 })();

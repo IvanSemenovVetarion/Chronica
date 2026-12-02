@@ -12,6 +12,6 @@ using System.Runtime.InteropServices;
 #endif
 [assembly: AssemblyCompany("Vetarion")]
 [assembly: AssemblyCopyright("Vetarion, 2026")]
-[assembly: AssemblyVersion("2.3.0.0")]
-[assembly: AssemblyFileVersion("2.3.0.0")]
+[assembly: AssemblyVersion("2.4.0.0")]
+[assembly: AssemblyFileVersion("2.4.0.0")]
 [assembly: ComVisible(false)]
