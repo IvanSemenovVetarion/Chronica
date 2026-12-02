@@ -215,14 +215,19 @@
       '<div class="language-switch"><button class="language-switch-btn ' + (MF.LANG === 'ru' ? 'active' : '') + '" data-language-choice="ru"><b>RU</b><span>Русский</span></button>' +
       '<button class="language-switch-btn ' + (MF.LANG === 'en' ? 'active' : '') + '" data-language-choice="en"><b>EN</b><span>English</span></button></div></section>' +
 
+      '<section class="panel settings-card"><div class="section-heading"><h2 class="section-title">' + MF.icon('i-sparkles') + 'Производительность</h2><span class="section-kicker">Эффекты</span></div>' +
+      '<p class="settings-description">Если интерфейс подтормаживает на офисном ПК или старом ноутбуке, включите лёгкий режим: размытие стекла, свечение и анимации появления отключатся, а узоры и палитра останутся.</p>' +
+      '<label class="settings-row" style="cursor:pointer"><div class="settings-row-copy"><strong>Лёгкий режим</strong><span>Меньше нагрузки на GPU. Настройка сохраняется для этого устройства; полные эффекты выглядят богаче.</span></div>' +
+      '<span class="switch"><input type="checkbox" id="effectsLiteToggle"' + (MF.effectsLite() ? ' checked' : '') + '><span class="switch-track"></span></span></label>' +
+      '</section>' +
+
       '<section class="panel settings-card"><div class="section-heading"><h2 class="section-title">' + MF.icon('i-moon') + 'Оформление</h2><span class="section-kicker">Палитра и шрифт</span></div>' +
       '<p class="settings-description">Выберите настроение летописи: благородные тёмные палитры, тёплый пергамент и книжный шрифт. Всё меняется сразу и сохраняется.</p>' +
       '<div class="settings-subhead">Палитра</div>' +
       '<div class="theme-list">' +
       MF.THEMES.map(function (theme) {
         return '<button class="theme-row ' + (MF.getTheme() === theme.id ? 'active' : '') + '" data-theme-choice="' + MF.esc(theme.id) + '" aria-label="Тема ' + MF.esc(theme.label) + '">' +
-          '<span class="theme-row-swatch" style="background:linear-gradient(145deg,' + MF.esc(theme.bg) + ',' + MF.esc(theme.surface) + ');border-color:' + MF.esc(theme.accent) + '77">' +
-          '<i style="background:' + MF.esc(theme.bg) + '"></i><i style="background:' + MF.esc(theme.surface) + '"></i><i style="background:' + MF.esc(theme.accent) + '"></i></span>' +
+          '<span class="theme-row-swatch" style="background:linear-gradient(90deg,' + MF.esc(theme.bg) + ' 0 40%,' + MF.esc(theme.surface) + ' 40% 70%,' + MF.esc(theme.accent) + ' 70% 100%)"></span>' +
           '<span class="theme-row-copy"><strong>' + MF.esc(theme.label) + '</strong><small>' + MF.esc(theme.hint) + '</small></span>' +
           '<span class="chk">' + MF.icon('i-check') + '</span></button>';
       }).join('') +
@@ -432,6 +437,21 @@
         MF.setRpgEnabled(rpgToggle.checked);
         if (MF.toast) MF.toast(rpgToggle.checked ? 'Инструменты для НРИ включены' : 'Инструменты для НРИ скрыты',
           rpgToggle.checked ? 'В меню появилась «Мастерская мастера».' : 'Летопись осталась без игровых инструментов.', 'success');
+      });
+    }
+    const effectsToggle = MF.$('#effectsLiteToggle');
+    if (effectsToggle) {
+      effectsToggle.addEventListener('change', function () {
+        MF.setEffectsLite(effectsToggle.checked);
+        if (MF.toast) MF.toast(
+          effectsToggle.checked
+            ? (MF.LANG === 'en' ? 'Lite effects enabled' : 'Лёгкий режим включён')
+            : (MF.LANG === 'en' ? 'Full effects enabled' : 'Полные эффекты включены'),
+          effectsToggle.checked
+            ? (MF.LANG === 'en' ? 'Blur and entrance animations are off.' : 'Размытие и анимации появления отключены.')
+            : (MF.LANG === 'en' ? 'The glass surface is back.' : 'Стекло и анимации снова включены.'),
+          'success'
+        );
       });
     }
     MF.$$('[data-character-field]').forEach(function (button) {

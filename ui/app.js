@@ -5,7 +5,7 @@
   'use strict';
   const MF = window.MF = window.MF || {};
 
-  MF.VERSION = '2.2.1';
+  MF.VERSION = '2.3.0';
   MF.EDITION = 'standard';
   try {
     const editionParam = new URLSearchParams(window.location.search || '').get('edition');
@@ -693,6 +693,22 @@
   MF.applyPattern = function () {
     document.documentElement.setAttribute('data-pattern', MF.getPattern());
     MF.syncPatternOptions();
+  };
+  MF.effectsLite = function () {
+    try {
+      const stored = localStorage.getItem('mifarium.effectsLite');
+      if (stored === '1') return true;
+      if (stored === '0') return false;
+    } catch (e) {}
+    return false;
+  };
+  MF.applyEffects = function () {
+    document.documentElement.classList.toggle('effects-lite', MF.effectsLite());
+  };
+  MF.setEffectsLite = function (enabled) {
+    try { localStorage.setItem('mifarium.effectsLite', enabled ? '1' : '0'); } catch (e) {}
+    MF.applyEffects();
+    if (MF.state.page === 'settings' && MF.renderCurrentPage) MF.renderCurrentPage({ keepScroll: true });
   };
   MF.loadNavConfig = function () {
     try {
@@ -2459,6 +2475,7 @@
       MF.loadCustomIcons();
       MF.loadBackground();
       MF.applyPattern();
+      MF.applyEffects();
       MF.applyUiScale();
       if (MF.state.pendingGenre && MF.state.data && MF.state.data.world) {
         const pending = MF.genreMeta(MF.state.pendingGenre);

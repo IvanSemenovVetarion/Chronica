@@ -42,8 +42,8 @@ public class ChronicaBridge {
     private static final int REQ_RESTORE = 4106;
     private static final int REQ_EXPORT = 4107;
 
-    private static final String VERSION = "2.2.1";
-    private static final int BUILD = 208;
+    private static final String VERSION = "2.3.0";
+    private static final int BUILD = 209;
     private static final String APP_NAME = "Chronica";
 
     private final Activity activity;

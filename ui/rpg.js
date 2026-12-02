@@ -18,17 +18,23 @@
     const tab = MF.state.ui.rpgTab || 'statblocks';
     const tabs = [
       { id: 'statblocks', label: 'Статблоки' },
+      { id: 'table', label: 'Стол' },
       { id: 'initiative', label: 'Инициатива' },
+      { id: 'compendium', label: 'Справочник' },
+      { id: 'dice', label: 'Кости' },
       { id: 'sessions', label: 'Сессии' }
     ].map(function (item) {
       return '<button type="button" class="rpg-tab' + (tab === item.id ? ' is-active' : '') + '" data-rpg-tab="' + item.id + '">' + MF.t(item.label) + '</button>';
     }).join('');
     let content = '';
-    if (tab === 'initiative') content = renderInitiative();
+    if (tab === 'table') content = MF.renderGameTable();
+    else if (tab === 'dice') content = MF.renderRpgDice();
+    else if (tab === 'compendium') content = MF.renderSrdCompendium();
+    else if (tab === 'initiative') content = renderInitiative();
     else if (tab === 'sessions') content = renderSessions();
     else content = renderStatblocks();
     return '<div class="view rpg-page"><div class="page-head"><div class="page-head-main"><div class="eyebrow">' + MF.t('Мастерская мастера') + '</div><h1 class="page-title">' + MF.t('НРИ') + '</h1>' +
-      '<p class="page-subtitle">' + MF.t('Инструменты для настольной игры: статблоки, порядок инициативы и заметки сессий.') + '</p></div></div>' +
+      '<p class="page-subtitle">' + MF.t('Инструменты для настольной игры: статблоки, игровой стол, справочник SRD 5.2, кости, порядок инициативы и заметки сессий.') + '</p></div></div>' +
       '<div class="rpg-tabs">' + tabs + '</div>' + content + '</div>';
 
     function renderStatblocks() {
@@ -191,5 +197,6 @@
       MF.state.ui.rpgSessionEdit = '';
       MF.renderCurrentPage({ keepScroll: true });
     });
+    if (MF.bindSrdTools) MF.bindSrdTools();
   };
 })();

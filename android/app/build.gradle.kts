@@ -10,8 +10,8 @@ android {
         applicationId = "com.vetarion.chronica"
         minSdk = 24
         targetSdk = 34
-        versionCode = 208
-        versionName = "2.2.1"
+        versionCode = 209
+        versionName = "2.3.0"
     }
 
     buildTypes {
