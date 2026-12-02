@@ -90,6 +90,7 @@
       if (cat === 'spells') {
         if (state.srdLevel && state.srdLevel !== 'all' && String(item.level) !== String(state.srdLevel)) return false;
         if (state.srdSchool && state.srdSchool !== 'all' && item.school !== state.srdSchool) return false;
+        if (state.srdClass && state.srdClass !== 'all' && (!item.classes || item.classes.indexOf(state.srdClass) === -1)) return false;
       }
       if (!query) return true;
       const hay = [item.name, item.type, item.levelLabel, item.cr, item.schoolRu].filter(Boolean).join(' ').toLowerCase();
@@ -201,6 +202,7 @@
     if (!state.srdCategory) state.srdCategory = 'spells';
     if (!state.srdLevel) state.srdLevel = 'all';
     if (!state.srdSchool) state.srdSchool = 'all';
+    if (!state.srdClass) state.srdClass = 'all';
     if (!state.srdLimit) state.srdLimit = 60;
     const cat = state.srdCategory || 'spells';
     const items = filteredItems(cat);
@@ -224,6 +226,11 @@
         '<select class="select-compact" id="srdSchool" aria-label="Школа"><option value="all">Все школы</option>' +
         Object.keys(SCHOOLS).map(function (key) {
           return '<option value="' + key + '"' + (state.srdSchool === key ? ' selected' : '') + '>' + SCHOOLS[key] + '</option>';
+        }).join('') + '</select>' +
+        '<select class="select-compact" id="srdClass" aria-label="Класс"><option value="all">Все классы</option>' +
+        (MF.SRD.classes || []).map(function (entry) {
+          const slug = entry.id.replace('class_', '');
+          return '<option value="' + MF.esc(slug) + '"' + (state.srdClass === slug ? ' selected' : '') + '>' + MF.esc(entry.name) + '</option>';
         }).join('') + '</select>';
     }
 
@@ -354,6 +361,7 @@
         ui().srdQuery = '';
         ui().srdLevel = 'all';
         ui().srdSchool = 'all';
+        ui().srdClass = 'all';
         ui().srdLimit = 60;
         MF.renderCurrentPage({ keepScroll: true });
       });
@@ -376,6 +384,8 @@
     if (level) level.addEventListener('change', function () { ui().srdLevel = level.value; ui().srdDetail = ''; ui().srdLimit = 60; MF.renderCurrentPage({ keepScroll: true }); });
     const school = MF.$('#srdSchool');
     if (school) school.addEventListener('change', function () { ui().srdSchool = school.value; ui().srdDetail = ''; ui().srdLimit = 60; MF.renderCurrentPage({ keepScroll: true }); });
+    const klass = MF.$('#srdClass');
+    if (klass) klass.addEventListener('change', function () { ui().srdClass = klass.value; ui().srdDetail = ''; ui().srdLimit = 60; MF.renderCurrentPage({ keepScroll: true }); });
     MF.$$('[data-rpg-srd-item]').forEach(function (button) {
       button.addEventListener('click', function () {
         ui().srdDetail = button.getAttribute('data-rpg-srd-item');
