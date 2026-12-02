@@ -130,7 +130,9 @@ body {
 .main-wrap::after { opacity: .12; }
 html[data-theme="light"] .main-wrap::after { opacity: .08; }
 ::selection { background: color-mix(in srgb, var(--accent) 26%, transparent); color: var(--text-primary); }
-:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 72%, transparent); outline-offset: 2px; }
+:focus-visible:not(.page) { outline: 2px solid color-mix(in srgb, var(--accent) 72%, transparent); outline-offset: 2px; }
+/* страница получает фокус программно после навигации — рамка вокруг
+   всего полотна не нужна, у интерактивных элементов свой focus ring */
 
 h1, h2, h3, h4 {
   font-family: var(--font-heading);
