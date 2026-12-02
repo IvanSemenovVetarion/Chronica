@@ -4,7 +4,7 @@
   <p><strong>Тихая мастерская для больших историй.</strong></p>
   <p>Миры, герои, древо рода, карта и летопись — в одном локальном приложении для Windows.</p>
 
-  [![Release](https://img.shields.io/badge/release-v2.4.0-d3ac68?style=flat-square)](https://github.com/IvanSemenovVetarion/Chronica/releases)
+  [![Release](https://img.shields.io/badge/release-v2.4.1-d3ac68?style=flat-square)](https://github.com/IvanSemenovVetarion/Chronica/releases)
   [![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-1f6feb?style=flat-square)](#требования)
   [![Android](https://img.shields.io/badge/Android-7.0%2B-3ddc84?style=flat-square)](ANDROID.md)
   [![License](https://img.shields.io/badge/license-MIT-7f8f6b?style=flat-square)](LICENSE)
@@ -22,7 +22,8 @@
 
 В этом релизе — **классическая Chronica**. Это спокойный инструмент для автора:
 открыть мир, записать героя, связать род, нарисовать карту и сохранить всё
-в Word, Excel, JSON или ZIP-архив.
+в Word, Excel, JSON или ZIP-архив. А с версии 2.4 — ещё и локальный стол для
+D&D-партии: листы с портретами, союзники, карта, чат, кубики и SRD 5.2.1.
 
 - **Сайт проекта:** <https://ivansemenovvetarion.github.io/Chronica/>
 - **Полное руководство:** [`README.txt`](README.txt)
@@ -36,7 +37,7 @@
 |---|---|
 | [**ChronicaSetup.exe**](https://github.com/IvanSemenovVetarion/Chronica/releases/latest/download/ChronicaSetup.exe) | Установщик для Windows 10/11 x64. Создаёт ярлыки и запись в «Приложениях». |
 | [**Chronica-portable.zip**](https://github.com/IvanSemenovVetarion/Chronica/releases/latest/download/Chronica-portable.zip) | Портативная версия. Распакуйте и запустите `Chronica.exe`. |
-| [**Chronica-Android-2.4.0.apk**](https://github.com/IvanSemenovVetarion/Chronica/releases/latest/download/Chronica-Android-2.4.0.apk) | Android 7.0+. Адаптивное приложение для телефона и планшета. |
+| [**Chronica-Android-2.4.1.apk**](https://github.com/IvanSemenovVetarion/Chronica/releases/latest/download/Chronica-Android-2.4.1.apk) | Android 7.0+. Адаптивное приложение для телефона и планшета. |
 | [Все релизы](https://github.com/IvanSemenovVetarion/Chronica/releases) | История версий и заметки к обновлениям. |
 
 После установки Chronica проверяет обновления через GitHub Releases. Если
@@ -51,6 +52,37 @@
 
 Если интерфейс не открывается, установите
 [WebView2 Runtime](https://go.microsoft.com/fwlink/p/?LinkId=2124703).
+
+## D&D-партия
+
+Chronica можно использовать как локальный стол для D&D. Каждый создаёт
+персонажа у себя, делится компактным кодом в Discord, а остальные
+импортируют героя кнопкой «Импорт персонажа».
+
+- **Роли игрока и мастера.** Мастер видит монстров, бестиарий и карту;
+  игроки — только персонажей, союзников, монеты, предметы и заклинания.
+- **Лист героя.** Все характеристики, спасброски, навыки, КД, хиты,
+  скорость, кости хитов, снаряжение, заклинания, умения, заметки,
+  портрет, монеты и союзники.
+- **Общий стол.** Карта поля боя, чат с сообщениями и всеми бросками,
+  быстрые d4–d100, преимущество и помеха, история бросков.
+- **Бестиарий SRD.** Монстра можно добавить на стол мастера одной кнопкой.
+- **Справочник.** 319 заклинаний, 318 монстров, 12 классов, 9 народов,
+  13 предысторий, 27 черт и книга правил.
+- **Светлые темы.** Шесть светлых палитр и компактный выбор цвета.
+
+<p align="center">
+  <img src="docs/assets/dnd-table-dark.jpg" alt="Chronica: игровой стол с картой и чатом" width="49%">
+  <img src="docs/assets/dnd-table-light.jpg" alt="Chronica: светлая тема игрового стола" width="49%">
+</p>
+
+<p align="center">
+  <img src="docs/assets/srd-spells.jpg" alt="Chronica: справочник заклинаний SRD" width="49%">
+  <img src="docs/assets/characters-light.jpg" alt="Chronica: светлая галерея героев" width="49%">
+</p>
+
+Сейчас стол локальный: данные хранятся в летописи, а персонажи передаются
+кодом. Сетевой сервер для полноценной онлайн-игры — следующий шаг.
 
 ## Возможности
 
@@ -101,7 +133,7 @@
 
 ### НРИ и SRD
 
-- справочник SRD 5.2.1: 319 заклинаний, 318 монстров, 12 классов, 9 народов, 4 предыстории, 6 черт и книга правил;
+- справочник SRD 5.2.1: 319 заклинаний, 318 монстров, 12 классов, 9 народов, 13 предысторий, 27 черт и книга правил;
 - иконки школ магии и фильтры по уровню, школе и классу;
 - игровой стол: роли игрока и мастера, портреты, монеты, предметы, заклинания и союзники;
 - карта стола, чат с бросками и импорт персонажа кодом для Discord;
@@ -160,7 +192,7 @@
 
 ### Android
 
-Установите `Chronica-Android-2.4.0.apk` на Android 7.0+. На телефоне меню
+Установите `Chronica-Android-2.4.1.apk` на Android 7.0+. На телефоне меню
 становится выдвижным, карточки и формы — одноколоночными; на планшете
 сохраняется двухколоночная компоновка. Данные хранятся внутри приложения.
 
@@ -222,7 +254,7 @@ cd ..\Chronica-Android
 build-android.cmd
 ```
 
-Результат: `Chronica-Android\dist\Chronica-Android-2.4.0.apk`.
+Результат: `Chronica-Android\dist\Chronica-Android-2.4.1.apk`.
 
 `build/`, `dist/`, `backups/` и пользовательские папки данных исключены из Git.
 Для Windows-сборки не нужны npm, Node.js или Visual Studio. Для Android нужны
