@@ -52,7 +52,7 @@ cd "C:\Users\210\Documents\Проект по умолчанию\Mifarium"
 git init
 git add .
 git status
-git commit -m "Chronica 2.2.0"
+git commit -m "Chronica 2.2.1"
 git branch -M main
 git remote add origin https://github.com/IvanSemenovVetarion/Chronica.git
 git push -u origin main
@@ -68,7 +68,7 @@ git push -u origin main
 3. Если GitHub Desktop предложит создать локальный репозиторий — согласитесь.
 4. Проверьте список изменений: `dist/`, `build/`, `backups/` и данные не
    должны попасть в коммит.
-5. Внизу введите сообщение `Chronica 2.2.0` и нажмите **Commit to main**.
+5. Внизу введите сообщение `Chronica 2.2.1` и нажмите **Commit to main**.
 6. Откройте **Repository → Repository settings → Remote** и добавьте remote
    с именем `origin`:
    `https://github.com/IvanSemenovVetarion/Chronica.git`.
@@ -114,7 +114,7 @@ build-android.cmd
 dist\Chronica\Chronica.exe
 dist\ChronicaSetup.exe
 dist\Chronica-portable.zip
-dist\Chronica-Android-2.2.0.apk
+dist\Chronica-Android-2.2.1.apk
 ```
 
 Убедитесь, что в `dist\Chronica` нет папки `ChronicaData`, а в архиве нет
@@ -123,13 +123,13 @@ dist\Chronica-Android-2.2.0.apk
 ## 5. Опубликуйте релиз
 
 1. Откройте репозиторий → **Releases → Draft a new release**.
-2. Tag: `v2.2.0`.
-3. Title: `Chronica 2.2.0`.
+2. Tag: `v2.2.1`.
+3. Title: `Chronica 2.2.1`.
 4. Вставьте описание из [`CHANGELOG.md`](CHANGELOG.md).
 5. Прикрепите файлы:
    - `ChronicaSetup.exe`;
    - `Chronica-portable.zip`;
-   - `Chronica-Android-2.2.0.apk`.
+   - `Chronica-Android-2.2.1.apk`.
 6. Нажмите **Publish release**.
 
 После этого заработают прямые ссылки:
@@ -137,7 +137,7 @@ dist\Chronica-Android-2.2.0.apk
 ```
 https://github.com/IvanSemenovVetarion/Chronica/releases/latest/download/ChronicaSetup.exe
 https://github.com/IvanSemenovVetarion/Chronica/releases/latest/download/Chronica-portable.zip
-https://github.com/IvanSemenovVetarion/Chronica/releases/latest/download/Chronica-Android-2.2.0.apk
+https://github.com/IvanSemenovVetarion/Chronica/releases/latest/download/Chronica-Android-2.2.1.apk
 ```
 
 > Не загружайте `ChronicaData`, `settings.json`, `backups/` и тестовые сборки.
@@ -160,7 +160,7 @@ IvanSemenovVetarion/Chronica
 - [ ] В репозитории нет `dist/`, `backups/`, `ChronicaData/`;
 - [ ] README и `docs/index.html` открываются без ошибок;
 - [ ] GitHub Pages включён из папки `/docs`;
-- [ ] В релизе `v2.2.0` есть установщик и portable ZIP;
+- [ ] В релизе `v2.2.1` есть установщик и portable ZIP;
 - [ ] Ссылки на скачивание ведут на правильный репозиторий;
 - [ ] В настройках приложения указан правильный `owner/repo`;
 - [ ] Проверено, что установщик запускается на чистой Windows 10/11.
