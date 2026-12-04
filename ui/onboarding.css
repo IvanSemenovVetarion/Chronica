@@ -72,7 +72,7 @@ body.onboarding-lock { overflow: hidden; }
 .onb-core { fill: var(--gold-bright); filter: drop-shadow(0 0 8px var(--gold)); }
 .onb-orbit { fill: none; stroke: transparent; }
 .onboarding-kicker {
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: .38em;
   text-transform: uppercase;
   color: var(--gold);
@@ -96,7 +96,7 @@ body.onboarding-lock { overflow: hidden; }
 .onboarding-step--genre .onboarding-lede { margin-left: 0; }
 .onboarding-foot {
   margin-top: 28px;
-  font-size: 8px;
+  font-size: 11px;
   letter-spacing: .18em;
   text-transform: uppercase;
   color: var(--muted-2);
@@ -151,7 +151,7 @@ body.onboarding-lock { overflow: hidden; }
 }
 .language-copy { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .language-copy strong { font-family: var(--font-display); font-size: 18px; font-weight: 400; color: var(--text-strong); }
-.language-copy small { color: var(--muted-2); font-size: 9px; }
+.language-copy small { color: var(--muted-2); font-size: 12px; }
 .language-arrow { position: relative; color: var(--gold); font-size: 20px; transform: translateX(-4px); opacity: 0; transition: opacity .2s ease, transform .2s ease; }
 .language-card:hover .language-arrow { opacity: 1; transform: translateX(0); }
 
@@ -180,8 +180,8 @@ body.onboarding-lock { overflow: hidden; }
 .genre-card.active { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 10%, var(--surface)); color: var(--text-strong); }
 .genre-icon { display: grid; place-items: center; width: 27px; height: 27px; flex: 0 0 auto; border: 1px solid var(--line); border-radius: 7px; color: var(--gold); background: var(--input-bg); }
 .genre-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.genre-copy strong { font-size: 9.5px; line-height: 1.25; font-weight: 600; color: inherit; }
-.genre-copy small { font-size: 7.5px; line-height: 1.4; color: var(--muted-2); }
+.genre-copy strong { font-size: 12px; line-height: 1.25; font-weight: 600; color: inherit; }
+.genre-copy small { font-size: 11px; line-height: 1.4; color: var(--muted-2); }
 .genre-check { margin-left: auto; color: var(--gold); opacity: 0; }
 .genre-card.active .genre-check { opacity: 1; }
 .onboarding-subhead {
@@ -220,8 +220,8 @@ body.onboarding-lock { overflow: hidden; }
 }
 .onb-style-swatch i { display: block; width: 7px; height: 7px; border-radius: 50%; }
 .onb-style-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.onb-style-copy strong { font-size: 9px; color: var(--text-strong); }
-.onb-style-copy small { font-size: 7.5px; color: var(--muted-2); }
+.onb-style-copy strong { font-size: 12px; color: var(--text-strong); }
+.onb-style-copy small { font-size: 11px; color: var(--muted-2); }
 .onb-pattern-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; }
 .onb-pattern {
   display: flex;
@@ -232,7 +232,7 @@ body.onboarding-lock { overflow: hidden; }
   border-radius: 8px;
   background: var(--input-bg);
   color: var(--muted);
-  font-size: 8px;
+  font-size: 11px;
   cursor: pointer;
   transition: border-color .2s ease, color .2s ease;
 }
@@ -277,3 +277,6 @@ body.onboarding-lock { overflow: hidden; }
   font-size: 18px;
   letter-spacing: .08em;
 }
+
+/* В онбординге плитка 27 px — мотив узора уменьшаем, иначе он обрезается. */
+.onb-pattern .pattern-swatch::after { -webkit-mask-size: 21px; mask-size: 21px; }

@@ -870,3 +870,21 @@ html.effects-lite .view :is(.panel, .stat-card, .settings-card, .world-mini,
     box-shadow: none !important;
   }
 }
+
+/* ---------- Светлые палитры: основной кнопке не хватало веса ----------
+   В светлых палитрах --accent приглушённый (#97702d), и кремовый текст на нём
+   давал 4.3:1 — кнопка читалась как выключенная. Уводим заливку в глубокий тон. */
+html[data-theme="light"] .btn-primary {
+  border-color: color-mix(in srgb, var(--accent) 68%, #000 32%);
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--accent) 86%, #000 14%),
+    color-mix(in srgb, var(--accent) 74%, #000 26%));
+  color: #fff9ea;
+}
+html[data-theme="light"] .btn-primary:hover {
+  border-color: color-mix(in srgb, var(--accent) 60%, #000 40%);
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--accent) 80%, #000 20%),
+    color-mix(in srgb, var(--accent) 68%, #000 32%));
+  color: #fff9ea;
+}

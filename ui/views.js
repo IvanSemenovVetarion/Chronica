@@ -146,7 +146,7 @@
     const ringOffset = ringC * (1 - progress.percent / 100);
     const checks = progress.checks.map(function (check) {
       return '<div class="progress-check ' + (check.done ? 'done' : '') + '">' +
-        '<span class="check-mark">' + MF.icon(check.done ? 'i-check' : 'i-x') + '</span>' +
+        '<span class="check-mark">' + (check.done ? MF.icon('i-check') : '') + '</span>' +
         '<span>' + MF.esc(check.label) + '</span>' +
         '<span class="pc-count">' + MF.esc(check.count) + '</span></div>';
     }).join('');

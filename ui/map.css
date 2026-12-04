@@ -164,7 +164,7 @@
   background: color-mix(in srgb, var(--bg) 72%, transparent);
   border: 1px solid color-mix(in srgb, var(--marker-color, var(--gold)) 30%, transparent);
   color: var(--text-strong);
-  font-size: 8px;
+  font-size: 11px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -217,7 +217,7 @@
 }
 .map-empty .icon { width: 42px; height: 42px; opacity: .5; }
 .map-empty strong { color: var(--text-strong); font-family: var(--font-display); font-size: 19px; font-weight: 400; }
-.map-empty small { color: var(--muted-2); font-size: 9px; }
+.map-empty small { color: var(--muted-2); font-size: 12px; }
 .map-foot {
   display: flex;
   align-items: center;
@@ -226,7 +226,7 @@
   padding: 7px 12px;
   border-top: 1px solid var(--line);
   color: var(--muted-2);
-  font-size: 8.5px;
+  font-size: 11px;
 }
 .map-foot span { display: inline-flex; align-items: center; gap: 5px; }
 .map-foot .icon { width: 12px; height: 12px; }

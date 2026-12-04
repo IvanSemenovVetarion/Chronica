@@ -399,7 +399,7 @@
       (activeTree ? '<button class="btn btn-subtle btn-sm" data-action="edit-tree" data-id="' + MF.esc(activeTree.id) + '">' + MF.icon('i-edit') + MF.t('Переименовать') + '</button>' +
         '<button class="btn btn-subtle btn-sm" data-action="delete-tree" data-id="' + MF.esc(activeTree.id) + '">' + MF.icon('i-trash') + MF.t('Удалить древо') + '</button>' : '') +
       '<span class="tree-toolbar-gap"></span>' +
-      '<button class="btn btn-ghost btn-sm" data-action="tree-add-character">' + MF.icon('i-users') + MF.t('Добавить героя') + '</button>' +
+      '<button class="btn btn-ghost btn-sm" data-action="tree-add-character">' + MF.icon('i-users') + MF.t('Перенести героя') + '</button>' +
       '</div>';
     if (!data.characters.length) {
       return '<div class="view tree-page">' + head + toolbar +
@@ -412,7 +412,7 @@
         '<div class="tree-shell" style="min-height:460px"><div class="tree-empty"><div class="empty-medallion">' + MF.icon('i-tree') + '</div>' +
         '<h2 class="empty-title">' + MF.t('В этом древе пока нет героев') + '</h2>' +
         '<p class="empty-text">' + MF.t('Добавьте героя в это древо — или создайте отдельное древо для другой семьи.') + '</p>' +
-        '<div class="tree-empty-actions"><button class="btn btn-primary" data-action="tree-add-character">' + MF.icon('i-users') + MF.t('Добавить героя') + '</button>' +
+        '<div class="tree-empty-actions"><button class="btn btn-primary" data-action="tree-add-character">' + MF.icon('i-users') + MF.t('Перенести героя') + '</button>' +
         '<button class="btn btn-soft" data-action="new-tree">' + MF.icon('i-plus') + MF.t('Новое древо') + '</button></div></div></div></div>';
     }
 

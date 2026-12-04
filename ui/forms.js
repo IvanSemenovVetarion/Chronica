@@ -878,13 +878,23 @@
     const defaultTreeId = (activeTree && activeTree.id) || (trees[0] && trees[0].id) || '';
     const treeOptions = trees.map(function (tree) { return { value: tree.id, label: MF.t(tree.name) }; });
     const parts = [];
+    /* Форма — полотно в 3.6 тыс. пикселей. Разделы получают якоря, а сверху
+       появляется оглавление, иначе по ней приходится слепо листать. */
+    const sectionIndex = [];
+    const section = function (id, title) {
+      sectionIndex.push({ id: id, title: title });
+      return '<div class="form-section" id="chsec-' + id + '">' + MF.esc(title) + '</div>';
+    };
+    parts.push(section('main', 'Основное'));
     parts.push(inputField('name', 'Имя', c.name, { required: true, placeholder: 'Например, Эйрик Вельд', errorId: 'fld_name_error' }));
     if (show('title')) parts.push(inputField('title', 'Титул или прозвище', c.title, { placeholder: 'Старший Волк Хеймдаля' }));
     if (show('role')) parts.push(inputField('role', 'Роль в истории', c.role, { placeholder: 'Правитель, ведунья, наёмник…' }));
     if (show('status')) parts.push(selectField('status', 'Статус', c.status, statuses));
-    if (show('portrait')) parts.push(imageField(c.portrait, { label: 'Большой портрет', hint: 'Главное изображение героя. Нажмите на превью, чтобы открыть его крупно.' }));
-    if (show('gallery')) parts.push(galleryField(c.gallery, {}));
-    if (show('audio')) parts.push(audioField(c.audio));
+    const media = [];
+    if (show('portrait')) media.push(imageField(c.portrait, { label: 'Большой портрет', hint: 'Главное изображение героя. Нажмите на превью, чтобы открыть его крупно.' }));
+    if (show('gallery')) media.push(galleryField(c.gallery, {}));
+    if (show('audio')) media.push(audioField(c.audio));
+    if (media.length) parts.push(section('look', 'Образ') + media.join(''));
     const origin = [];
     if (show('race')) {
       origin.push(selectField('raceId', 'Раса', c.raceId, races, { hint: 'Список рас ведётся в разделе «Расы».' }));
@@ -901,7 +911,7 @@
     if (show('languages')) origin.push(inputField('languages', 'Языки', c.languages, { placeholder: 'Всеобщий, северный' }));
     if (show('faction')) origin.push(selectField('factionId', 'Фракция', c.factionId, factions));
     if (show('location')) origin.push(selectField('locationId', 'Локация', c.locationId, locations));
-    if (origin.length) parts.push('<div class="form-section">Происхождение</div>' + origin.join(''));
+    if (origin.length) parts.push(section('origin', 'Происхождение') + origin.join(''));
     const looks = [];
     if (show('height')) looks.push(inputField('height', 'Рост', c.height, { placeholder: '182 см' }));
     if (show('weight')) looks.push(inputField('weight', 'Вес', c.weight, { placeholder: '78 кг' }));
@@ -913,7 +923,7 @@
     if (show('voice')) looks.push(inputField('voice', 'Голос', c.voice, { placeholder: 'Низкий, хриплый, говорит негромко' }));
     if (show('attire')) looks.push(inputField('attire', 'Одежда и стиль', c.attire, { placeholder: 'Волчья шуба, кожаные наручи, кольцо дома' }));
     if (show('appearance')) looks.push(textareaField('appearance', 'Внешность', c.appearance, { placeholder: 'Рост, волосы, глаза, шрамы, одежда, характерные детали…' }));
-    if (looks.length) parts.push('<div class="form-section">Внешность</div>' + looks.join(''));
+    if (looks.length) parts.push(section('looks', 'Внешность') + looks.join(''));
     const story = [];
     if (show('quote')) story.push(inputField('quote', 'Цитата', c.quote, { full: true, placeholder: 'Фраза, которая раскрывает героя' }));
     if (show('description')) story.push(textareaField('description', 'История', c.description, { cls: 'form-textarea-tall', placeholder: 'Прошлое, мотивы, поворотные события…', hint: 'Упоминайте других через [[Имя]] — ссылка появится в карточке.' }));
@@ -924,17 +934,20 @@
     if (show('habits')) story.push(inputField('habits', 'Привычки', c.habits, { full: true, placeholder: 'Постукивает пальцами, пьёт только холодный чай' }));
     if (show('palette')) story.push(paletteField(c.palette));
     if (show('tags')) story.push(inputField('tags', 'Метки', (c.tags || []).join(', '), { full: true, placeholder: 'основатель, династия, север' }));
-    if (story.length) parts.push('<div class="form-section">Характер и история</div>' + story.join(''));
+    if (story.length) parts.push(section('story', 'Характер и история') + story.join(''));
     parts.push(customFieldsField(c.customFields));
-    parts.push('<div class="form-section">Древо</div>' + selectField('treeId', 'Древо', c.treeId || defaultTreeId, treeOptions, { full: true, hint: 'Герой может быть только в одном древе. Новое древо создаётся на странице «Древо».' }));
+    parts.push(section('tree', 'Древо') + selectField('treeId', 'Древо', c.treeId || defaultTreeId, treeOptions, { full: true, hint: 'Герой может быть только в одном древе. Новое древо создаётся на странице «Древо».' }));
     if (show('family')) {
-      parts.push('<div class="form-section">Семья</div>' +
+      parts.push(section('family', 'Семья') +
         selectField('fatherId', 'Отец', c.fatherId, parents) +
         selectField('motherId', 'Мать', c.motherId, parents) +
         '<div class="form-field span-full"><span class="field-label">Супруги</span>' + checkboxGrid('spouseIds', spouses) + '<span class="field-hint">Связь создаётся в обе стороны. Можно выбрать нескольких персонажей.</span></div>');
     }
     parts.push(timestampInline(character));
-    const body = '<div class="form-grid">' + parts.join('') + '</div>';
+    const formIndex = '<nav class="form-index" aria-label="Разделы формы">' + sectionIndex.map(function (item) {
+      return '<button type="button" class="form-index-link" data-form-goto="chsec-' + item.id + '">' + MF.esc(item.title) + '</button>';
+    }).join('') + '</nav>';
+    const body = '<div class="form-grid">' + formIndex + parts.join('') + '</div>';
     const overlay = appendOverlay(modalShell({
       title: isEdit ? 'Изменить героя' : 'Новый герой',
       eyebrow: isEdit ? 'Персонаж' : 'Пополнить галерею',
@@ -944,6 +957,16 @@
     }), '#fld_name');
     if (overlay) {
       overlay.querySelector('.modal-title').setAttribute('tabindex', '-1');
+      /* Оглавление должно прилипать к верхней кромке окна без полосы,
+         в которой просвечивает прокручиваемое содержимое. */
+      const formBody = overlay.querySelector('.modal-body');
+      if (formBody && overlay.querySelector('.form-index')) formBody.style.paddingTop = '0px';
+      overlay.querySelectorAll('[data-form-goto]').forEach(function (link) {
+        link.addEventListener('click', function () {
+          const target = overlay.querySelector('#' + link.getAttribute('data-form-goto'));
+          if (target) target.scrollIntoView({ block: 'start' });
+        });
+      });
       const nameField = overlay.querySelector('#fld_name');
       const nameError = overlay.querySelector('#fld_name_error');
       if (nameField && nameError) {
@@ -1482,9 +1505,9 @@
       return '<button type="button" class="tree-member-row" data-action="tree-pick-character" data-id="' + MF.esc(character.id) + '">' +
         '<span class="tree-member-copy"><strong>' + MF.esc(character.name) + '</strong><small>' + (current ? MF.t('Сейчас в') + ' «' + MF.esc(MF.t(current.name)) + '»' : MF.t('Без древа')) + '</small></span>' +
         '<span class="tree-member-plus">' + MF.icon('i-plus') + '</span></button>';
-    }).join('') : '<p class="tree-member-empty">' + MF.t('Все герои уже в этом древе') + '</p>') + '</div>';
+    }).join('') : '<p class="tree-member-empty">' + MF.t('Все герои уже в этом древе') + '. ' + MF.t('Нового можно создать кнопкой «Новый герой» на странице древа.') + '</p>') + '</div>';
     appendOverlay(modalShell({
-      title: 'Добавить героя',
+      title: 'Перенести героя',
       eyebrow: 'Древо рода',
       subtitle: 'Герой перейдёт в древо «' + MF.t(active.name) + '». Карточка и связи сохранятся.',
       size: 'medium', body: body,

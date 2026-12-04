@@ -1,4 +1,19 @@
 /* =========================================================
+   Chronica — слой токенов и оформления (2.1)
+   Порядок загрузки в index.html:
+     1. base.css            — каркас, :root, тёмная база, шкала, сетки
+     2. pages / story / overlays / extras / map / dnd / onboarding / patterns
+                            — старые экранные слои (их жестоко переопределяем)
+     3. themes.css / themes-light.css — палитры: единственное место, где живут цвета
+     4. design.css          — этот файл: токены, типографика, компоненты
+     5. srd.css / mobile.css / liquid-glass.css — SRD, узкие ширины, стекло
+   Правила этого файла грузятся после старых слоёв и сознательно их перекрывают.
+   Если правило задаёт цвет текста поверх изображения (портрет, обложка, холст
+   карты), оно обязано наследовать цвет контекста — иначе светлая палитра даст
+   тёмное на тёмном (так сломалось имя героя в .char-name).
+   ========================================================= */
+
+/* =========================================================
    Chronica — design system 2.1
    Единые токены, типографика, радиусы и отступы.
    Загружается последним: сознательно переопределяет старые слои.
@@ -30,7 +45,8 @@
   --fs-h3: 16px;
   --fs-body: 15px;
   --fs-small: 13px;
-  --fs-caption: 11px;
+  --fs-caption: 12px;
+  --fs-micro: 11px;
 
   /* Скругления */
   --radius-sm: 4px;
@@ -204,8 +220,8 @@ h1, h2, h3, h4 {
 .nav-item.active .nav-count { background: var(--bg-secondary); color: var(--accent); }
 .sidebar-footer { border-top-color: var(--border-subtle); background: transparent; }
 .save-state-text strong { font-size: var(--fs-caption); color: var(--text-secondary); }
-.save-state-text small { font-size: 10px; color: var(--text-muted); }
-.sidebar-version { font-size: 10px; letter-spacing: .04em; }
+.save-state-text small { font-size: 12px; color: var(--text-muted); }
+.sidebar-version { font-size: 12px; letter-spacing: .04em; }
 
 /* ---------- Topbar ---------- */
 .topbar {
@@ -229,7 +245,7 @@ h1, h2, h3, h4 {
   font-size: var(--fs-small);
 }
 .search-trigger:hover { border-color: var(--border-strong); background: var(--bg-elevated); }
-.search-trigger kbd { border-radius: var(--radius-sm); background: var(--bg-elevated); font-size: 10px; }
+.search-trigger kbd { border-radius: var(--radius-sm); background: var(--bg-elevated); font-size: 12px; }
 .icon-btn {
   width: 36px;
   height: 36px;
@@ -461,16 +477,19 @@ html[data-theme="light"] .hero-tagline { color: var(--text-secondary); }
 .char-status.is-dead { color: var(--red); }
 .char-status.is-missing { color: var(--accent-hover); }
 .char-portrait-content { padding: var(--space-3); }
+/* Имя живёт поверх изображения, а не на поверхности карточки: цвет берём
+   у .char-portrait-content (светлый ink), иначе в светлых палитрах имя
+   становится тёмным на тёмном портрете. */
 .char-name {
   font-family: var(--font-body);
   font-size: var(--fs-h3);
   font-weight: 600;
   line-height: 1.4;
   letter-spacing: 0;
-  color: var(--text-primary);
-  text-shadow: none;
+  color: inherit;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, .32);
 }
-.char-title { margin-top: var(--space-1); font-family: var(--font-body); font-size: var(--fs-small); font-style: normal; line-height: 1.4; color: var(--text-secondary); }
+.char-title { margin-top: var(--space-1); font-family: var(--font-body); font-size: var(--fs-small); font-style: normal; line-height: 1.4; color: inherit; opacity: .84; }
 .char-body { padding: var(--space-3) var(--space-2) var(--space-2); }
 .char-meta-row { gap: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--border-subtle); }
 .char-faction { color: var(--text-secondary); font-size: var(--fs-caption); }
@@ -535,7 +554,13 @@ html[data-theme="light"] .hero-tagline { color: var(--text-secondary); }
 .modal-title { font-family: var(--font-heading); font-size: var(--fs-h2); font-weight: 500; line-height: 1.3; letter-spacing: -.01em; color: var(--text-primary); }
 .modal-subtitle { color: var(--text-secondary); font-size: var(--fs-small); line-height: 1.5; }
 .modal-body { padding: var(--space-4) var(--space-6); }
-.modal-footer { padding: var(--space-4) var(--space-6); border-top-color: var(--border-subtle); background: transparent; gap: var(--space-2); }
+.modal-footer {
+  padding: var(--space-4) var(--space-6);
+  border-top-color: var(--border-subtle);
+  background: var(--bg-elevated);
+  box-shadow: 0 -14px 22px -18px rgba(0, 0, 0, .85);
+  gap: var(--space-2);
+}
 .confirm-title { font-size: var(--fs-h2); font-weight: 500; color: var(--text-primary); }
 .confirm-text { color: var(--text-secondary); font-size: var(--fs-small); }
 .confirm-icon { border-radius: var(--radius-lg); }
@@ -602,7 +627,7 @@ html[data-theme="light"] .hero-tagline { color: var(--text-secondary); }
 .theme-row-copy strong { color: var(--text-primary); font-size: var(--fs-small); font-weight: 600; }
 .theme-groups { display: flex; flex-wrap: wrap; gap: 14px; }
 .theme-group { display: flex; flex-direction: column; gap: 6px; }
-.theme-group-label { color: var(--text-muted); font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.theme-group-label { color: var(--text-muted); font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
 .theme-chip-grid { display: grid; grid-template-columns: repeat(8, 38px); gap: 6px; }
 .theme-chip {
   position: relative;
@@ -618,6 +643,9 @@ html[data-theme="light"] .hero-tagline { color: var(--text-secondary); }
 }
 .theme-chip:hover { transform: translateY(-1px); }
 .theme-chip.active { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Галочка живёт только на выбранном образце: раньше она оставалась на старой
+   палитре, потому что разметка не перерисовывалась после смены темы. */
+.theme-chip:not(.active) .theme-chip-check { display: none; }
 .theme-chip-check {
   position: absolute;
   inset: 0;
@@ -629,7 +657,7 @@ html[data-theme="light"] .hero-tagline { color: var(--text-secondary); }
 }
 .theme-chip-check .icon { width: 12px; height: 12px; }
 .theme-current-label { margin-left: 6px; color: var(--accent); font-weight: 600; }
-.theme-current-hint { margin: 8px 0 0; color: var(--text-muted); font-size: 10px; line-height: 1.4; }
+.theme-current-hint { margin: 8px 0 0; color: var(--text-muted); font-size: 12px; line-height: 1.4; }
 @media (max-width: 560px) { .theme-chip-grid { grid-template-columns: repeat(6, 38px); } }
 .theme-row-copy small { margin-top: 2px; color: var(--text-muted); font-size: var(--fs-caption); }
 .theme-row .chk {
@@ -679,7 +707,7 @@ html[data-theme="light"] .hero-tagline { color: var(--text-secondary); }
 .pattern-option.active { border-color: var(--accent); background: var(--bg-elevated); color: var(--text-primary); }
 .pattern-swatch { width: 34px; height: 34px; border-radius: var(--radius-sm); border-color: var(--border-subtle); }
 .pattern-option-copy strong { color: var(--text-primary); font-size: var(--fs-caption); font-weight: 600; }
-.pattern-option-copy small { color: var(--text-muted); font-size: 10px; }
+.pattern-option-copy small { color: var(--text-muted); font-size: 12px; }
 .update-current { color: var(--text-secondary); font-size: var(--fs-caption); }
 .update-current strong { color: var(--accent); }
 .github-row .input { font-size: var(--fs-small); }
@@ -702,7 +730,7 @@ html[data-theme="light"] .hero-tagline { color: var(--text-secondary); }
 .tree-search input { height: 36px; border-radius: var(--radius-md); background: var(--bg-primary); border-color: var(--border-subtle); font-size: var(--fs-small); }
 .tree-band { background: var(--bg-secondary); border-color: var(--border-subtle); }
 .tree-band:nth-child(even) { background: rgba(36, 33, 30, .35); }
-.tree-band-label { color: var(--text-muted); font-size: var(--fs-caption); letter-spacing: .12em; }
+.tree-band-label { color: var(--text-secondary); font-size: var(--fs-caption); letter-spacing: .12em; opacity: 1; }
 .tree-node { border-color: var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-elevated); box-shadow: var(--shadow-card); }
 .tree-node:hover { border-color: var(--border-strong); }
 .tree-node.is-match { border-color: var(--accent); }
@@ -722,6 +750,15 @@ html[data-theme="light"] .hero-tagline { color: var(--text-secondary); }
   backdrop-filter: blur(2px);
 }
 .map-meta, .map-hint { color: var(--text-muted); font-size: var(--fs-caption); }
+
+/* Содержимое холста карты читает цвет самого холста, а не палитры окна:
+   на пергаменте и песке палитра интерфейса давала светлый текст на светлом
+   фоне (≈1.5:1), то есть пустая карта не объясняла, как её начать. */
+.map-stage .map-empty { color: currentColor; }
+.map-stage .map-empty strong { color: currentColor; }
+.map-stage .map-empty small { color: currentColor; opacity: .78; }
+.map-stage .map-empty .icon { color: currentColor; opacity: .45; }
+.map-bg--night, .map-bg--sea, .map-bg--forest { color: #eee7d8; }
 
 /* ---------- Onboarding ---------- */
 .onboarding-screen { background: var(--bg-primary); }
@@ -775,7 +812,7 @@ html[data-theme="light"] .hero-tagline { color: var(--text-secondary); }
 .serif, .display { font-family: var(--font-heading); }
 
 /* ---------- Accessibility and states ---------- */
-.section-kicker { font-size: 10.5px; letter-spacing: .12em; }
+.section-kicker { font-size: 12px; letter-spacing: .12em; }
 .field-error { display: block; margin-top: 6px; color: var(--red); font-size: var(--fs-caption); line-height: 1.45; }
 .field-error[hidden] { display: none; }
 
@@ -899,7 +936,7 @@ html[data-theme="light"] .hero-tagline { color: var(--text-secondary); }
 .calendar-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-3); margin-bottom: var(--space-4); }
 .calendar-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .calendar-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border: 1px solid var(--border-subtle); border-radius: var(--radius-full); background: var(--bg-secondary); color: var(--text-secondary); font-size: var(--fs-small); cursor: pointer; }
-.calendar-chip span { color: var(--text-muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+.calendar-chip span { color: var(--text-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .calendar-chip.is-active { border-color: var(--accent); color: var(--text-primary); background: var(--bg-elevated); }
 .calendar-year-picker { display: flex; align-items: center; gap: 8px; }
 .calendar-year { margin-bottom: var(--space-4); }
@@ -911,7 +948,7 @@ html[data-theme="light"] .hero-tagline { color: var(--text-secondary); }
 .calendar-entry:last-child { border-bottom: 0; }
 .calendar-date { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .calendar-date strong { font-family: var(--font-heading); font-size: 20px; line-height: 1.1; color: var(--text-primary); }
-.calendar-date span { color: var(--text-muted); font-size: 10px; line-height: 1.3; }
+.calendar-date span { color: var(--text-muted); font-size: 12px; line-height: 1.3; }
 .calendar-entry-icon { width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid var(--border-subtle); border-radius: 50%; color: var(--accent); }
 .calendar-entry-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; }
 .calendar-entry-copy strong { font-size: var(--fs-small); color: var(--text-primary); font-weight: 600; }
@@ -942,7 +979,7 @@ html[data-theme="light"] .hero-tagline { color: var(--text-secondary); }
 
 /* ---------- Relations ---------- */
 .relation-chips { align-items: flex-start; }
-.relation-type { color: var(--accent); font-size: 9px; letter-spacing: .06em; text-transform: uppercase; margin-right: 5px; }
+.relation-type { color: var(--accent); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; margin-right: 5px; }
 .relation-add { margin-top: 10px; }
 .relation-chip--friend .relation-type { color: #7fac8d; }
 .relation-chip--enemy .relation-type { color: #cd7d72; }
@@ -954,7 +991,7 @@ html[data-theme="light"] .hero-tagline { color: var(--text-secondary); }
 .relation-filters { display: flex; flex-wrap: wrap; gap: 6px; }
 .relation-filter { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border: 1px solid var(--border-subtle); border-radius: var(--radius-full); background: var(--bg-secondary); color: var(--text-secondary); font-size: var(--fs-small); cursor: pointer; }
 .relation-filter i { width: 7px; height: 7px; border-radius: 50%; }
-.relation-filter span { color: var(--text-muted); font-size: 10px; }
+.relation-filter span { color: var(--text-muted); font-size: 12px; }
 .relation-filter.is-active { border-color: var(--accent); color: var(--text-primary); background: var(--bg-elevated); }
 .relations-canvas { position: relative; width: 100%; aspect-ratio: 1100 / 720; min-height: 360px; margin-bottom: var(--space-4); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: radial-gradient(ellipse at 50% 45%, var(--bg-secondary), var(--bg-primary)); overflow: hidden; }
 .relations-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -962,10 +999,10 @@ html[data-theme="light"] .hero-tagline { color: var(--text-secondary); }
 .relation-edge:hover { opacity: 1; stroke-width: 3; }
 .relation-node { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 7px; max-width: 190px; padding: 6px 9px 6px 6px; border: 1px solid var(--border-subtle); border-radius: var(--radius-full); background: var(--bg-elevated); color: var(--text-primary); text-align: left; cursor: pointer; box-shadow: var(--shadow-card); }
 .relation-node:hover { border-color: var(--accent); }
-.relation-node-avatar { flex: 0 0 auto; width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--border-strong); border-radius: 50%; font-family: var(--font-heading); font-size: 11px; color: var(--accent); }
+.relation-node-avatar { flex: 0 0 auto; width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--border-strong); border-radius: 50%; font-family: var(--font-heading); font-size: 12px; color: var(--accent); }
 .relation-node-copy { display: flex; flex-direction: column; min-width: 0; }
-.relation-node-copy strong { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.relation-node-copy small { color: var(--text-muted); font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.relation-node-copy strong { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.relation-node-copy small { color: var(--text-muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .relation-list { display: flex; flex-direction: column; gap: 4px; }
 .relation-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-secondary); }
 .relation-row > i { width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; }
@@ -1005,10 +1042,10 @@ html[data-theme="light"] .hero-tagline { color: var(--text-secondary); }
 .rpg-fighters { display: flex; flex-direction: column; gap: 4px; }
 .rpg-fighter { display: grid; grid-template-columns: 26px minmax(0, 1fr) 48px 70px 34px; gap: 8px; align-items: center; padding: 8px 10px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-primary); }
 .rpg-fighter.is-current { border-color: var(--accent); background: var(--bg-elevated); }
-.rpg-fighter-order { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--bg-secondary); color: var(--text-muted); font-size: 10px; }
+.rpg-fighter-order { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--bg-secondary); color: var(--text-muted); font-size: 12px; }
 .rpg-fighter-main { display: flex; flex-direction: column; min-width: 0; }
 .rpg-fighter-main strong { font-size: var(--fs-small); }
-.rpg-fighter-main small { color: var(--text-muted); font-size: 10px; }
+.rpg-fighter-main small { color: var(--text-muted); font-size: 12px; }
 .rpg-fighter-init { color: var(--accent); font-family: var(--font-heading); font-size: 18px; text-align: center; }
 .rpg-fighter-hp { color: var(--text-secondary); font-size: var(--fs-small); text-align: right; }
 .rpg-empty { padding: 14px; color: var(--text-muted); font-size: var(--fs-small); text-align: center; }
@@ -1055,8 +1092,8 @@ body.print-mode .app-shell, body.print-mode .sidebar, body.print-mode .topbar { 
 @media (max-width: 700px) {
   .relations-canvas { aspect-ratio: 1 / 1; min-height: 300px; }
   .relation-node { max-width: 150px; padding: 4px 7px 4px 4px; }
-  .relation-node-avatar { width: 23px; height: 23px; font-size: 9px; }
-  .relation-node-copy strong { font-size: 10px; }
+  .relation-node-avatar { width: 23px; height: 23px; font-size: 12px; }
+  .relation-node-copy strong { font-size: 12px; }
   .relation-node-copy small { display: none; }
   .relation-row { flex-wrap: wrap; }
   .cal-edit-row, .cal-edit-row[data-cal-row="months"], .cal-edit-row[data-cal-row="moons"], .cal-edit-row[data-cal-row="seasons"], .cal-edit-row[data-cal-row="holidays"] { grid-template-columns: 1fr; }
@@ -1072,3 +1109,135 @@ body.print-mode .app-shell, body.print-mode .sidebar, body.print-mode .topbar { 
   .relations-canvas { display: none; }
   .relations-page .relation-list { margin-top: 0; }
 }
+
+/* ---------- Плотность и длина строки ----------
+   Проза в летописи шла строкой на 110+ знаков при ширине холста 1440:
+   держим меру 68ch, чтобы карточку события и статью можно было читать. */
+.timeline-description,
+.lore-excerpt,
+.lore-body p,
+.note-body,
+.book-desc,
+.detail-block p,
+.story-block p,
+.activity-title { max-width: 68ch; }
+.timeline-description { line-height: 1.65; }
+
+/* Мелкие текстовые ссылки были 20px высотой — по ним сложно попасть
+   и мышью, и пальцем на Android-сборке. */
+.link-btn { min-height: 24px; padding-block: 2px; }
+
+/* Капс-лейблы держим на микро-кегле: при 12 px трекинг .16em растягивает их
+   шире колонки и они спорят с заголовками. */
+.section-kicker, .eyebrow, .modal-eyebrow, .nav-label, .note-kicker,
+.relation-type, .theme-group-label, .command-group-title, .onboarding-kicker,
+.card-kicker, .timeline-era, .tree-band-label { font-size: 11px; }
+
+/* Шапка карточки события: дата и бейдж не влезают в 390 px одной строкой. */
+.timeline-card-head { flex-wrap: wrap; row-gap: 4px; }
+
+/* Лента хронологии: раньше карточка растягивалась на 927 px и текст в ней
+   обрывался на 68ch, оставляя пустую правую половину. Сужаем колонку до
+   читаемой меры, чтобы карточка была заполнена. */
+.timeline-shell { max-width: 760px; }
+.timeline-description { max-width: none; }
+
+@media (max-width: 1120px) {
+  /* Справочный капс-лейбл в шапке карточки настроек не влезает рядом с
+     заголовком и наезжает на него — на узких ширинах убираем. */
+  .section-heading .section-kicker { display: none; }
+}
+
+/* ---------- Честные состояния в чек-листе и меню ---------- */
+/* Пустой раздел не кричит нулём: бейдж «0» скрыт, пункт меню остаётся. */
+.nav-count.is-zero { display: none; }
+/* Незавершённый пункт — пустое кольцо, а не крестик: крестик читается
+   как «провалено», хотя речь о том, что ещё не начато. */
+.progress-check:not(.done) .check-mark { color: var(--text-muted); opacity: .55; }
+
+/* ---------- Доступность ---------- */
+/* Ссылка «к содержимому» для клавиатуры: минуя 18 пунктов меню. Видна только
+   при фокусе, поэтому не занимает место в макете. */
+.skip-link {
+  position: fixed;
+  left: 12px;
+  top: 12px;
+  z-index: 200;
+  padding: 10px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: var(--fs-small);
+  text-decoration: none;
+  transform: translateY(calc(-100% - 20px));
+  transition: transform .16s ease;
+}
+.skip-link:focus { transform: none; }
+
+/* Система просит меньше движения — гасим все появления, наведения и
+   прокрутку, включая те анимации, что не покрыты точечными блоками. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .btn:hover, .card:hover, .theme-chip:hover { transform: none !important; }
+}
+
+/* ---------- Оглавление длинной формы ----------
+   Карточка героя — полотно на 3.6 тыс. пикселей: сверху липкая строка
+   разделов, чтобы не листать вслепую. */
+.form-index {
+  grid-column: 1 / -1;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 6px;
+  padding: 14px 0 10px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.form-index-link {
+  padding: 5px 11px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: var(--fs-caption);
+  cursor: pointer;
+}
+.form-index-link:hover { color: var(--text-primary); border-color: var(--border-strong); }
+.form-index-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.form-section[id] { scroll-margin-top: 64px; }
+
+/* ---------- Сетки настроек под узкие карточки ----------
+   Палитры были жёстко по 8 в ряд (346 px) и на 1024 вылезали за карточку
+   (336 px). Теперь колонки подстраиваются, а длинные названия ужимаются
+   многоточием вместо обрезки в середине слова. */
+.theme-groups { flex-direction: column; }
+.theme-group { width: 100%; }
+.theme-chip-grid { width: 100%; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); }
+.theme-chip { width: 100%; }
+.pattern-option { min-width: 0; overflow: hidden; }
+.pattern-option-copy { min-width: 0; }
+.font-option-copy strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Узоры: три колонки по 105 px оставляли тексту 47 px — слова рвались по
+   слогам. Две колонки дают названию и подсказке нормальную ширину. */
+.pattern-grid { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); }
+.pattern-option-copy strong { display: block; white-space: normal; overflow: visible; text-overflow: clip; }
+
+@media (max-width: 640px) {
+  .font-options { grid-template-columns: 1fr; }
+}
+
+
+/* Превью узоров: мотив должен быть плотнее, иначе тонкие штрихи
+   на 34 px растворяются в фоне (особенно в светлых палитрах). */
+.pattern-swatch::after { opacity: 1; }

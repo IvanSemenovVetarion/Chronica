@@ -1,8 +1,8 @@
 /* =========================================================
-   Chronica 2.0 — регионы, расы, галереи, синхронизация и DeepSeek
+   Chronica 2.0 вЂ” СЂРµРіРёРѕРЅС‹, СЂР°СЃС‹, РіР°Р»РµСЂРµРё, СЃРёРЅС…СЂРѕРЅРёР·Р°С†РёСЏ Рё DeepSeek
    ========================================================= */
 
-/* ---------- Исправление модальных форм: футер всегда виден ---------- */
+/* ---------- РСЃРїСЂР°РІР»РµРЅРёРµ РјРѕРґР°Р»СЊРЅС‹С… С„РѕСЂРј: С„СѓС‚РµСЂ РІСЃРµРіРґР° РІРёРґРµРЅ ---------- */
 .modal > form {
   display: flex;
   flex-direction: column;
@@ -20,13 +20,13 @@
   box-shadow: 0 -14px 28px rgba(0, 0, 0, .12);
 }
 
-/* ---------- Бренд и заставка ---------- */
+/* ---------- Р‘СЂРµРЅРґ Рё Р·Р°СЃС‚Р°РІРєР° ---------- */
 .brand-title { font-size: 22px; max-width: 164px; overflow: hidden; text-overflow: ellipsis; }
 .sidebar-signature {
   margin-top: 3px;
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--gold);
   opacity: .62;
   text-align: center;
@@ -56,7 +56,7 @@
   border-radius: 9px;
   background: rgba(197, 161, 95, .045);
   font-family: var(--font-serif);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
   color: var(--text);
   text-align: center;
@@ -70,10 +70,10 @@
   color: var(--gold-bright);
 }
 
-/* ---------- Скрываем длинные подписи под заголовками страниц ---------- */
+/* ---------- РЎРєСЂС‹РІР°РµРј РґР»РёРЅРЅС‹Рµ РїРѕРґРїРёСЃРё РїРѕРґ Р·Р°РіРѕР»РѕРІРєР°РјРё СЃС‚СЂР°РЅРёС† ---------- */
 .page-subtitle { display: none !important; }
 
-/* ---------- Палитра списком ---------- */
+/* ---------- РџР°Р»РёС‚СЂР° СЃРїРёСЃРєРѕРј ---------- */
 .theme-list {
   display: flex;
   flex-direction: column;
@@ -111,18 +111,18 @@
 .theme-row-swatch i:first-child { width: 10px; height: 10px; left: 7px; top: 7px; }
 .theme-row-swatch i:last-child { width: 22px; height: 7px; left: 12px; bottom: 6px; opacity: .9; }
 .theme-row-copy { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-.theme-row-copy strong { font-size: 10px; color: var(--text); font-weight: 600; }
-.theme-row-copy small { margin-top: 1px; color: var(--muted-2); font-size: 8px; }
+.theme-row-copy strong { font-size: 12px; color: var(--text); font-weight: 600; }
+.theme-row-copy small { margin-top: 1px; color: var(--muted-2); font-size: 11px; }
 .theme-row .chk { opacity: 0; width: 16px; height: 16px; }
 .theme-row.active .chk { opacity: 1; color: var(--gold); }
 .app-name-row { display: flex; gap: 7px; align-items: center; }
 .app-name-row .input { flex: 1; min-width: 0; }
 
-/* ---------- Обновления и автор ---------- */
-.update-current { margin-bottom: 8px; color: var(--muted); font-size: 9px; }
+/* ---------- РћР±РЅРѕРІР»РµРЅРёСЏ Рё Р°РІС‚РѕСЂ ---------- */
+.update-current { margin-bottom: 8px; color: var(--muted); font-size: 12px; }
 .update-current strong { color: var(--gold-bright); }
 .github-row { display: flex; gap: 7px; align-items: center; }
-.github-row .input { flex: 1; min-width: 0; font-size: 9px; }
+.github-row .input { flex: 1; min-width: 0; font-size: 12px; }
 .update-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
 .update-status {
   margin-top: 9px;
@@ -131,13 +131,13 @@
   border-radius: 7px;
   background: rgba(255, 255, 255, .02);
   color: var(--muted);
-  font-size: 8.5px;
+  font-size: 11px;
   line-height: 1.5;
 }
 .about-github { margin-top: 8px; width: 100%; justify-content: center; }
 .about-card { text-align: center; }
 
-/* ---------- Совместная работа ---------- */
+/* ---------- РЎРѕРІРјРµСЃС‚РЅР°СЏ СЂР°Р±РѕС‚Р° ---------- */
 .sync-status {
   display: inline-flex;
   align-items: center;
@@ -148,7 +148,7 @@
   border-radius: 8px;
   background: rgba(255, 255, 255, .02);
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 .sync-status::before {
   content: '';
@@ -162,7 +162,7 @@
 .sync-status.is-error { color: var(--red); border-color: rgba(205, 125, 114, .3); }
 .sync-status.is-error::before { background: var(--red); }
 .sync-folder-row { display: flex; gap: 7px; align-items: center; }
-.sync-folder-row .input { flex: 1; min-width: 0; font-size: 8.5px; }
+.sync-folder-row .input { flex: 1; min-width: 0; font-size: 11px; }
 .sync-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 9px; }
 .sync-auto { margin: 0; }
 .sync-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
@@ -172,16 +172,16 @@
   gap: 2px;
   margin-top: 9px;
   color: var(--muted-2);
-  font-size: 8px;
+  font-size: 11px;
   word-break: break-all;
 }
 .sync-meta b { color: var(--muted); font-weight: 600; }
 
-/* ---------- Палитры и шрифты в настройках ---------- */
+/* ---------- РџР°Р»РёС‚СЂС‹ Рё С€СЂРёС„С‚С‹ РІ РЅР°СЃС‚СЂРѕР№РєР°С… ---------- */
 .settings-subhead {
   margin: 15px 0 8px;
   color: var(--muted-2);
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: .2em;
   text-transform: uppercase;
@@ -196,7 +196,7 @@
   display: block;
   margin-top: 2px;
   color: var(--muted-2);
-  font-size: 8px;
+  font-size: 11px;
   line-height: 1.35;
   white-space: nowrap;
   overflow: hidden;
@@ -224,10 +224,11 @@
 .font-option.active { border-color: var(--gold); background: rgba(197, 161, 95, .07); }
 .font-sample {
   flex: 0 0 auto;
-  width: 38px;
+  width: 44px;
+  overflow: hidden;
   color: var(--gold-bright);
   font-family: var(--font-display);
-  font-size: 19px;
+  font-size: 15px;
   line-height: 1;
   text-align: center;
   white-space: nowrap;
@@ -239,12 +240,12 @@
 .font-sample--script { font-family: 'Segoe Script', 'Gabriola', cursive; font-size: 16px; }
 .font-sample--compact { font-family: Tahoma, sans-serif; font-size: 16px; }
 .font-option-copy { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-.font-option-copy strong { font-size: 9.5px; font-weight: 600; color: var(--text); }
-.font-option-copy small { margin-top: 1px; color: var(--muted-2); font-size: 7.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.font-option-copy strong { font-size: 12px; font-weight: 600; color: var(--text); }
+.font-option-copy small { margin-top: 1px; color: var(--muted-2); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .font-option .chk { opacity: 0; }
 .font-option.active .chk { opacity: 1; }
 
-/* ---------- Быстрое создание расы ---------- */
+/* ---------- Р‘С‹СЃС‚СЂРѕРµ СЃРѕР·РґР°РЅРёРµ СЂР°СЃС‹ ---------- */
 .race-quick-hint {
   display: flex;
   align-items: center;
@@ -252,12 +253,12 @@
   gap: 6px;
   margin-top: -4px;
   color: var(--muted-2);
-  font-size: 9px;
+  font-size: 12px;
 }
 .race-quick-hint .icon { width: 13px; height: 13px; color: var(--gold); }
-.race-quick-hint .link-btn { font-size: 9px; }
+.race-quick-hint .link-btn { font-size: 12px; }
 
-/* ---------- Аудио персонажа ---------- */
+/* ---------- РђСѓРґРёРѕ РїРµСЂСЃРѕРЅР°Р¶Р° ---------- */
 .audio-field {
   grid-column: 1 / -1;
   padding: 13px 14px;
@@ -272,8 +273,8 @@
   gap: 14px;
   flex-wrap: wrap;
 }
-.audio-field-head strong { display: block; font-size: 10.5px; color: var(--text); font-weight: 600; }
-.audio-field-head p { margin: 4px 0 0; max-width: 640px; font-size: 8.5px; line-height: 1.55; color: var(--muted-2); }
+.audio-field-head strong { display: block; font-size: 12px; color: var(--text); font-weight: 600; }
+.audio-field-head p { margin: 4px 0 0; max-width: 640px; font-size: 11px; line-height: 1.55; color: var(--muted-2); }
 .audio-list { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
 .audio-empty {
   display: flex;
@@ -284,7 +285,7 @@
   border: 1px dashed var(--line);
   border-radius: 7px;
   color: var(--muted-2);
-  font-size: 9px;
+  font-size: 12px;
 }
 .audio-empty .icon { width: 17px; height: 17px; opacity: .5; }
 .audio-row {
@@ -305,7 +306,7 @@
   border: 0;
   background: transparent;
   color: var(--text);
-  font-size: 9.5px;
+  font-size: 12px;
   font-weight: 600;
   outline: none;
 }
@@ -316,11 +317,11 @@
 .detail-audio { display: flex; flex-direction: column; gap: 9px; }
 .detail-audio-track { display: flex; gap: 9px; align-items: flex-start; padding: 9px; border: 1px solid var(--line); border-radius: 8px; }
 .detail-audio-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.detail-audio-main strong { font-size: 10px; color: var(--text); }
-.detail-audio-main span { font-size: 8px; color: var(--muted-2); }
+.detail-audio-main strong { font-size: 12px; color: var(--text); }
+.detail-audio-main span { font-size: 11px; color: var(--muted-2); }
 .detail-audio-main audio { width: 100%; margin-top: 5px; height: 30px; }
 
-/* ---------- Палитра персонажа ---------- */
+/* ---------- РџР°Р»РёС‚СЂР° РїРµСЂСЃРѕРЅР°Р¶Р° ---------- */
 .palette-field {
   grid-column: 1 / -1;
   padding: 13px 14px;
@@ -329,10 +330,10 @@
   background: rgba(255, 255, 255, .018);
 }
 .palette-field-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
-.palette-field-head strong { display: block; font-size: 10.5px; color: var(--text); font-weight: 600; }
-.palette-field-head p { margin: 4px 0 0; max-width: 640px; font-size: 8.5px; line-height: 1.55; color: var(--muted-2); }
+.palette-field-head strong { display: block; font-size: 12px; color: var(--text); font-weight: 600; }
+.palette-field-head p { margin: 4px 0 0; max-width: 640px; font-size: 11px; line-height: 1.55; color: var(--muted-2); }
 .palette-swatches { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.palette-empty { display: flex; align-items: center; gap: 7px; min-height: 38px; color: var(--muted-2); font-size: 9px; }
+.palette-empty { display: flex; align-items: center; gap: 7px; min-height: 38px; color: var(--muted-2); font-size: 12px; }
 .palette-empty .icon { width: 16px; height: 16px; opacity: .5; }
 .palette-swatch {
   position: relative;
@@ -361,7 +362,7 @@
   border-radius: 3px;
   background: rgba(0, 0, 0, .55);
   color: #fff;
-  font-size: 7px;
+  font-size: 11px;
   letter-spacing: .03em;
 }
 .palette-remove {
@@ -400,7 +401,7 @@
   border-radius: 3px;
   background: rgba(0, 0, 0, .55);
   color: #fff;
-  font-size: 6.5px;
+  font-size: 11px;
 }
 .char-art-marks {
   display: flex;
@@ -408,14 +409,14 @@
   gap: 8px;
   margin-top: 6px;
   color: var(--muted-2);
-  font-size: 8px;
+  font-size: 11px;
 }
 .char-art-marks > span { display: inline-flex; align-items: center; gap: 3px; }
 .char-art-marks .icon { width: 11px; height: 11px; opacity: .75; }
 .char-palette-mini { gap: 2px !important; }
 .char-palette-mini i { display: block; width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .15); }
 
-/* ---------- Пользовательский фон программы ---------- */
+/* ---------- РџРѕР»СЊР·РѕРІР°С‚РµР»СЊСЃРєРёР№ С„РѕРЅ РїСЂРѕРіСЂР°РјРјС‹ ---------- */
 .app-shell { position: relative; z-index: 1; }
 body.has-custom-bg {
   background: var(--bg);
@@ -464,7 +465,7 @@ body.has-custom-bg .sidebar-topography { opacity: .08; }
 }
 .nav-item.active .nav-icon-img { opacity: 1; }
 
-/* ---------- Настройки фона и иконок ---------- */
+/* ---------- РќР°СЃС‚СЂРѕР№РєРё С„РѕРЅР° Рё РёРєРѕРЅРѕРє ---------- */
 .bg-preview {
   position: relative;
   min-height: 150px;
@@ -479,21 +480,21 @@ body.has-custom-bg .sidebar-topography { opacity: .08; }
 }
 .bg-preview.has-image { border-style: solid; }
 .bg-preview::after {
-  content: 'Фон не выбран — используется оформление темы';
+  content: 'Р¤РѕРЅ РЅРµ РІС‹Р±СЂР°РЅ вЂ” РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ РѕС„РѕСЂРјР»РµРЅРёРµ С‚РµРјС‹';
   position: absolute;
   left: 14px;
   bottom: 11px;
   right: 14px;
   color: var(--muted-2);
-  font-size: 8.5px;
+  font-size: 11px;
 }
-.bg-preview.has-image::after { content: 'Предпросмотр фона программы'; color: rgba(255,255,255,.75); text-shadow: 0 1px 4px #000; }
+.bg-preview.has-image::after { content: 'РџСЂРµРґРїСЂРѕСЃРјРѕС‚СЂ С„РѕРЅР° РїСЂРѕРіСЂР°РјРјС‹'; color: rgba(255,255,255,.75); text-shadow: 0 1px 4px #000; }
 .bg-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
 .bg-controls { display: grid; gap: 8px; margin-top: 12px; }
-.bg-control { display: grid; grid-template-columns: 78px minmax(0, 1fr) 44px; align-items: center; gap: 8px; color: var(--muted); font-size: 9px; }
+.bg-control { display: grid; grid-template-columns: 78px minmax(0, 1fr) 44px; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
 .bg-control input[type=range] { width: 100%; accent-color: var(--gold); }
-.bg-control output { color: var(--gold-bright); font-size: 9px; text-align: right; }
-.bg-hint { margin: 8px 0 0; color: var(--muted-2); font-size: 8.5px; line-height: 1.55; }
+.bg-control output { color: var(--gold-bright); font-size: 12px; text-align: right; }
+.bg-hint { margin: 8px 0 0; color: var(--muted-2); font-size: 11px; line-height: 1.55; }
 .icon-custom-grid { display: grid; gap: 6px; }
 .icon-custom-row {
   display: flex;
@@ -517,13 +518,13 @@ body.has-custom-bg .sidebar-topography { opacity: .08; }
 }
 .icon-custom-preview .icon { width: 17px; height: 17px; }
 .icon-custom-preview img { width: 22px; height: 22px; object-fit: contain; }
-.icon-custom-label { flex: 1; min-width: 0; color: var(--text); font-size: 9.5px; }
+.icon-custom-label { flex: 1; min-width: 0; color: var(--text); font-size: 12px; }
 .icon-custom-row .btn { flex: 0 0 auto; }
 .custom-font-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .custom-font-tools .field-hint { margin: 0; flex: 1; min-width: 150px; }
-.custom-font-badge { color: var(--gold); font-size: 8px; }
+.custom-font-badge { color: var(--gold); font-size: 11px; }
 
-/* ---------- Dashboard: больше счётчиков ---------- */
+/* ---------- Dashboard: Р±РѕР»СЊС€Рµ СЃС‡С‘С‚С‡РёРєРѕРІ ---------- */
 @media (min-width: 1280px) {
   .stats-grid {
     grid-template-columns: repeat(8, minmax(0, 1fr));
@@ -537,21 +538,21 @@ body.has-custom-bg .sidebar-topography { opacity: .08; }
   .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
-/* ---------- Меню «Создать» ---------- */
+/* ---------- РњРµРЅСЋ В«РЎРѕР·РґР°С‚СЊВ» ---------- */
 .popover-sep {
   height: 1px;
   margin: 7px 10px;
   background: var(--line);
 }
 
-/* ---------- Карточка персонажа ---------- */
+/* ---------- РљР°СЂС‚РѕС‡РєР° РїРµСЂСЃРѕРЅР°Р¶Р° ---------- */
 .char-submeta {
   display: flex;
   align-items: center;
   gap: 5px;
   margin-top: 7px;
   color: var(--muted-2);
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.4;
   white-space: nowrap;
   overflow: hidden;
@@ -559,7 +560,7 @@ body.has-custom-bg .sidebar-topography { opacity: .08; }
 }
 .char-submeta .icon { width: 11px; height: 11px; opacity: .75; flex: 0 0 auto; }
 
-/* ---------- Локации и регионы ---------- */
+/* ---------- Р›РѕРєР°С†РёРё Рё СЂРµРіРёРѕРЅС‹ ---------- */
 .location-region {
   display: flex;
   align-items: center;
@@ -570,7 +571,7 @@ body.has-custom-bg .sidebar-topography { opacity: .08; }
 .region-locations {
   margin-top: 7px;
   color: var(--gold);
-  font-size: 8.5px;
+  font-size: 11px;
   line-height: 1.45;
   white-space: nowrap;
   overflow: hidden;
@@ -580,7 +581,7 @@ body.has-custom-bg .sidebar-topography { opacity: .08; }
 .region-locations .icon { width: 11px; height: 11px; flex: 0 0 auto; }
 .drawer-add-location { margin-top: 10px; }
 
-/* ---------- Расы ---------- */
+/* ---------- Р Р°СЃС‹ ---------- */
 .race-card .faction-emblem {
   background-image: none;
 }
@@ -593,12 +594,12 @@ body.has-custom-bg .sidebar-topography { opacity: .08; }
   gap: 6px;
   margin-top: 8px;
   color: var(--gold);
-  font-size: 9.5px;
+  font-size: 12px;
   line-height: 1.4;
 }
 .race-traits .icon { width: 12px; height: 12px; opacity: .85; flex: 0 0 auto; }
 
-/* ---------- Портрет и галерея ---------- */
+/* ---------- РџРѕСЂС‚СЂРµС‚ Рё РіР°Р»РµСЂРµСЏ ---------- */
 .image-preview.is-clickable { cursor: zoom-in; }
 .drawer-portrait-open {
   position: absolute;
@@ -639,14 +640,14 @@ body.has-custom-bg .sidebar-topography { opacity: .08; }
 }
 .gallery-field-head strong {
   display: block;
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--text);
   font-weight: 600;
 }
 .gallery-field-head p {
   margin: 4px 0 0;
   max-width: 640px;
-  font-size: 8.5px;
+  font-size: 11px;
   line-height: 1.55;
   color: var(--muted-2);
 }
@@ -709,11 +710,11 @@ body.has-custom-bg .sidebar-topography { opacity: .08; }
   border: 1px dashed var(--line);
   border-radius: 7px;
   color: var(--muted-2);
-  font-size: 9px;
+  font-size: 12px;
 }
 .gallery-empty .icon { width: 18px; height: 18px; opacity: .5; }
 
-/* ---------- Лайтбокс ---------- */
+/* ---------- Р›Р°Р№С‚Р±РѕРєСЃ ---------- */
 .overlay--lightbox {
   z-index: 220;
   padding: 18px;
@@ -749,7 +750,7 @@ body.has-custom-bg .sidebar-topography { opacity: .08; }
 }
 .lightbox-caption {
   color: rgba(240, 232, 218, .72);
-  font-size: 9.5px;
+  font-size: 12px;
   letter-spacing: .04em;
 }
 .lightbox-close {
@@ -782,7 +783,7 @@ body.has-custom-bg .sidebar-topography { opacity: .08; }
 .lightbox-nav--next { right: 20px; }
 .lightbox-nav .icon { width: 19px; height: 19px; }
 
-/* ---------- DeepSeek в настройках ---------- */
+/* ---------- DeepSeek РІ РЅР°СЃС‚СЂРѕР№РєР°С… ---------- */
 .api-status {
   display: flex;
   align-items: center;
@@ -792,7 +793,7 @@ body.has-custom-bg .sidebar-topography { opacity: .08; }
   border: 1px solid var(--line);
   border-radius: 8px;
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 12px;
   background: rgba(255, 255, 255, .02);
 }
 .api-status-dot {
@@ -819,7 +820,7 @@ body.has-custom-bg .sidebar-topography { opacity: .08; }
 }
 .api-card .field-hint { margin-top: 9px; }
 
-/* ---------- Предпросмотр импорта ---------- */
+/* ---------- РџСЂРµРґРїСЂРѕСЃРјРѕС‚СЂ РёРјРїРѕСЂС‚Р° ---------- */
 .ai-preview-world {
   display: flex;
   align-items: baseline;
@@ -833,12 +834,12 @@ body.has-custom-bg .sidebar-topography { opacity: .08; }
 }
 .ai-preview-world span {
   color: var(--gold);
-  font-size: 8px;
+  font-size: 11px;
   letter-spacing: .16em;
   text-transform: uppercase;
 }
 .ai-preview-world strong { color: var(--text-strong); font-size: 16px; font-family: var(--font-display); }
-.ai-preview-world small { color: var(--muted); font-size: 9px; }
+.ai-preview-world small { color: var(--muted); font-size: 12px; }
 .ai-preview-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -858,20 +859,20 @@ body.has-custom-bg .sidebar-topography { opacity: .08; }
   justify-content: space-between;
   gap: 8px;
 }
-.ai-preview-group-head strong { font-size: 10px; color: var(--text); }
+.ai-preview-group-head strong { font-size: 12px; color: var(--text); }
 .ai-preview-group-head span {
   min-width: 20px;
   padding: 1px 6px;
   border-radius: 10px;
   background: var(--surface-3, rgba(255, 255, 255, .06));
   color: var(--gold);
-  font-size: 8px;
+  font-size: 11px;
   text-align: center;
 }
 .ai-preview-group p {
   margin: 5px 0 0;
   color: var(--muted-2);
-  font-size: 8.5px;
+  font-size: 11px;
   line-height: 1.5;
 }
 .ai-preview-group p.ai-empty { opacity: .55; font-style: italic; }
@@ -885,7 +886,7 @@ body.has-custom-bg .sidebar-topography { opacity: .08; }
   .lightbox-img { max-width: 96vw; max-height: 80vh; }
 }
 
-/* ---------- Настройки: язык, жанры, стили ---------- */
+/* ---------- РќР°СЃС‚СЂРѕР№РєРё: СЏР·С‹Рє, Р¶Р°РЅСЂС‹, СЃС‚РёР»Рё ---------- */
 .language-switch { display: flex; gap: 8px; }
 .language-switch-btn {
   flex: 1;
@@ -901,7 +902,7 @@ body.has-custom-bg .sidebar-topography { opacity: .08; }
   transition: border-color var(--transition), background var(--transition), color var(--transition);
 }
 .language-switch-btn b { font-family: var(--font-display); font-size: 15px; color: var(--gold); font-weight: 400; }
-.language-switch-btn span { font-size: 9px; }
+.language-switch-btn span { font-size: 12px; }
 .language-switch-btn:hover { border-color: var(--line-strong); color: var(--text); }
 .language-switch-btn.active { border-color: var(--gold); background: var(--active); color: var(--text-strong); }
 .settings-genre-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
@@ -921,8 +922,8 @@ body.has-custom-bg .sidebar-topography { opacity: .08; }
 }
 .settings-genre > span { color: var(--gold); }
 .settings-genre > span .icon { width: 15px; height: 15px; }
-.settings-genre strong { font-size: 8.5px; color: var(--text); font-weight: 600; line-height: 1.25; }
-.settings-genre small { font-size: 7px; color: var(--muted-2); line-height: 1.3; }
+.settings-genre strong { font-size: 11px; color: var(--text); font-weight: 600; line-height: 1.25; }
+.settings-genre small { font-size: 11px; color: var(--muted-2); line-height: 1.3; }
 .settings-genre:hover { border-color: var(--line-strong); }
 .settings-genre.active { border-color: var(--gold); background: var(--active); }
 .settings-style-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
@@ -941,11 +942,11 @@ body.has-custom-bg .sidebar-topography { opacity: .08; }
 }
 .settings-style-swatch { width: 35px; height: 26px; flex: 0 0 auto; border: 1px solid var(--line); border-radius: 5px; }
 .settings-style > span:last-child { display: flex; flex-direction: column; gap: 1px; }
-.settings-style strong { font-size: 8.5px; color: var(--text); font-weight: 600; }
-.settings-style small { font-size: 7px; color: var(--muted-2); }
+.settings-style strong { font-size: 11px; color: var(--text); font-weight: 600; }
+.settings-style small { font-size: 11px; color: var(--muted-2); }
 .settings-style:hover { border-color: var(--line-strong); }
 .settings-style.active { border-color: var(--gold); background: var(--active); }
-/* ---------- Библиотека / источники лора ---------- */
+/* ---------- Р‘РёР±Р»РёРѕС‚РµРєР° / РёСЃС‚РѕС‡РЅРёРєРё Р»РѕСЂР° ---------- */
 .book-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -988,7 +989,7 @@ body.has-custom-bg .sidebar-topography { opacity: .08; }
   border-radius: 5px;
   background: color-mix(in srgb, var(--bg) 74%, transparent);
   color: var(--gold-bright);
-  font-size: 7.5px;
+  font-size: 11px;
   letter-spacing: .06em;
   text-transform: uppercase;
 }
@@ -1001,8 +1002,8 @@ body.has-custom-bg .sidebar-topography { opacity: .08; }
   line-height: 1.2;
   color: var(--text-strong);
 }
-.book-author { margin: 0; color: var(--gold); font-size: 8px; letter-spacing: .04em; }
-.book-desc { margin: 2px 0 0; color: var(--muted); font-size: 9px; line-height: 1.65; flex: 1; }
+.book-author { margin: 0; color: var(--gold); font-size: 11px; letter-spacing: .04em; }
+.book-desc { margin: 2px 0 0; color: var(--muted); font-size: 12px; line-height: 1.65; flex: 1; }
 .book-foot {
   display: flex;
   align-items: center;
@@ -1012,7 +1013,7 @@ body.has-custom-bg .sidebar-topography { opacity: .08; }
   padding-top: 7px;
   border-top: 1px solid var(--line-soft);
   color: var(--muted-2);
-  font-size: 8px;
+  font-size: 11px;
 }
 .book-foot span { display: inline-flex; align-items: center; gap: 4px; }
 .book-foot .icon { width: 12px; height: 12px; }
@@ -1030,7 +1031,7 @@ body.has-custom-bg .sidebar-topography { opacity: .08; }
   border-radius: 5px;
   background: color-mix(in srgb, var(--bg) 76%, transparent);
   color: var(--text);
-  font-size: 7.5px;
+  font-size: 11px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -1038,9 +1039,9 @@ body.has-custom-bg .sidebar-topography { opacity: .08; }
 .lore-source-badge .icon { width: 11px; height: 11px; flex: 0 0 auto; }
 .lore-source-row { margin-top: 6px; }
 .lore-source-row .chip .icon { width: 11px; height: 11px; margin-right: 3px; }
-.book-grid .no-results { padding: 30px; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); text-align: center; font-size: 10px; }
+.book-grid .no-results { padding: 30px; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); text-align: center; font-size: 12px; }
 .book-grid .no-results strong { display: block; margin-bottom: 4px; color: var(--text); }
-/* ---------- Ручное редактирование древа ---------- */
+/* ---------- Р СѓС‡РЅРѕРµ СЂРµРґР°РєС‚РёСЂРѕРІР°РЅРёРµ РґСЂРµРІР° ---------- */
 .tree-edit-btn.is-active, .tree-link-btn.is-active {
   color: var(--gold-bright);
   border-color: var(--gold);
@@ -1059,7 +1060,7 @@ body.has-custom-bg .sidebar-topography { opacity: .08; }
   box-shadow: 0 0 0 2px var(--gold), 0 0 24px color-mix(in srgb, var(--gold) 30%, transparent);
 }
 .tree-shell.is-editing .tree-hint { color: var(--gold); }
-/* ---------- Связи в древе ---------- */
+/* ---------- РЎРІСЏР·Рё РІ РґСЂРµРІРµ ---------- */
 .tree-relation-intro {
   display: flex;
   align-items: center;
@@ -1073,9 +1074,9 @@ body.has-custom-bg .sidebar-topography { opacity: .08; }
 }
 .tree-relation-person { display: flex; flex-direction: column; gap: 2px; text-align: center; min-width: 0; }
 .tree-relation-person strong { font-family: var(--font-display); font-size: 18px; font-weight: 400; color: var(--text-strong); }
-.tree-relation-person span { color: var(--muted-2); font-size: 8px; }
+.tree-relation-person span { color: var(--muted-2); font-size: 11px; }
 .tree-relation-vs { color: var(--gold); font-size: 18px; }
-.tree-relation-hint { margin: 0 0 12px; color: var(--muted); font-size: 9px; line-height: 1.65; }
+.tree-relation-hint { margin: 0 0 12px; color: var(--muted); font-size: 12px; line-height: 1.65; }
 .tree-relation-options { display: grid; grid-template-columns: 1fr; gap: 7px; }
 .tree-relation-option {
   display: flex;
@@ -1092,41 +1093,41 @@ body.has-custom-bg .sidebar-topography { opacity: .08; }
   transition: border-color var(--transition), background var(--transition), color var(--transition);
 }
 .tree-relation-option:hover { border-color: var(--gold); background: var(--active); color: var(--text); }
-.tree-relation-option strong { color: var(--gold-bright); font-size: 9px; font-weight: 600; }
-.tree-relation-option > span { color: var(--text); font-size: 9px; }
-.tree-relation-option small { width: 100%; color: var(--muted-2); font-size: 7.5px; }
-/* ---------- Масштаб интерфейса ---------- */
+.tree-relation-option strong { color: var(--gold-bright); font-size: 12px; font-weight: 600; }
+.tree-relation-option > span { color: var(--text); font-size: 12px; }
+.tree-relation-option small { width: 100%; color: var(--muted-2); font-size: 11px; }
+/* ---------- РњР°СЃС€С‚Р°Р± РёРЅС‚РµСЂС„РµР№СЃР° ---------- */
 .ui-scale-row { display: flex; align-items: center; gap: 9px; }
 .ui-scale-row input[type="range"] { flex: 1; accent-color: var(--gold); }
-.ui-scale-row output { min-width: 38px; text-align: right; color: var(--gold-bright); font-size: 9px; font-variant-numeric: tabular-nums; }
-/* ---------- Поля персонажа ---------- */
+.ui-scale-row output { min-width: 38px; text-align: right; color: var(--gold-bright); font-size: 12px; font-variant-numeric: tabular-nums; }
+/* ---------- РџРѕР»СЏ РїРµСЂСЃРѕРЅР°Р¶Р° ---------- */
 .character-fields-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
-.character-field-toggle { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 8.5px; cursor: pointer; }
+.character-field-toggle { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; cursor: pointer; }
 .character-field-toggle .switch { flex: 0 0 auto; }
 .character-field-toggle:hover { color: var(--text); }
 .custom-fields-field, .custom-fields-view { display: flex; flex-direction: column; gap: 7px; }
 .custom-fields-field { padding: 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--input-bg); }
 .custom-fields-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-.custom-fields-head strong { display: block; font-size: 10px; color: var(--text); }
-.custom-fields-head p { margin: 2px 0 0; color: var(--muted-2); font-size: 8px; line-height: 1.5; }
+.custom-fields-head strong { display: block; font-size: 12px; color: var(--text); }
+.custom-fields-head p { margin: 2px 0 0; color: var(--muted-2); font-size: 11px; line-height: 1.5; }
 .custom-fields-list { display: flex; flex-direction: column; gap: 5px; }
 .custom-field-row { display: grid; grid-template-columns: minmax(100px, .7fr) minmax(140px, 1fr) 28px; gap: 5px; align-items: center; }
-.custom-field-row .input { height: 30px; font-size: 9px; }
-.custom-fields-empty { color: var(--muted-2); font-size: 8.5px; }
+.custom-field-row .input { height: 30px; font-size: 12px; }
+.custom-fields-empty { color: var(--muted-2); font-size: 11px; }
 .custom-field-view { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--line-soft); }
-.custom-field-view span { color: var(--muted-2); font-size: 8px; text-transform: uppercase; letter-spacing: .07em; }
-.custom-field-view strong { color: var(--text); font-size: 10px; font-weight: 500; text-align: right; }
+.custom-field-view span { color: var(--muted-2); font-size: 11px; text-transform: uppercase; letter-spacing: .07em; }
+.custom-field-view strong { color: var(--text); font-size: 12px; font-weight: 500; text-align: right; }
 .char-custom-preview { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
-.char-custom-preview span { padding: 2px 5px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); font-size: 7px; background: var(--input-bg); }
+.char-custom-preview span { padding: 2px 5px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); font-size: 11px; background: var(--input-bg); }
 .char-custom-preview b { color: var(--gold); font-weight: 500; margin-right: 3px; }
-/* ---------- Меню и разделы ---------- */
+/* ---------- РњРµРЅСЋ Рё СЂР°Р·РґРµР»С‹ ---------- */
 .menu-config { display: flex; flex-direction: column; gap: 9px; }
 .menu-config-group { display: flex; flex-direction: column; gap: 4px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--input-bg); }
 .menu-config-title { color: var(--gold); font-family: var(--font-display); font-size: 12px; letter-spacing: .04em; margin-bottom: 2px; }
-.menu-config-row { display: flex; align-items: center; gap: 6px; min-height: 25px; color: var(--muted); font-size: 8.5px; }
+.menu-config-row { display: flex; align-items: center; gap: 6px; min-height: 25px; color: var(--muted); font-size: 11px; }
 .menu-config-row > span:nth-last-of-type(1) { flex: 1; color: var(--text); }
 .menu-config-row .icon { width: 14px; height: 14px; color: var(--gold); }
-.menu-config-row em { color: var(--muted-2); font-size: 7px; font-style: normal; }
+.menu-config-row em { color: var(--muted-2); font-size: 11px; font-style: normal; }
 .menu-extra-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); flex: 0 0 auto; }
 .menu-remove { margin-left: auto; width: 22px; height: 22px; }
 .menu-remove .icon { width: 11px; height: 11px; color: var(--red); }
@@ -1144,13 +1145,13 @@ body.has-custom-bg .sidebar-topography { opacity: .08; }
 .catalog-item-media img { width: 100%; height: 100%; object-fit: cover; }
 .catalog-item-media .icon { width: 38px; height: 38px; color: var(--gold); opacity: .55; }
 .catalog-item-body { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px 12px; }
-.catalog-item-type { color: var(--gold); font-size: 7.5px; text-transform: uppercase; letter-spacing: .09em; }
+.catalog-item-type { color: var(--gold); font-size: 11px; text-transform: uppercase; letter-spacing: .09em; }
 .catalog-item-name { margin: 0; font-family: var(--font-display); font-size: 17px; font-weight: 400; line-height: 1.2; color: var(--text-strong); }
-.catalog-item-desc { margin: 1px 0 3px; color: var(--muted); font-size: 9px; line-height: 1.6; flex: 1; }
-.catalog-item-foot { display: flex; align-items: center; justify-content: space-between; gap: 7px; padding-top: 6px; border-top: 1px solid var(--line-soft); color: var(--muted-2); font-size: 7.5px; }
+.catalog-item-desc { margin: 1px 0 3px; color: var(--muted); font-size: 12px; line-height: 1.6; flex: 1; }
+.catalog-item-foot { display: flex; align-items: center; justify-content: space-between; gap: 7px; padding-top: 6px; border-top: 1px solid var(--line-soft); color: var(--muted-2); font-size: 11px; }
 .catalog-item-foot .tag-list { margin: 0; }
 .catalog-add-card { min-height: 255px; }
-/* ---------- Авторская роза ---------- */
+/* ---------- РђРІС‚РѕСЂСЃРєР°СЏ СЂРѕР·Р° ---------- */
 .about-love {
   display: flex;
   align-items: center;
@@ -1159,7 +1160,7 @@ body.has-custom-bg .sidebar-topography { opacity: .08; }
   gap: 4px;
   margin-top: 10px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: .02em;
 }
 .about-love-link {

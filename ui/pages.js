@@ -230,8 +230,8 @@
         return '<div class="theme-group"><span class="theme-group-label">' + group[1] + '</span><div class="theme-chip-grid">' +
           list.map(function (theme) {
             const active = MF.getTheme() === theme.id;
-            return '<button type="button" class="theme-chip' + (active ? ' active' : '') + '" data-theme-choice="' + MF.esc(theme.id) + '" title="' + MF.esc(theme.label + ' — ' + theme.hint) + '" aria-label="Тема ' + MF.esc(theme.label) + '" style="--sw-bg:' + MF.esc(theme.bg) + ';--sw-surface:' + MF.esc(theme.surface) + ';--sw-accent:' + MF.esc(theme.accent) + '">' +
-              (active ? '<span class="theme-chip-check">' + MF.icon('i-check') + '</span>' : '') + '</button>';
+            return '<button type="button" class="theme-chip' + (active ? ' active' : '') + '" data-theme-choice="' + MF.esc(theme.id) + '" title="' + MF.esc(theme.label + ' — ' + theme.hint) + '" aria-label="Тема ' + MF.esc(theme.label) + '" aria-pressed="' + (active ? 'true' : 'false') + '" style="--sw-bg:' + MF.esc(theme.bg) + ';--sw-surface:' + MF.esc(theme.surface) + ';--sw-accent:' + MF.esc(theme.accent) + '">' +
+              '<span class="theme-chip-check">' + MF.icon('i-check') + '</span></button>';
           }).join('') + '</div></div>';
       }).join('') + '</div>' +
       '<p class="theme-current-hint">' + MF.esc((MF.themeMeta(MF.getTheme()) || MF.THEMES[0]).hint) + '</p>' +
@@ -243,7 +243,7 @@
       }).join('') + '</div>' +
       '<div class="settings-subhead">Масштаб интерфейса</div>' +
       '<div class="ui-scale-row"><input type="range" id="uiScale" aria-label="Масштаб интерфейса" min="70" max="160" step="5" value="' + MF.getUiScale() + '"><output id="uiScaleValue">' + MF.getUiScale() + '%</output>' +
-      '<button class="btn btn-subtle btn-sm" data-action="reset-ui-scale">100%</button></div>' +
+      '<button class="btn btn-subtle btn-sm" data-action="reset-ui-scale">Сброс</button></div>' +
       '<p class="field-hint">Подходит для разных мониторов: 80–95% — компактнее, 110–130% — крупнее.</p>' +
       '<div class="settings-subhead">Шрифт</div>' +
       '<div class="font-options">' +
@@ -484,6 +484,24 @@
         MF.refreshStorageLabels();
       });
     });
+    /* Палитра выбирается по цветному образцу — имя показываем при наведении
+       и с клавиатуры, чтобы не гадать, что за «полночь» и «багровый двор». */
+    const themeLabelEl = MF.$('.theme-current-label');
+    const themeHintEl = MF.$('.theme-current-hint');
+    if (themeLabelEl && themeHintEl) {
+      const showTheme = function (id) {
+        const meta = (id && MF.themeMeta(id)) || MF.themeMeta(MF.getTheme()) || MF.THEMES[0];
+        themeLabelEl.textContent = meta.label;
+        themeHintEl.textContent = meta.hint;
+      };
+      MF.$$('[data-theme-choice]').forEach(function (button) {
+        const id = button.getAttribute('data-theme-choice');
+        button.addEventListener('mouseenter', function () { showTheme(id); });
+        button.addEventListener('focus', function () { showTheme(id); });
+        button.addEventListener('mouseleave', function () { showTheme(null); });
+        button.addEventListener('blur', function () { showTheme(null); });
+      });
+    }
     MF.$$('[data-font-choice]').forEach(function (button) {
       button.addEventListener('click', function () {
         MF.setFont(button.getAttribute('data-font-choice'), { announce: true });

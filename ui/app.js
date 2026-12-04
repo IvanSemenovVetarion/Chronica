@@ -136,12 +136,12 @@
     { id: 'plum', label: 'Сливовый сад', mode: 'dark', bg: '#140b16', surface: '#24132a', accent: '#c49acb', hint: 'Слива и дым' },
     { id: 'steel', label: 'Холодная сталь', mode: 'dark', bg: '#0b1014', surface: '#152027', accent: '#9fb3c8', hint: 'Сталь и туман' },
     { id: 'moss', label: 'Мшистый камень', mode: 'dark', bg: '#12150b', surface: '#1e2312', accent: '#c0b877', hint: 'Мох и олива' },
-    { id: 'light', label: 'Пергамент', mode: 'light', bg: '#ece5d8', surface: '#f4eee2', accent: '#97702d', hint: 'Тёплая бумага' },
-    { id: 'parchment', label: 'Охра', mode: 'light', bg: '#f3ead9', surface: '#fffaf0', accent: '#9a6a2f', hint: 'Тёплая бумага и охра' },
-    { id: 'ivory', label: 'Слоновая кость', mode: 'light', bg: '#f1f0eb', surface: '#fffefa', accent: '#5f7f96', hint: 'Прохладный свет и синий' },
-    { id: 'sage', label: 'Шалфей', mode: 'light', bg: '#e9efe4', surface: '#f9fcf5', accent: '#5f7d55', hint: 'Светлая зелень и мята' },
-    { id: 'rose', label: 'Розовая бумага', mode: 'light', bg: '#f3e8e7', surface: '#fff9f8', accent: '#a56570', hint: 'Нежный румянец и вино' },
-    { id: 'blueprint', label: 'Чертёж', mode: 'light', bg: '#e6edf3', surface: '#f9fcff', accent: '#4f708c', hint: 'Голубая калька и графит' },
+    { id: 'light', label: 'Пергамент', mode: 'light', bg: '#ece5d8', surface: '#fbf8f1', accent: '#805f26', hint: 'Тёплая бумага' },
+    { id: 'parchment', label: 'Охра', mode: 'light', bg: '#f3ead9', surface: '#fffaf0', accent: '#8b5f2a', hint: 'Тёплая бумага и охра' },
+    { id: 'ivory', label: 'Слоновая кость', mode: 'light', bg: '#f1f0eb', surface: '#fffefa', accent: '#516c80', hint: 'Прохладный свет и синий' },
+    { id: 'sage', label: 'Шалфей', mode: 'light', bg: '#e9efe4', surface: '#f9fcf5', accent: '#56714d', hint: 'Светлая зелень и мята' },
+    { id: 'rose', label: 'Розовая бумага', mode: 'light', bg: '#f3e8e7', surface: '#fff9f8', accent: '#8c565f', hint: 'Нежный румянец и вино' },
+    { id: 'blueprint', label: 'Чертёж', mode: 'light', bg: '#e6edf3', surface: '#f9fcff', accent: '#4b6a85', hint: 'Голубая калька и графит' },
     { id: 'dungeon', label: 'Подземелье', mode: 'dark', bg: '#0d0c0a', surface: '#1c1915', accent: '#c79a56', hint: 'Факелы и камень' },
     { id: 'dragon', label: 'Драконье пламя', mode: 'dark', bg: '#160806', surface: '#2a100d', accent: '#d06a4f', hint: 'Угли и золото' },
     { id: 'heraldry', label: 'Геральдика', mode: 'dark', bg: '#071225', surface: '#102543', accent: '#c9a95c', hint: 'Знамёна и сталь' },
@@ -2216,12 +2216,19 @@
     const ids = { characters: '#navCountCharacters', regions: '#navCountRegions', races: '#navCountRaces', locations: '#navCountLocations', factions: '#navCountFactions', lore: '#navCountLore', books: '#navCountBooks', events: '#navCountEvents', notes: '#navCountNotes', calendar: '#navCountCalendar', relations: '#navCountRelations', rpg: '#navCountRpg' };
     Object.keys(ids).forEach(function (key) {
       const el = MF.$(ids[key]);
-      if (el) el.textContent = counts[key];
+      if (!el) return;
+      el.textContent = counts[key];
+      /* Пустой раздел не должен кричать нулём: сам пункт меню остаётся
+         (через него заводят первую запись), а бейдж с «0» убираем. */
+      el.classList.toggle('is-zero', counts[key] === 0);
     });
     MF.$$('.nav-item--extra[data-catalog]').forEach(function (el) {
       const id = el.getAttribute('data-catalog');
       const countEl = el.querySelector('.nav-count');
-      if (countEl) countEl.textContent = data.catalogItems.filter(function (item) { return item.catalogId === id; }).length;
+      if (!countEl) return;
+      const count = data.catalogItems.filter(function (item) { return item.catalogId === id; }).length;
+      countEl.textContent = count;
+      countEl.classList.toggle('is-zero', count === 0);
     });
     const crumb = MF.$('#crumbWorld');
     if (crumb) crumb.textContent = data.world.name || 'Мой мир';
@@ -2329,9 +2336,19 @@
     MF.syncThemeOptions();
   };
   MF.syncThemeOptions = function () {
-    MF.$$('.theme-option, .theme-row').forEach(function (el) {
-      el.classList.toggle('active', el.getAttribute('data-theme-choice') === MF.getTheme());
+    const current = MF.getTheme();
+    const meta = MF.themeMeta(current) || MF.THEMES[0];
+    MF.$$('.theme-option, .theme-row, .theme-chip').forEach(function (el) {
+      const on = el.getAttribute('data-theme-choice') === current;
+      el.classList.toggle('active', on);
+      if (el.classList.contains('theme-chip')) el.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    /* Палитра меняется без перерисовки страницы — подпись и подсказку
+       под сеткой обновляем здесь, иначе они остаются от прошлой палитры. */
+    const label = MF.$('.theme-current-label');
+    if (label) label.textContent = meta.label;
+    const hint = MF.$('.theme-current-hint');
+    if (hint) hint.textContent = meta.hint;
   };
   MF.setFont = function (font, options) {
     const opts = options || {};
@@ -2414,10 +2431,16 @@
   };
   MF.syncNav = function () {
     MF.$$('.nav-item[data-nav]').forEach(function (el) {
-      el.classList.toggle('active', el.getAttribute('data-nav') === MF.state.page);
+      const on = el.getAttribute('data-nav') === MF.state.page;
+      el.classList.toggle('active', on);
+      if (on) el.setAttribute('aria-current', 'page');
+      else el.removeAttribute('aria-current');
     });
     MF.$$('.nav-item[data-catalog]').forEach(function (el) {
-      el.classList.toggle('active', MF.state.page === 'catalog:' + el.getAttribute('data-catalog'));
+      const on = MF.state.page === 'catalog:' + el.getAttribute('data-catalog');
+      el.classList.toggle('active', on);
+      if (on) el.setAttribute('aria-current', 'page');
+      else el.removeAttribute('aria-current');
     });
   };
   MF.renderCurrentPage = function (options) {
@@ -2455,13 +2478,19 @@
     const filled = charChecks + locChecks + loreChecks + eventChecks + worldChecks;
     const total = charMax + locMax + loreMax + eventMax + 4;
     const percent = Math.round((filled / total) * 100);
+    const linkedChars = chars.filter(function (c) { return c.fatherId || c.motherId || (c.spouseIds && c.spouseIds.length); }).length;
+    const countText = function (n, one, few, many) {
+      return n ? n + ' ' + MF.plural(n, one, few, many) : '—';
+    };
+    /* Галочка означает «готово», а не «начато»: раньше она стояла у строк
+       с 50–73 % и рядом с голыми числами без знаменателя. */
     const checks = [
-      { label: 'Профиль мира заполнен', done: worldChecks >= 3, count: worldChecks + '/4' },
-      { label: 'У героев есть истории и портреты', done: chars.length > 0 && charChecks >= Math.max(1, charMax * .5), count: chars.length ? Math.round(charChecks / charMax * 100) + '%' : '—' },
-      { label: 'Земли описаны и увидены', done: locs.length > 0 && locChecks >= Math.max(1, locMax * .5), count: locs.length ? Math.round(locChecks / locMax * 100) + '%' : '—' },
-      { label: 'Хроника событий ведётся', done: events.length >= 3, count: events.length + '' },
-      { label: 'Связи рода прочерчены', done: chars.some(function (c) { return c.fatherId || c.motherId || (c.spouseIds && c.spouseIds.length); }), count: chars.filter(function (c) { return c.fatherId || c.motherId || (c.spouseIds && c.spouseIds.length); }).length + '' },
-      { label: 'Лор и статьи пополняются', done: lore.length >= 3, count: lore.length + '' }
+      { label: 'Профиль мира заполнен', done: worldChecks >= 4, count: worldChecks + ' / 4' },
+      { label: 'У героев есть истории и портреты', done: chars.length > 0 && charChecks >= charMax, count: chars.length ? Math.round(charChecks / charMax * 100) + '%' : '—' },
+      { label: 'Земли описаны и увидены', done: locs.length > 0 && locChecks >= locMax, count: locs.length ? Math.round(locChecks / locMax * 100) + '%' : '—' },
+      { label: 'Хроника событий ведётся', done: events.length >= 3, count: countText(events.length, 'событие', 'события', 'событий') },
+      { label: 'Связи рода прочерчены', done: chars.length > 0 && linkedChars >= chars.length, count: chars.length ? linkedChars + ' из ' + chars.length : '—' },
+      { label: 'Лор и статьи пополняются', done: lore.length >= 3, count: countText(lore.length, 'статья', 'статьи', 'статей') }
     ];
     return { percent: MF.clamp(percent, 0, 100), checks: checks, hasNotes: notes.length, counts: { chars: chars.length, locs: locs.length, factions: factions.length, lore: lore.length, events: events.length, notes: notes.length } };
   };
