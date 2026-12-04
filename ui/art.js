@@ -15,9 +15,9 @@
 
   const PORTRAIT_PALETTES = [
     { sky1: '#22343e', sky2: '#0b151b', halo: '#e0c181', hill: '#17262d', robe1: '#314a55', robe2: '#101b21', accent: '#d8b974', line: '#e9d4a3' },
-    { sky1: '#302735', sky2: '#100e17', halo: '#d2a28d', hill: '#231b27', robe1: '#433344', robe2: '#151017', accent: '#c99a86', line: '#e0bba6' },
+    { sky1: '#3a2b22', sky2: '#150d09', halo: '#d9a58a', hill: '#2a1d16', robe1: '#4a3528', robe2: '#17100b', accent: '#cf9a7d', line: '#e8c3ac' },
     { sky1: '#20322b', sky2: '#09130f', halo: '#b7d0a8', hill: '#17251e', robe1: '#304b3c', robe2: '#0d1812', accent: '#a9c79c', line: '#d0e0bd' },
-    { sky1: '#252d40', sky2: '#0c101a', halo: '#a9c2dd', hill: '#19202e', robe1: '#314055', robe2: '#0d141d', accent: '#9cb7d2', line: '#cfddec' },
+    { sky1: '#28322f', sky2: '#0c1311', halo: '#a9c2b0', hill: '#1a221f', robe1: '#334341', robe2: '#0e1614', accent: '#9fbfae', line: '#cfe0d4' },
     { sky1: '#362e22', sky2: '#130f09', halo: '#e3b97b', hill: '#251e13', robe1: '#493c27', robe2: '#171109', accent: '#d6aa69', line: '#eed1a0' },
     { sky1: '#2d2b24', sky2: '#10100c', halo: '#c7c19f', hill: '#1f1e17', robe1: '#3e3e30', robe2: '#14140f', accent: '#beb893', line: '#ddd6b8' }
   ];
