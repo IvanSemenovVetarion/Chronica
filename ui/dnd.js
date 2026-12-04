@@ -127,6 +127,20 @@
     });
     return item ? MF.dndLabel(item, 'name') : (value || '');
   };
+  function slotPips(sheet) {
+    const slots = sheet.slots || {};
+    const levels = Object.keys(slots).map(Number).filter(function (lvl) { return slots[lvl] && slots[lvl].max > 0; }).sort(function (a, b) { return a - b; });
+    if (!levels.length) return '';
+    return levels.map(function (lvl) {
+      const slot = slots[lvl];
+      const used = Math.min(Number(slot.used) || 0, slot.max);
+      let pips = '';
+      for (let i = 0; i < slot.max; i++) {
+        pips += '<button type="button" class="dnd-pip' + (i < used ? ' is-used' : '') + '" data-action="dnd-slot" data-id="' + MF.esc(sheet.id) + '" data-lvl="' + lvl + '" data-index="' + i + '" aria-label="' + MF.t('Ячейка') + ' ' + (i + 1) + '" title="' + MF.t('Потратить или вернуть ячейку') + '"></button>';
+      }
+      return '<div class="dnd-slot-row"><span class="dnd-slot-lvl">' + lvl + '</span><span class="dnd-slot-pips">' + pips + '</span><em>' + (slot.max - used) + '/' + slot.max + '</em></div>';
+    }).join('');
+  }
   MF.dndSheetCard = function (sheet) {
     const edition = MF.DND_EDITIONS.find(function (item) { return item.id === sheet.edition; }) || MF.DND_EDITIONS[0];
     const abilities = MF.DND_ABILITIES.map(function (ability) {
@@ -145,6 +159,7 @@
       '<h3>' + MF.esc(MF.dndSheetTitle(sheet)) + '</h3>' +
       '<p>' + MF.esc([MF.dndClassLabel(sheet.className), sheet.level ? (MF.LANG === 'en' ? 'lvl ' : 'ур. ') + sheet.level : '', sheet.species].filter(Boolean).join(' · ') || MF.t('Лист ещё не заполнен')) + '</p>' +
       '<div class="dnd-mini-abilities">' + abilities + '</div>' +
+      '<div class="dnd-sheet-actions"><button type="button" class="btn btn-soft btn-sm" data-rpg-to-combat="' + MF.esc(sheet.id) + '">' + MF.icon('i-swords') + 'В бой</button>' + '<button type="button" class="btn btn-ghost btn-sm" data-action="dnd-long-rest" data-id="' + MF.esc(sheet.id) + '">' + MF.icon('i-moon') + 'Длинный отдых</button></div>' +'<div class="dnd-slots">' + slotPips(sheet) + '</div>' +
       '<div class="dnd-sheet-meta"><span>AC <b>' + MF.esc(sheet.ac || '—') + '</b></span><span>HP <b>' + MF.esc((sheet.hpCurrent != null ? sheet.hpCurrent : (sheet.hpMax || '-')) + '/' + (sheet.hpMax || '-')) + '</b></span><span>' + MF.t('Инициатива') + ' <b>' + (initiative >= 0 ? '+' + initiative : initiative) + '</b></span><span>' + MF.t('Пассивное внимание') + ' <b>' + passive + '</b></span><span>' + MF.t('Скорость') + ' <b>' + MF.esc(sheet.speed || '—') + '</b></span></div></article>';
   };
 

@@ -1039,7 +1039,7 @@ html[data-theme="light"] .hero-tagline { color: var(--text-secondary); }
 .rpg-section { border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-4); background: var(--bg-secondary); }
 .rpg-round { color: var(--accent); font-size: var(--fs-small); }
 .rpg-initiative-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: var(--space-3); }
-.rpg-fighter-form { display: grid; grid-template-columns: minmax(120px, 1fr) 100px 90px auto; gap: 6px; margin-bottom: var(--space-3); }
+.rpg-fighter-form { display: grid; grid-template-columns: minmax(120px, 1fr) 104px 84px auto; gap: 6px; margin-bottom: var(--space-3); }
 .rpg-fighters { display: flex; flex-direction: column; gap: 4px; }
 .rpg-fighter { display: grid; grid-template-columns: 26px minmax(0, 1fr) 48px 70px 34px; gap: 8px; align-items: center; padding: 8px 10px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-primary); }
 .rpg-fighter.is-current { border-color: var(--accent); background: var(--bg-elevated); }
@@ -1255,3 +1255,71 @@ body.print-mode .app-shell, body.print-mode .sidebar, body.print-mode .topbar { 
   background: color-mix(in srgb, var(--surface) 70%, transparent);
 }
 .inline-create .input { flex: 1 1 auto; min-width: 0; }
+/* ---------- Бой: трекер инициативы и состояния ---------- */
+.rpg-fighter { grid-template-columns: 26px minmax(0, 1fr) 48px 70px auto; }
+.rpg-fighter.is-done { opacity: .74; }
+.rpg-fighter.is-done .rpg-fighter-main strong { text-decoration: line-through; text-decoration-thickness: 1px; }
+.rpg-fighter-tools { display: inline-flex; align-items: center; gap: 2px; }
+.rpg-fighter-tools .icon-btn { width: 26px; height: 26px; }
+.rpg-fighter-tools .icon-btn.is-on { color: var(--accent); border-color: var(--accent); }
+.rpg-fighter.is-current .rpg-fighter-order { background: var(--accent); color: var(--bg-primary); }
+.rpg-chips { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+.rpg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 5px 1px 7px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 99px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 10px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.rpg-chip:hover { border-color: var(--accent); color: var(--text); }
+.rpg-chip .icon { width: 9px; height: 9px; opacity: .7; }
+.rpg-cond-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 760px) { .rpg-cond-grid { grid-template-columns: 1fr; } }
+.rpg-cond {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.rpg-cond strong { font-size: var(--fs-small); }
+.rpg-cond small { color: var(--text-muted); font-size: 11px; line-height: 1.4; }
+.rpg-cond:hover { border-color: var(--border-strong); }
+.rpg-cond.is-on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--bg-secondary)); }
+.dnd-sheet-actions { margin-top: 8px; }
+.dnd-sheet-actions .btn { width: 100%; justify-content: center; }
+/* ---------- Ячейки заклинаний ---------- */
+.dnd-slot-inputs { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 760px) { .dnd-slot-inputs { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.dnd-slot-input { display: flex; flex-direction: column; gap: 3px; align-items: center; }
+.dnd-slot-input span { color: var(--text-muted); font-size: 11px; }
+.dnd-slot-input .input { text-align: center; padding-inline: 4px; }
+.dnd-slots { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.dnd-slot-row { display: flex; align-items: center; gap: 8px; }
+.dnd-slot-lvl { width: 14px; color: var(--text-muted); font-size: 11px; text-align: center; }
+.dnd-slot-pips { display: inline-flex; gap: 4px; }
+.dnd-slot-row em { color: var(--text-muted); font-size: 11px; font-style: normal; }
+.dnd-pip {
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.dnd-pip:hover { background: color-mix(in srgb, var(--accent) 25%, transparent); }
+.dnd-pip.is-used { background: var(--accent); }
+.dnd-sheet-actions { display: flex; gap: 6px; margin-top: 8px; }
+.dnd-sheet-actions .btn { flex: 1 1 auto; justify-content: center; }

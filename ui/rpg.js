@@ -1,16 +1,103 @@
 /* =========================================================
    Chronica — мастерская мастера (НРИ)
-   Статблоки, инициатива, заметки сессий
+   Статблоки, бой, инициатива, состояния, заметки сессий
    ========================================================= */
 (function () {
   'use strict';
   const MF = window.MF;
+
+  /* Состояния SRD 5.2: подсказка — краткая памятка, полный текст в справочнике */
+  MF.DND_CONDITIONS = [
+    { id: 'blinded', label: 'Ослеплён', rule: 'Не видит, помеха на свои атаки, по нему атакуют с преимуществом.' },
+    { id: 'charmed', label: 'Очарован', rule: 'Не может атаковать очаровавшего, тот получает преимущество на социальные проверки.' },
+    { id: 'deafened', label: 'Оглох', rule: 'Не слышит и автоматически проваливает проверки, которым нужен слух.' },
+    { id: 'frightened', label: 'Испуган', rule: 'Помеха на проверки и атаки, пока источник страха в поле зрения.' },
+    { id: 'grappled', label: 'Схвачен', rule: 'Скорость 0. Состояние снимается, если схвативший выходит из зоны.' },
+    { id: 'incapacitated', label: 'Недееспособен', rule: 'Не может совершать действия и реакции.' },
+    { id: 'invisible', label: 'Невидим', rule: 'По нему атакуют с помехой, его атаки с преимуществом.' },
+    { id: 'paralyzed', label: 'Парализован', rule: 'Недееспособен, атаки в упор по нему — критические.' },
+    { id: 'petrified', label: 'Окаменевший', rule: 'Превращён в камень, недееспособен, сопротивление всем видам урона.' },
+    { id: 'poisoned', label: 'Отравлен', rule: 'Помеха на атаки и проверки характеристик.' },
+    { id: 'prone', label: 'Сбит с ног', rule: 'Двигается ползком, атаки в упор с преимуществом, дальние — с помехой.' },
+    { id: 'restrained', label: 'Опутан', rule: 'Скорость 0, помеха на атаки, по нему атакуют с преимуществом.' },
+    { id: 'stunned', label: 'Оглушён', rule: 'Недееспособен, проваливает проверки Силы и Ловкости.' },
+    { id: 'unconscious', label: 'Без сознания', rule: 'Недееспособен и лежит, атаки в упор по нему — критические.' },
+    { id: 'exhaustion', label: 'Истощение', rule: 'Уровни истощения: штраф 2 × уровень на проверки, спасброски и атаки.' },
+    { id: 'concentration', label: 'Концентрация', rule: 'Удерживает заклинание; при уроне — спасбросок Телосложения.' }
+  ];
+
+  function conditionById(id) {
+    return MF.DND_CONDITIONS.find(function (item) { return item.id === id; }) || null;
+  }
+
+  function encounter() {
+    const data = MF.state.data;
+    data.rpg = data.rpg || {};
+    data.rpg.encounter = data.rpg.encounter || {};
+    const enc = data.rpg.encounter;
+    enc.combatants = Array.isArray(enc.combatants) ? enc.combatants : [];
+    enc.round = Math.max(1, Number(enc.round) || 1);
+    enc.turn = Math.max(0, Number(enc.turn) || 0);
+    enc.combatants.forEach(function (fighter) {
+      fighter.acted = !!fighter.acted;
+      fighter.conditions = Array.isArray(fighter.conditions) ? fighter.conditions : [];
+      fighter.hp = Number(fighter.hp) || 0;
+      fighter.maxHp = Number(fighter.maxHp) || 0;
+      fighter.initiative = Number(fighter.initiative) || 0;
+    });
+    return enc;
+  }
 
   function sortedFighters(encounter) {
     return (encounter.combatants || []).slice().sort(function (a, b) {
       if (b.initiative !== a.initiative) return b.initiative - a.initiative;
       return String(a.name).localeCompare(String(b.name), 'ru');
     });
+  }
+
+  function d20() { return 1 + Math.floor(Math.random() * 20); }
+
+  function abilityMod(score) {
+    const value = Number(score);
+    if (!Number.isFinite(value)) return 0;
+    return Math.floor((value - 10) / 2);
+  }
+
+  /* Модификатор инициативы: из привязанного листа, иначе сохранённое значение */
+  function initiativeMod(fighter) {
+    if (fighter.sheetId) {
+      const sheet = (MF.state.data.dndSheets || []).find(function (item) { return item.id === fighter.sheetId; });
+      if (sheet) return abilityMod((sheet.abilities || {}).dex);
+    }
+    return Number(fighter.initMod) || 0;
+  }
+
+  function pushRoll(author, formula, total, detail) {
+    const data = MF.state.data;
+    data.rpg.table = data.rpg.table || {};
+    const t = data.rpg.table;
+    t.chat = Array.isArray(t.chat) ? t.chat : [];
+    t.chat.push({
+      id: MF.uid('msg'),
+      at: MF.nowISO(),
+      kind: 'roll',
+      author: author,
+      formula: formula,
+      total: total,
+      detail: detail || ''
+    });
+    t.chat = t.chat.slice(-200);
+  }
+
+  function rollFor(fighter, announce) {
+    const mod = initiativeMod(fighter);
+    const roll = d20();
+    fighter.initiative = roll + mod;
+    fighter.initMod = mod;
+    if (announce) {
+      pushRoll(fighter.name, 'Инициатива: 1d20(' + roll + ')' + (mod ? ' ' + (mod > 0 ? '+' : '') + mod : ''), fighter.initiative, 'd20');
+    }
+    return fighter.initiative;
   }
 
   MF.renderRpgPage = function () {
@@ -46,30 +133,68 @@
         '</div>';
     }
 
+    function conditionChips(fighter) {
+      if (!fighter.conditions || !fighter.conditions.length) return '';
+      return '<span class="rpg-chips">' + fighter.conditions.map(function (id) {
+        const condition = conditionById(id);
+        if (!condition) return '';
+        return '<button type="button" class="rpg-chip" data-rpg-cond-off="' + MF.esc(id) + '" data-rpg-fighter="' + MF.esc(fighter.id) + '" title="' + MF.esc(condition.rule) + '">' +
+          '<span>' + MF.esc(condition.label) + '</span>' + MF.icon('i-x') + '</button>';
+      }).join('') + '</span>';
+    }
+
     function renderInitiative() {
-      const enc = data.rpg.encounter;
+      const enc = encounter();
       const fighters = sortedFighters(enc);
       const turn = Math.max(0, Math.min(enc.turn, Math.max(0, fighters.length - 1)));
+      const actives = fighters.filter(function (f) { return !f.acted; }).length;
       const rows = fighters.map(function (fighter, index) {
-        return '<div class="rpg-fighter' + (index === turn ? ' is-current' : '') + '">' +
+        const mod = initiativeMod(fighter);
+        return '<div class="rpg-fighter' + (index === turn ? ' is-current' : '') + (fighter.acted ? ' is-done' : '') + '" data-rpg-fighter-row="' + MF.esc(fighter.id) + '">' +
           '<span class="rpg-fighter-order">' + (index + 1) + '</span>' +
           '<span class="rpg-fighter-main"><strong>' + MF.esc(fighter.name) + '</strong>' +
-          '<small>' + MF.esc(fighter.note || '') + '</small></span>' +
-          '<span class="rpg-fighter-init" title="' + MF.t('Инициатива') + '">' + fighter.initiative + '</span>' +
+          (fighter.note ? '<small>' + MF.esc(fighter.note) + '</small>' : '') + conditionChips(fighter) + '</span>' +
+          '<span class="rpg-fighter-init" title="' + MF.t('Инициатива') + (mod ? ' (' + (mod > 0 ? '+' : '') + mod + ')' : '') + '">' + fighter.initiative + '</span>' +
           '<span class="rpg-fighter-hp">' + fighter.hp + (fighter.maxHp ? ' / ' + fighter.maxHp : '') + '</span>' +
-          '<button type="button" class="icon-btn is-danger" data-rpg-remove="' + MF.esc(fighter.id) + '" aria-label="' + MF.t('Убрать') + '">' + MF.icon('i-trash') + '</button></div>';
+          '<span class="rpg-fighter-tools">' +
+          '<button type="button" class="icon-btn" data-rpg-roll-init="' + MF.esc(fighter.id) + '" title="' + MF.t('Бросить инициативу') + '" aria-label="' + MF.t('Бросить инициативу') + '">' + MF.icon('i-dice') + '</button>' +
+          '<button type="button" class="icon-btn' + (fighter.acted ? ' is-on' : '') + '" data-rpg-toggle-acted="' + MF.esc(fighter.id) + '" title="' + MF.t('Сходил') + '" aria-label="' + MF.t('Сходил') + '">' + MF.icon('i-check') + '</button>' +
+          '<button type="button" class="icon-btn" data-rpg-hp-step="' + MF.esc(fighter.id) + '" data-step="-1" title="' + MF.t('Минус хит') + '" aria-label="' + MF.t('Минус хит') + '">−</button>' +
+          '<button type="button" class="icon-btn" data-rpg-hp-step="' + MF.esc(fighter.id) + '" data-step="1" title="' + MF.t('Плюс хит') + '" aria-label="' + MF.t('Плюс хит') + '">+</button>' +
+          '<button type="button" class="icon-btn" data-rpg-cond-menu="' + MF.esc(fighter.id) + '" title="' + MF.t('Состояние') + '" aria-label="' + MF.t('Состояние') + '">' + MF.icon('i-plus') + '</button>' +
+          '<button type="button" class="icon-btn is-danger" data-rpg-remove="' + MF.esc(fighter.id) + '" aria-label="' + MF.t('Убрать') + '">' + MF.icon('i-trash') + '</button>' +
+          '</span></div>';
       }).join('');
       return '<div class="rpg-section rpg-initiative"><div class="section-heading"><h2 class="section-title">' + MF.icon('i-swords') + MF.t('Инициатива') + '</h2>' +
-        '<span class="rpg-round">' + MF.t('Раунд') + ' ' + enc.round + '</span></div>' +
-        '<div class="rpg-initiative-actions"><button type="button" class="btn btn-soft btn-sm" data-rpg-prev>' + MF.icon('i-chevron-left') + MF.t('Назад') + '</button>' +
+        '<span class="rpg-round">' + MF.t('Раунд') + ' ' + enc.round + (fighters.length ? ' · ' + actives + ' ' + MF.plural(actives, 'не сходил', 'не сходили', 'не сходили') : '') + '</span></div>' +
+        '<div class="rpg-initiative-actions">' +
         '<button type="button" class="btn btn-primary btn-sm" data-rpg-next>' + MF.t('Следующий') + MF.icon('i-chevron-right') + '</button>' +
-        '<button type="button" class="btn btn-ghost btn-sm" data-rpg-reset>' + MF.icon('i-refresh') + MF.t('Сбросить раунд') + '</button></div>' +
+        '<button type="button" class="btn btn-soft btn-sm" data-rpg-prev>' + MF.icon('i-chevron-left') + MF.t('Назад') + '</button>' +
+        '<button type="button" class="btn btn-soft btn-sm" data-rpg-roll-all>' + MF.icon('i-dice') + MF.t('Бросить всем') + '</button>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-rpg-reset>' + MF.icon('i-refresh') + MF.t('Новый бой') + '</button></div>' +
         '<form class="rpg-fighter-form" id="rpgFighterForm"><input class="input" id="rpgFighterName" placeholder="' + MF.t('Имя бойца') + '" aria-label="' + MF.t('Имя бойца') + '">' +
-        '<input class="input" id="rpgFighterInit" type="number" placeholder="' + MF.t('Инициатива') + '" aria-label="' + MF.t('Инициатива') + '">' +
+        '<input class="input" id="rpgFighterInit" type="number" placeholder="' + MF.t('Иниц.') + '" aria-label="' + MF.t('Инициатива') + '">' +
         '<input class="input" id="rpgFighterHp" type="number" placeholder="' + MF.t('Хиты') + '" aria-label="' + MF.t('Хиты') + '">' +
         '<button type="submit" class="btn btn-soft btn-sm">' + MF.icon('i-plus') + MF.t('Добавить') + '</button></form>' +
         (rows ? '<div class="rpg-fighters">' + rows + '</div>' : '<div class="rpg-empty">' + MF.t('Добавьте бойцов, чтобы вести порядок хода.') + '</div>') +
+        conditionMenuMarkup() +
         '</div>';
+    }
+
+    function conditionMenuMarkup() {
+      const picker = MF.state.ui.rpgConditionFor;
+      if (!picker) return '';
+      const enc2 = encounter();
+      const fighter = enc2.combatants.find(function (item) { return item.id === picker; });
+      if (!fighter) return '';
+      return '<div class="overlay" data-overlay data-rpg-cond-picker><div class="modal" role="dialog" aria-modal="true" aria-label="' + MF.t('Состояния') + '">' +
+        '<div class="modal-header"><div class="modal-heading"><div class="modal-eyebrow">' + MF.t('Состояние') + '</div><h2 class="modal-title">' + MF.esc(fighter.name) + '</h2></div>' +
+        '<button type="button" class="icon-btn modal-close" data-rpg-cond-close aria-label="' + MF.t('Закрыть') + '">' + MF.icon('i-x') + '</button></div>' +
+        '<div class="modal-body"><div class="rpg-cond-grid">' + MF.DND_CONDITIONS.map(function (condition) {
+          const has = fighter.conditions.indexOf(condition.id) !== -1;
+          return '<button type="button" class="rpg-cond' + (has ? ' is-on' : '') + '" data-rpg-cond-pick="' + condition.id + '" title="' + MF.esc(condition.rule) + '">' +
+            '<strong>' + MF.esc(condition.label) + '</strong><small>' + MF.esc(condition.rule) + '</small></button>';
+        }).join('') + '</div></div></div></div>';
     }
 
     function renderSessions() {
@@ -99,66 +224,200 @@
     }
   };
 
+  /* Добавить лист в бой: имя, хиты, инициатива по Ловкости */
+  MF.rpgAddSheetToCombat = function (sheetId) {
+    const sheet = (MF.state.data.dndSheets || []).find(function (item) { return item.id === sheetId; });
+    if (!sheet) return null;
+    const enc = encounter();
+    const existing = enc.combatants.find(function (item) { return item.sheetId === sheetId; });
+    if (existing) {
+      MF.toast('Уже в бою', sheet.name + ' уже в списке инициативы.', 'info');
+      return existing;
+    }
+    const fighter = {
+      id: MF.uid('cb'),
+      name: sheet.name || MF.t('Боец'),
+      sheetId: sheetId,
+      initiative: 0,
+      initMod: abilityMod((sheet.abilities || {}).dex),
+      hp: Number(sheet.hpCurrent != null ? sheet.hpCurrent : sheet.hpMax) || 0,
+      maxHp: Number(sheet.hpMax) || 0,
+      note: [MF.dndClassLabel(sheet.className), sheet.level ? 'ур. ' + sheet.level : ''].filter(Boolean).join(' · '),
+      acted: false,
+      conditions: []
+    };
+    rollFor(fighter, true);
+    enc.combatants.push(fighter);
+    MF.saveNow().catch(function () {});
+    MF.toast('В бою', sheet.name + ' · инициатива ' + fighter.initiative, 'success');
+    return fighter;
+  };
+
   MF.bindRpg = function () {
     const data = MF.state.data;
-    const enc = data.rpg.encounter;
+    const enc = encounter();
+    const rerender = function () {
+      MF.saveNow().then(function () { MF.renderCurrentPage({ keepScroll: true }); }).catch(function () {});
+    };
+
     MF.$$('[data-rpg-tab]').forEach(function (button) {
       button.addEventListener('click', function () {
         MF.state.ui.rpgTab = button.getAttribute('data-rpg-tab');
+        MF.state.ui.rpgConditionFor = '';
         MF.renderCurrentPage({ keepScroll: true });
       });
     });
+
     const fighterForm = MF.$('#rpgFighterForm');
     if (fighterForm) {
       fighterForm.addEventListener('submit', function (event) {
         event.preventDefault();
         const name = (MF.$('#rpgFighterName').value || '').trim();
         if (!name) return;
+        const hp = Number(MF.$('#rpgFighterHp').value) || 0;
+        const initial = MF.$('#rpgFighterInit').value;
         enc.combatants.push({
-          id: MF.uid('cb'), name: name,
-          initiative: Number(MF.$('#rpgFighterInit').value) || 0,
-          hp: Number(MF.$('#rpgFighterHp').value) || 0,
-          maxHp: Number(MF.$('#rpgFighterHp').value) || 0,
-          note: ''
+          id: MF.uid('cb'),
+          name: name,
+          initiative: initial === '' ? d20() : Number(initial) || 0,
+          initMod: 0,
+          hp: hp,
+          maxHp: hp,
+          note: '',
+          acted: false,
+          conditions: []
         });
-        MF.saveNow().then(function () { MF.renderCurrentPage({ keepScroll: true }); }).catch(function () {});
+        rerender();
       });
     }
+
     MF.$$('[data-rpg-remove]').forEach(function (button) {
       button.addEventListener('click', function () {
         const id = button.getAttribute('data-rpg-remove');
         enc.combatants = enc.combatants.filter(function (fighter) { return fighter.id !== id; });
         enc.turn = 0;
-        MF.saveNow().then(function () { MF.renderCurrentPage({ keepScroll: true }); }).catch(function () {});
+        rerender();
       });
     });
+
+    const fightersSorted = function () { return sortedFighters(enc); };
+
     const next = MF.$('[data-rpg-next]');
     const prev = MF.$('[data-rpg-prev]');
     const reset = MF.$('[data-rpg-reset]');
-    const fighters = function () {
-      return enc.combatants.slice().sort(function (a, b) {
-        if (b.initiative !== a.initiative) return b.initiative - a.initiative;
-        return String(a.name).localeCompare(String(b.name), 'ru');
-      });
-    };
+    const rollAll = MF.$('[data-rpg-roll-all]');
+
     if (next) next.addEventListener('click', function () {
-      const total = fighters().length;
-      if (!total) return;
-      enc.turn = (enc.turn + 1) % total;
-      if (enc.turn === 0) enc.round += 1;
-      MF.saveNow().then(function () { MF.renderCurrentPage({ keepScroll: true }); }).catch(function () {});
+      const list = fightersSorted();
+      if (!list.length) return;
+      const current = list[Math.max(0, Math.min(enc.turn, list.length - 1))];
+      if (current) current.acted = true;
+      const nextIndex = (enc.turn + 1) % list.length;
+      if (nextIndex === 0) {
+        enc.round += 1;
+        enc.combatants.forEach(function (fighter) { fighter.acted = false; });
+      }
+      enc.turn = nextIndex;
+      rerender();
     });
     if (prev) prev.addEventListener('click', function () {
-      const total = fighters().length;
-      if (!total) return;
-      enc.turn = (enc.turn - 1 + total) % total;
-      MF.saveNow().then(function () { MF.renderCurrentPage({ keepScroll: true }); }).catch(function () {});
+      const list = fightersSorted();
+      if (!list.length) return;
+      const current = list[Math.max(0, Math.min(enc.turn, list.length - 1))];
+      if (current) current.acted = false;
+      enc.turn = (enc.turn - 1 + list.length) % list.length;
+      rerender();
     });
     if (reset) reset.addEventListener('click', function () {
       enc.turn = 0;
       enc.round = 1;
-      MF.saveNow().then(function () { MF.renderCurrentPage({ keepScroll: true }); }).catch(function () {});
+      enc.combatants.forEach(function (fighter) { fighter.acted = false; });
+      rerender();
     });
+    if (rollAll) rollAll.addEventListener('click', function () {
+      enc.combatants.forEach(function (fighter) { rollFor(fighter, true); });
+      rerender();
+    });
+
+    MF.$$('[data-rpg-roll-init]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        const fighter = enc.combatants.find(function (item) { return item.id === button.getAttribute('data-rpg-roll-init'); });
+        if (!fighter) return;
+        rollFor(fighter, true);
+        rerender();
+      });
+    });
+
+    MF.$$('[data-rpg-toggle-acted]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        const fighter = enc.combatants.find(function (item) { return item.id === button.getAttribute('data-rpg-toggle-acted'); });
+        if (!fighter) return;
+        fighter.acted = !fighter.acted;
+        rerender();
+      });
+    });
+
+    MF.$$('[data-rpg-hp-step]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        const fighter = enc.combatants.find(function (item) { return item.id === button.getAttribute('data-rpg-hp-step'); });
+        if (!fighter) return;
+        const step = Number(button.getAttribute('data-step')) || 0;
+        fighter.hp = Math.max(0, Math.min(fighter.maxHp || 9999, fighter.hp + step));
+        if (fighter.maxHp && fighter.hp === 0 && fighter.conditions.indexOf('unconscious') === -1) fighter.conditions.push('unconscious');
+        if (fighter.hp > 0) fighter.conditions = fighter.conditions.filter(function (id) { return id !== 'unconscious'; });
+        rerender();
+      });
+    });
+
+    MF.$$('[data-rpg-cond-menu]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        MF.state.ui.rpgConditionFor = button.getAttribute('data-rpg-cond-menu');
+        MF.renderCurrentPage({ keepScroll: true });
+      });
+    });
+    const condClose = MF.$('[data-rpg-cond-close]');
+    if (condClose) condClose.addEventListener('click', function () {
+      MF.state.ui.rpgConditionFor = '';
+      MF.renderCurrentPage({ keepScroll: true });
+    });
+    const condOverlay = MF.$('[data-rpg-cond-picker]');
+    if (condOverlay) condOverlay.addEventListener('click', function (event) {
+      if (event.target === condOverlay) {
+        MF.state.ui.rpgConditionFor = '';
+        MF.renderCurrentPage({ keepScroll: true });
+      }
+    });
+    MF.$$('[data-rpg-cond-pick]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        const id = MF.state.ui.rpgConditionFor;
+        const fighter = enc.combatants.find(function (item) { return item.id === id; });
+        if (!fighter) return;
+        const conditionId = button.getAttribute('data-rpg-cond-pick');
+        const index = fighter.conditions.indexOf(conditionId);
+        if (index === -1) fighter.conditions.push(conditionId);
+        else fighter.conditions.splice(index, 1);
+        rerender();
+      });
+    });
+    MF.$$('[data-rpg-cond-off]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        const fighter = enc.combatants.find(function (item) { return item.id === button.getAttribute('data-rpg-fighter'); });
+        if (!fighter) return;
+        fighter.conditions = fighter.conditions.filter(function (id) { return id !== button.getAttribute('data-rpg-cond-off'); });
+        rerender();
+      });
+    });
+
+    MF.$$('[data-rpg-to-combat]').forEach(function (button) {
+      button.addEventListener('click', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        MF.rpgAddSheetToCombat(button.getAttribute('data-rpg-to-combat'));
+        MF.state.ui.rpgTab = 'initiative';
+        MF.renderCurrentPage({ keepScroll: true });
+      });
+    });
+
     const sessionForm = MF.$('#rpgSessionForm');
     if (sessionForm) {
       sessionForm.addEventListener('submit', function (event) {
@@ -175,7 +434,7 @@
         entity.updatedAt = MF.nowISO();
         if (!existing) data.rpg.sessions.push(entity);
         MF.state.ui.rpgSessionEdit = '';
-        MF.saveNow().then(function () { MF.renderCurrentPage({ keepScroll: true }); }).catch(function () {});
+        rerender();
       });
     }
     MF.$$('[data-rpg-edit-session]').forEach(function (button) {
@@ -189,7 +448,7 @@
         const id = button.getAttribute('data-rpg-delete-session');
         data.rpg.sessions = data.rpg.sessions.filter(function (s) { return s.id !== id; });
         if (MF.state.ui.rpgSessionEdit === id) MF.state.ui.rpgSessionEdit = '';
-        MF.saveNow().then(function () { MF.renderCurrentPage({ keepScroll: true }); }).catch(function () {});
+        rerender();
       });
     });
     const cancel = MF.$('[data-rpg-cancel-session]');

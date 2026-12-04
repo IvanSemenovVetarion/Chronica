@@ -524,6 +524,18 @@
       (options.hint ? '<span class="field-hint">' + MF.esc(options.hint) + '</span>' : '') + '</div>';
   }
 
+  /* Ячейки заклинаний: по одному полю «макс.» на уровень */
+  function slotInputs(sheet) {
+    const slots = (sheet && sheet.slots) || {};
+    let out = '<div class="dnd-slot-inputs">';
+    for (let lvl = 1; lvl <= 9; lvl++) {
+      const max = slots[lvl] ? slots[lvl].max : 0;
+      out += '<label class="dnd-slot-input"><span>' + lvl + '</span>' +
+        '<input class="input" type="number" min="0" max="20" name="slotMax' + lvl + '" value="' + (max || '') + '" placeholder="0" aria-label="' + MF.t('Ячейки уровня') + ' ' + lvl + '"></label>';
+    }
+    out += '</div>';
+    return out;
+  }
   /* ---------- Быстрое создание прямо из списка ---------- */
   const CREATE_KINDS = {
     faction: { list: 'factions', one: 'фракцию', template: { type: 'Орден' } },
@@ -1329,6 +1341,7 @@
       inputField('money', 'Монеты', s.money, { placeholder: '15 зм, 8 см, 2 мм' }) +
       textareaField('equipment', 'Предметы и снаряжение', s.equipment, { cls: 'form-textarea-tall', placeholder: 'Оружие, броня, зелья, инструменты…' }) +
       textareaField('spells', 'Заклинания', s.spells, { cls: 'form-textarea-tall', placeholder: 'Круг, школа, подготовленные заклинания…' }) +
+      '<div class="form-field span-full"><span class="field-label">Ячейки заклинаний</span>' + slotInputs(s) + '<span class="field-hint">Укажите максимум ячеек для каждого уровня. Потраченные ячейки отмечаются на карточке листа.</span></div>' +
       textareaField('features', 'Умения и особенности', s.features, { cls: 'form-textarea-tall', placeholder: 'Классовые умения, черты, особенности вида…' }) +
       textareaField('allies', 'Союзники', s.allies, { cls: 'form-textarea-tall', placeholder: 'Кто с вами в отряде, кому можно доверять…' }) +
       textareaField('notes', 'Заметки', s.notes, { cls: 'form-textarea-tall', placeholder: 'Предыстория, цели, долги, секреты…' }) +
@@ -2307,6 +2320,13 @@
       entity.skills = checkedValues(form, 'skills');
       entity.equipment = valueOf(form, 'equipment');
       entity.spells = valueOf(form, 'spells');
+      entity.slots = {};
+      for (let lvl = 1; lvl <= 9; lvl++) {
+        const max = MF.clamp(Math.round(Number(valueOf(form, 'slotMax' + lvl)) || 0), 0, 20);
+        if (!max) continue;
+        const prev = (existing && existing.slots && existing.slots[lvl]) ? existing.slots[lvl] : null;
+        entity.slots[lvl] = { max: max, used: prev ? Math.min(prev.used || 0, max) : 0 };
+      }
       entity.features = valueOf(form, 'features');
       entity.notes = valueOf(form, 'notes');
       entity.kind = valueOf(form, 'kind') === 'monster' ? 'monster' : 'character';
@@ -3589,7 +3609,34 @@
       });
       return;
     }
-    if (action === 'pick-image') {
+    if (action === 'dnd-slot') {
+      event.preventDefault();
+      event.stopPropagation();
+      const sheet = (MF.state.data.dndSheets || []).find(function (item) { return item.id === id; });
+      if (!sheet || !sheet.slots) return;
+      const lvl = actionEl.getAttribute('data-lvl');
+      const index = Number(actionEl.getAttribute('data-index'));
+      const slot = sheet.slots[lvl];
+      if (!slot) return;
+      slot.used = slot.used > index ? index : index + 1;
+      sheet.updatedAt = MF.nowISO();
+      MF.saveNow().then(function () { MF.renderCurrentPage({ keepScroll: true }); }).catch(function () {});
+      return;
+    }
+    if (action === 'dnd-long-rest') {
+      event.preventDefault();
+      event.stopPropagation();
+      const sheet = (MF.state.data.dndSheets || []).find(function (item) { return item.id === id; });
+      if (!sheet) return;
+      Object.keys(sheet.slots || {}).forEach(function (lvl) { sheet.slots[lvl].used = 0; });
+      sheet.hpCurrent = Number(sheet.hpMax) || sheet.hpCurrent;
+      sheet.updatedAt = MF.nowISO();
+      MF.saveNow().then(function () {
+        MF.renderCurrentPage({ keepScroll: true });
+        MF.toast('Длинный отдых', 'Ячейки и хиты восстановлены.', 'success');
+      }).catch(function () {});
+      return;
+    }    if (action === 'pick-image') {
       event.preventDefault();
       const form = actionEl.closest('form[data-form-type]');
       if (form) MF.pickImageFor(form);
