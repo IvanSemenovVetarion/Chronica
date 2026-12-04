@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090b0a">
-  <title>Chronica — локальная летопись мира, лора и героев</title>
-  <meta name="description" content="Chronica — локальная мастерская для мира, лора и героев: персонажи, древа, карты, календарь и связи. D&D-стол — опциональный бонус. Windows и Android.">
+  <title>Chronica — программа для миров, героев и летописей</title>
+  <meta name="description" content="Chronica — настольная мастерская для авторов и мастеров: герои, родословные, карта, лор, календарь, заметки и редактор текста. Работает локально, Windows и Android.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Chronica — локальная летопись мира, лора и героев">
-  <meta property="og:description" content="Герои, регионы, фракции, древа, карты и календарь в одной тихой летописи. D&D-стол — опциональный бонус.">
-  <meta property="og:image" content="https://ivansemenovvetarion.github.io/Chronica/assets/characters-stars-dark.jpg">
+  <meta property="og:title" content="Chronica — программа для миров, героев и летописей">
+  <meta property="og:description" content="Герои, родословные, карта, лор и календарь в одной программе. Текст с редактором и упоминаниями. Данные лежат у вас на диске.">
+  <meta property="og:image" content="https://ivansemenovvetarion.github.io/Chronica/assets/chronica-overview-dark.jpg">
   <meta property="og:url" content="https://ivansemenovvetarion.github.io/Chronica/">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/sigil.svg" type="image/svg+xml">
@@ -19,8 +19,8 @@
 <body>
   <div class="backdrop" aria-hidden="true">
     <div class="backdrop__orb backdrop__orb--gold"></div>
-    <div class="backdrop__orb backdrop__orb--sky"></div>
-    <div class="backdrop__orb backdrop__orb--rose"></div>
+    <div class="backdrop__orb backdrop__orb--sand"></div>
+    <div class="backdrop__orb backdrop__orb--clay"></div>
     <img class="backdrop__contour" src="assets/contour.svg" alt="">
   </div>
 
@@ -30,8 +30,8 @@
       <span class="brand__copy"><strong>Chronica</strong><small>хранитель миров</small></span>
     </a>
     <nav class="nav" aria-label="Основная навигация">
-      <a href="#features">Возможности</a>
-      <a href="#world">Мир</a>
+      <a href="#features">Что внутри</a>
+      <a href="#text">Текст</a>
       <a href="#showcase">Скриншоты</a>
       <a href="#optional">Для НРИ</a>
       <a href="#download">Скачать</a>
@@ -46,9 +46,9 @@
   <main>
     <section class="hero shell">
       <div class="hero__copy reveal">
-        <p class="kicker"><span></span> Chronica 2.7.1 · Windows и Android</p>
-        <h1>Ваш мир.<br><em>Ваша летопись.</em></h1>
-        <p class="hero__lead">Герои, регионы, фракции, несколько древ рода, карты, календарь и связи — в одной тихой мастерской. Локально, без аккаунта и подписки. А если вы играете в D&amp;D, внутри есть опциональный игровой стол.</p>
+        <p class="kicker"><span></span> Версия 2.7.1 · Windows и Android</p>
+        <h1>Мир, герои<br><em>и текст о них.</em></h1>
+        <p class="hero__lead">Chronica держит вместе героев, родословные, карту, лор и календарь. Заметки и статьи пишутся в редакторе с заголовками, списками и упоминаниями, а готовое выгружается в Word или печать. Всё лежит в папке на вашем диске.</p>
         <div class="hero__actions">
           <a class="button button--primary" href="https://github.com/IvanSemenovVetarion/Chronica/releases/latest/download/ChronicaSetup.exe"><span class="button__icon">↓</span> Установить для Windows</a>
           <a class="button button--ghost" href="https://github.com/IvanSemenovVetarion/Chronica/releases/latest/download/Chronica-portable.zip">Portable-версия</a>
@@ -59,7 +59,7 @@
       <div class="hero__visual reveal reveal--late">
         <div class="window">
           <div class="window__bar"><span class="window__dots"><i></i><i></i><i></i></span><span class="window__title">Chronica — обзор мира</span><span class="window__mark">✦</span></div>
-          <div class="window__body"><img src="assets/characters-stars-dark.jpg" alt="Chronica: галерея героев мира" width="1440" height="1000"></div>
+          <div class="window__body"><img src="assets/chronica-overview-dark.jpg" alt="Chronica: обзор мира с героями, регионами и журналом записей" width="1600" height="1000"></div>
         </div>
       </div>
     </section>
@@ -67,25 +67,51 @@
     <section class="stats shell reveal" aria-label="Что внутри">
       <div><strong>10</strong><span>героев в демо-мире</span></div>
       <div><strong>6</strong><span>регионов</span></div>
-      <div><strong>6</strong><span>локаций</span></div>
-      <div><strong>4</strong><span>фракции</span></div>
-      <div><strong>30</strong><span>палитр</span></div>
+      <div><strong>30</strong><span>палитр оформления</span></div>
+      <div><strong>9</strong><span>узоров фона</span></div>
+      <div><strong>2</strong><span>языка интерфейса</span></div>
       <div><strong>0</strong><span>обязательных аккаунтов</span></div>
     </section>
 
     <section class="section shell" id="features">
       <div class="section__head reveal">
-        <p class="kicker"><span></span> Летопись мира</p>
-        <h2>Всё, из чего состоит мир.</h2>
-        <p>Chronica остаётся мастерской писателя: люди, места, линии рода, даты и связи живут в одной летописи, а не в десяти разрозненных файлах.</p>
+        <p class="kicker"><span></span> Что внутри</p>
+        <h2>Один мир вместо десяти файлов.</h2>
+        <p>Люди, места, линии рода и даты лежат рядом и ссылаются друг на друга. Не нужно вспоминать, в каком документе был тот разговор у моста.</p>
       </div>
       <div class="feature-grid feature-grid--six">
-        <article class="feature reveal"><span class="feature__icon">☰</span><h3>Герои</h3><p>Расширенные карточки: внешность, характер, цели, страхи, голос, музыка, галерея и портрет.</p></article>
-        <article class="feature reveal"><span class="feature__icon">⌘</span><h3>Древа</h3><p>Несколько независимых древ рода, перенос героев и связи между семьями.</p></article>
-        <article class="feature reveal"><span class="feature__icon">◷</span><h3>Календарь</h3><p>Только явные даты из карточек и событий. Свои месяцы, эры, луны, сезоны и праздники.</p></article>
-        <article class="feature reveal"><span class="feature__icon">∞</span><h3>Связи</h3><p>Дружба, вражда, союз, наставничество и долги — сеть, которая видна в карточке и на графе.</p></article>
-        <article class="feature reveal"><span class="feature__icon">⌖</span><h3>Карты</h3><p>Регионы, локации, маршруты и карта мира с маркерами и подписями.</p></article>
-        <article class="feature reveal"><span class="feature__icon">↧</span><h3>Печать</h3><p>Карточки и всю летопись можно напечатать или сохранить в PDF через системный диалог.</p></article>
+        <article class="feature reveal"><span class="feature__icon">☰</span><h3>Герои</h3><p>Внешность, характер, цели, страхи, голос и музыка, портрет и галерея. Стандартные поля можно скрыть, свои — добавить.</p></article>
+        <article class="feature reveal"><span class="feature__icon">⌘</span><h3>Родословные</h3><p>Несколько древ в одном мире, ручная раскладка и перенос героя между ветвями без потери связей.</p></article>
+        <article class="feature reveal"><span class="feature__icon">◷</span><h3>Календарь</h3><p>Свои месяцы любой длины, эры, луны, сезоны с датами начала и конца, праздники. Даты берутся только из карточек и событий.</p></article>
+        <article class="feature reveal"><span class="feature__icon">∞</span><h3>Связи</h3><p>Дружба, вражда, союз, наставничество и долги — в карточке, на графе и в обратных ссылках.</p></article>
+        <article class="feature reveal"><span class="feature__icon">⌖</span><h3>Карта</h3><p>Регионы, локации, маршруты, реки и подписи. Можно положить свою карту-картинку и рисовать поверх.</p></article>
+        <article class="feature reveal"><span class="feature__icon">↧</span><h3>Выгрузка</h3><p>Word, Excel, JSON и ZIP с картинками и музыкой. Карточки и летопись печатаются в PDF через системный диалог.</p></article>
+      </div>
+      <figure class="shot shot--wide reveal" style="margin-top:22px">
+        <img src="assets/chronica-characters-dark.jpg" alt="Chronica: галерея героев мира" loading="lazy" width="1600" height="1000">
+        <figcaption>Галерея героев: фильтры по состоянию, карточки с датами и связями.</figcaption>
+      </figure>
+    </section>
+
+    <section class="section shell" id="text">
+      <div class="split">
+        <div class="split__copy reveal">
+          <p class="kicker"><span></span> Текст</p>
+          <h2>Писать здесь,<br>а не в блокноте рядом.</h2>
+          <p>Заметки и статьи лора пишутся в редакторе: заголовки, списки, цитаты, отступы, кегль, межстрочный интервал, картинки и таблицы. Счётчик внизу показывает объём, а режим во весь экран убирает всё лишнее.</p>
+          <p>Имя героя, место или событие вставляется через <b>@</b>: открывается список с поиском, и в тексте появляется ссылка. Карточка героя потом показывает, где его упомянули.</p>
+          <ul class="check-list">
+            <li>Заголовки, списки, цитаты и таблицы</li>
+            <li>Кегль и межстрочный интервал</li>
+            <li>Картинка прямо в тексте</li>
+            <li>Упоминания через @ и обратные ссылки</li>
+            <li>Старые записи открываются как обычный текст</li>
+          </ul>
+        </div>
+        <figure class="shot reveal">
+          <img src="assets/chronica-editor-dark.jpg" alt="Chronica: редактор заметки с заголовком, списком и цитатой" loading="lazy" width="750" height="840">
+          <figcaption>Редактор заметки: панель форматирования, цитата и счётчик слов.</figcaption>
+        </figure>
       </div>
     </section>
 
@@ -94,25 +120,24 @@
         <div class="split__copy reveal">
           <p class="kicker"><span></span> Лор и хроники</p>
           <h2>Мир, который<br>помнит.</h2>
-          <p>Договоры, волки, клинки и ордена живут в статьях лора, а не в отдельных документах. Каждая статья связана с героями, местами и событиями, поэтому через год всё ещё складывается в одну картину.</p>
+          <p>Договоры, ордена и старые обиды живут в статьях лора. Каждая статья связана с героями, местами и событиями, поэтому через год всё ещё складывается в одну картину.</p>
           <ul class="check-list">
             <li>Статьи лора с метками и обложками</li>
-            <li>Перекрёстные ссылки между героями, местами и событиями</li>
+            <li>Ссылки между героями, местами и событиями</li>
             <li>Даты и хронология без пустых дней</li>
-            <li>Карта мира, регионы и локации</li>
-            <li>Печать статьи или всей летописи в PDF</li>
+            <li>Печать статьи или всей летописи</li>
           </ul>
         </div>
         <figure class="shot reveal">
-          <img src="assets/lore-stars-light.jpg" alt="Chronica: статьи лора в светлой теме" loading="lazy" width="1440" height="1000">
+          <img src="assets/chronica-lore-dark.jpg" alt="Chronica: статьи лора" loading="lazy" width="1600" height="1000">
           <figcaption>Лор мира: статьи, метки и связи с героями и событиями.</figcaption>
         </figure>
       </div>
       <div class="gallery" style="margin-top:14px">
-        <figure class="shot reveal"><img src="assets/map-stars-dark.jpg" alt="Chronica: карта мира" loading="lazy" width="1440" height="1000"><figcaption>Карта мира: регионы, метки, подписи и маршруты.</figcaption></figure>
-        <figure class="shot reveal"><img src="assets/calendar-stars-light.jpg" alt="Chronica: календарь мира" loading="lazy" width="1440" height="1000"><figcaption>Календарь: только явные даты из карточек и событий.</figcaption></figure>
-        <figure class="shot reveal"><img src="assets/tree-stars-dark.jpg" alt="Chronica: древо рода" loading="lazy" width="1440" height="1000"><figcaption>Несколько древ рода и несколько поколений в одном полотне.</figcaption></figure>
-        <figure class="shot reveal"><img src="assets/character-sheet-stars.jpg" alt="Chronica: карточка героя" loading="lazy" width="1440" height="1000"><figcaption>Карточка героя: история, характер, внешность и факты.</figcaption></figure>
+        <figure class="shot reveal"><img src="assets/chronica-relations-dark.jpg" alt="Chronica: граф связей между героями" loading="lazy" width="1600" height="1000"><figcaption>Связи: дружба, вражда, союз, наставничество и долги на одном графе.</figcaption></figure>
+        <figure class="shot reveal"><img src="assets/chronica-calendar-dark.jpg" alt="Chronica: календарь мира" loading="lazy" width="1600" height="1000"><figcaption>Календарь: сезоны, луны, праздники и даты из карточек.</figcaption></figure>
+        <figure class="shot reveal"><img src="assets/chronica-tree-dark.jpg" alt="Chronica: древо рода" loading="lazy" width="1600" height="1000"><figcaption>Родословная: несколько древ и поколений на одном полотне.</figcaption></figure>
+        <figure class="shot reveal"><img src="assets/chronica-character-dark.jpg" alt="Chronica: карточка героя" loading="lazy" width="685" height="1000"><figcaption>Карточка героя: история, характер, внешность и факты.</figcaption></figure>
       </div>
     </section>
 
@@ -120,75 +145,54 @@
       <div class="shell light-wrap">
         <div class="light-copy reveal">
           <p class="kicker kicker--dark"><span></span> Светлая сторона</p>
-          <h2>Шесть светлых палитр<br>и компактный выбор цвета.</h2>
-          <p>Пергамент, охра, слоновая кость, шалфей, розовая бумага и чертёж. Палитра выбирается сеткой цветных чипов, а не бесконечным списком.</p>
-          <div class="pill-row"><span>6 светлых тем</span><span>30 палитр</span><span>лёгкий режим эффектов</span></div>
+          <h2>Бумажная тема<br>для дневной работы.</h2>
+          <p>Двадцать четыре тёмных палитры и шесть светлых: пергамент, охра, слоновая кость, шалфей, розовая бумага и чертёж. Палитра выбирается сеткой чипов, а не бесконечным списком.</p>
+          <div class="pill-row"><span>6 светлых палитр</span><span>30 всего</span><span>лёгкий режим без размытия</span></div>
         </div>
         <figure class="shot shot--light reveal">
-          <img src="assets/dashboard-stars-light.jpg" alt="Chronica: светлая тема обзора мира" loading="lazy" width="1440" height="1000">
-          <figcaption>Обзор мира в тёплой светлой палитре.</figcaption>
+          <img src="assets/chronica-overview-light.jpg" alt="Chronica: обзор мира в светлой палитре" loading="lazy" width="1600" height="1000">
+          <figcaption>Обзор мира в палитре «Пергамент».</figcaption>
         </figure>
       </div>
     </section>
 
     <section class="section shell" id="optional">
       <div class="section__head reveal">
-        <p class="kicker"><span></span> Опционально · D&amp;D</p>
-        <h2>Если играете в D&amp;D,<br>стол уже внутри.</h2>
-        <p>Инструменты для настольной игры скрыты по умолчанию и включаются в настройках. Это бонус к летописи, а не обязательная часть.</p>
+        <p class="kicker"><span></span> Если играете в D&amp;D</p>
+        <h2>Стол и справочник<br>включаются в настройках.</h2>
+        <p>Инструменты для настольной игры спрятаны, пока их не включат. Тем, кому нужна только летопись, они не мешают.</p>
       </div>
       <div class="feature-grid">
-        <article class="feature reveal"><span class="feature__icon">◈</span><h3>Общий стол</h3><p>Листы с портретами, союзники, монеты, предметы, заклинания и карта. Игроки и мастер видят своё.</p></article>
+        <article class="feature reveal"><span class="feature__icon">◈</span><h3>Стол партии</h3><p>Листы с портретами, союзники, монеты, предметы и заклинания. Игроки и мастер видят своё.</p></article>
         <article class="feature reveal"><span class="feature__icon">⚔</span><h3>Мастер и монстры</h3><p>Монстры и бестиарий видны только в режиме мастера. Монстра можно добавить на стол одной кнопкой.</p></article>
         <article class="feature reveal"><span class="feature__icon">✦</span><h3>Кубики и чат</h3><p>d4–d100, преимущество и помеха, модификаторы и история бросков в чате стола.</p></article>
-        <article class="feature reveal"><span class="feature__icon">⇄</span><h3>Обмен героями</h3><p>Компактный код персонажа для Discord и импорт обратно в приложение.</p></article>
+        <article class="feature reveal"><span class="feature__icon">⇄</span><h3>Передача героя</h3><p>Компактный код персонажа для Discord и импорт обратно в приложение.</p></article>
       </div>
       <figure class="shot shot--wide reveal">
-        <img src="assets/dnd-table-stars-dark.jpg" alt="Chronica: опциональный игровой стол D&D" loading="lazy" width="1440" height="1000">
-        <figcaption>Игровой стол D&amp;D — опция для тех, кому она нужна.</figcaption>
+        <img src="assets/chronica-srd-dark.jpg" alt="Chronica: справочник заклинаний SRD" loading="lazy" width="1600" height="1000">
+        <figcaption>Справочник SRD 5.2.1: заклинания с иконками школ, фильтрами и русским описанием.</figcaption>
       </figure>
-    </section>
-
-    <section class="section shell" id="srd">
-      <div class="split">
-        <div class="split__copy reveal">
-          <p class="kicker"><span></span> Бонус к столу · SRD 5.2.1</p>
-          <h2>Правила, монстры<br>и заклинания под рукой.</h2>
-          <p>Если D&amp;D-стол включён, рядом открывается справочник. Ищите по названию, фильтруйте по уровню, школе и классу, добавляйте заклинания в лист.</p>
-          <ul class="check-list">
-            <li>319 заклинаний с иконками восьми школ</li>
-            <li>318 монстров со статблоками и CR</li>
-            <li>12 классов, 9 народов, 13 предысторий, 27 черт</li>
-            <li>Книга правил: бой, отдых, состояния, инициатива, снаряжение</li>
-            <li>Монстра из бестиария можно сразу добавить на стол мастера</li>
-          </ul>
-          <p class="note">SRD 5.2.1 © Wizards of the Coast, CC-BY-4.0. Дополнительные предыстории и черты — SRD 5.1, совместимы с 5.2. Перевод и адаптация для Chronica.</p>
-        </div>
-        <figure class="shot reveal">
-          <img src="assets/srd-stars-dark.jpg" alt="Справочник заклинаний SRD в Chronica" loading="lazy" width="1440" height="1000">
-          <figcaption>Заклинания с иконками школ, фильтрами и русским описанием.</figcaption>
-        </figure>
-      </div>
+      <p class="note">SRD 5.2.1 © Wizards of the Coast, CC-BY-4.0. Дополнительные предыстории и черты — SRD 5.1, совместимы с 5.2. Перевод и адаптация для Chronica.</p>
     </section>
 
     <section class="section shell" id="showcase">
       <div class="section__head reveal">
         <p class="kicker"><span></span> Интерфейс</p>
         <h2>Стекло, свет и тишина.</h2>
-        <p>Liquid Glass не ради эффекта: панели остаются читаемыми, а на слабом ПК включается лёгкий режим без размытия и анимаций.</p>
+        <p>Панели остаются читаемыми, а на слабом ноутбуке включается лёгкий режим: без размытия, свечения и анимаций.</p>
       </div>
       <div class="gallery">
-        <figure class="shot reveal"><img src="assets/srd-rules-stars.jpg" alt="Книга правил SRD в Chronica" loading="lazy" width="1440" height="1000"><figcaption>Книга правил и подсказки для игры.</figcaption></figure>
-        <figure class="shot reveal"><img src="assets/themes-stars.jpg" alt="Компактный выбор палитры в Chronica" loading="lazy" width="1440" height="1000"><figcaption>30 палитр, светлые и тёмные, в компактной сетке.</figcaption></figure>
+        <figure class="shot reveal"><img src="assets/chronica-notes-dark.jpg" alt="Chronica: заметки на стеклянных карточках" loading="lazy" width="1600" height="1000"><figcaption>Заметки: карточки с цветом, закреплением и датами.</figcaption></figure>
+        <figure class="shot reveal"><img src="assets/chronica-overview-dark.jpg" alt="Chronica: обзор мира" loading="lazy" width="1600" height="1000"><figcaption>Обзор мира: прогресс летописи и последние записи.</figcaption></figure>
       </div>
     </section>
 
     <section class="section shell" id="download">
       <div class="download-card reveal">
         <div class="download-card__copy">
-          <p class="kicker"><span></span> Chronica 2.7.1</p>
+          <p class="kicker"><span></span> Версия 2.7.1</p>
           <h2>Заберите летопись<br>на свой стол.</h2>
-          <p>Установщик, portable-версия и Android APK. Без аккаунта, без подписки и без облака по умолчанию — весь мир лежит в одном JSON или ZIP.</p>
+          <p>Установщик, portable-версия и Android APK. Без аккаунта и облака по умолчанию: весь мир лежит в одном JSON или ZIP.</p>
           <div class="download-actions">
             <a class="button button--primary" href="https://github.com/IvanSemenovVetarion/Chronica/releases/latest/download/ChronicaSetup.exe"><span class="button__icon">↓</span> ChronicaSetup.exe</a>
             <a class="button button--ghost" href="https://github.com/IvanSemenovVetarion/Chronica/releases/latest/download/Chronica-portable.zip">Chronica-portable.zip</a>
@@ -207,10 +211,10 @@
     <section class="section shell faq">
       <div class="section__head reveal"><p class="kicker"><span></span> Вопросы</p><h2>Коротко о главном.</h2></div>
       <div class="faq-grid">
-        <details class="reveal"><summary>Это программа для D&amp;D?</summary><p>Нет. В первую очередь Chronica — летопись мира, лора и героев. D&amp;D-стол, SRD и кубики — опциональный бонус, который включается в настройках.</p></details>
-        <details class="reveal"><summary>Chronica бесплатна?</summary><p>Да. Приложение, обновления и справочник SRD доступны без оплаты и без аккаунта.</p></details>
-        <details class="reveal"><summary>Где хранятся данные?</summary><p>В папке ChronicaData рядом с приложением или в приватном хранилище Android. Экспорт — JSON и ZIP со всеми изображениями, аудио и шрифтами.</p></details>
-        <details class="reveal"><summary>Можно ли играть онлайн?</summary><p>Сейчас D&amp;D-стол локальный: персонажи передаются кодом через Discord, карта и чат сохраняются в летописи. Сетевой сервер — следующий шаг.</p></details>
+        <details class="reveal"><summary>Это программа для D&amp;D?</summary><p>Скорее нет. Главное в Chronica — мир, герои и текст. Стол, справочник и кубики включаются в настройках, если они нужны.</p></details>
+        <details class="reveal"><summary>Chronica бесплатна?</summary><p>Да. Программа, обновления и справочник SRD доступны без оплаты и без аккаунта.</p></details>
+        <details class="reveal"><summary>Где хранятся данные?</summary><p>В папке ChronicaData рядом с программой или в хранилище Android. Экспорт — JSON и ZIP со всеми изображениями, аудио и шрифтами.</p></details>
+        <details class="reveal"><summary>Можно ли играть онлайн?</summary><p>Стол пока локальный: персонажи передаются кодом через Discord, карта и чат хранятся в летописи. Сетевой сервер в планах.</p></details>
       </div>
     </section>
   </main>
@@ -222,7 +226,7 @@
       <a href="https://github.com/IvanSemenovVetarion/Chronica/releases" target="_blank" rel="noreferrer">Релизы</a>
       <a href="https://github.com/IvanSemenovVetarion/Chronica/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noreferrer">Лицензии</a>
     </div>
-    <p class="footer-note">Chronica — локальная летопись мира. D&amp;D-инструменты — опциональный бонус. SRD 5.2.1 © Wizards of the Coast, CC-BY-4.0; дополнительные материалы SRD 5.1 совместимы с 5.2. Chronica не связана с Wizards of the Coast.</p>
+    <p class="footer-note">Chronica — локальная летопись мира. SRD 5.2.1 © Wizards of the Coast, CC-BY-4.0; дополнительные материалы SRD 5.1 совместимы с 5.2. Chronica не связана с Wizards of the Coast.</p>
   </footer>
 
   <script src="script.js"></script>

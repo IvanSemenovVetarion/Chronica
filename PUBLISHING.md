@@ -97,7 +97,7 @@ https://ivansemenovvetarion.github.io/Chronica/
   `https://ivansemenovvetarion.github.io/Chronica/`;
 - укажите темы: `worldbuilding`, `desktop-app`, `csharp`, `javascript`,
   `fantasy`, `windows`, `writing`, `worldbuilding-tool`;
-- загрузите **Social preview** — можно взять `docs/assets/app-dashboard.jpg`.
+- загрузите **Social preview** — можно взять `docs/assets/chronica-overview-dark.jpg`.
 
 ## 4. Соберите релиз
 
@@ -179,7 +179,7 @@ git commit -m "Remove build artifacts"
 ```
 
 **Сайт выглядит без стилей.** Откройте DevTools → Network и проверьте, что
-`style.css`, `assets/app-dashboard.jpg` и шрифты загружаются. GitHub Pages
+`style.css`, `assets/chronica-overview-dark.jpg` и шрифты загружаются. GitHub Pages
 чувствителен к регистру имён файлов.
 
 **Ссылка на скачивание 404.** Проверьте, что релиз опубликован, тег начинается

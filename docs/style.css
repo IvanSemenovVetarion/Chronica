@@ -40,10 +40,9 @@
   --muted-2: #7c7d73;
   --gold: #d6b36a;
   --gold-bright: #f0d59a;
-  --mint: #a9ece1;
-  --sky: #8bd5f3;
-  --rose: #ffbcd9;
-  --lilac: #dbacff;
+  --sand: #cbb188;
+  --clay: #a8704c;
+  --olive: #8b8f6c;
   --glass: rgba(18, 23, 21, .58);
   --glass-strong: rgba(20, 26, 23, .78);
   --line: rgba(240, 237, 230, .12);
@@ -82,8 +81,8 @@ h1, h2, h3, p { margin-top: 0; }
   pointer-events: none;
   background:
     radial-gradient(ellipse at 18% 8%, rgba(214, 179, 106, .14), transparent 44%),
-    radial-gradient(ellipse at 84% 10%, rgba(139, 213, 243, .10), transparent 40%),
-    radial-gradient(ellipse at 64% 96%, rgba(255, 188, 217, .09), transparent 50%),
+    radial-gradient(ellipse at 84% 10%, rgba(203, 177, 136, .10), transparent 40%),
+    radial-gradient(ellipse at 64% 96%, rgba(168, 112, 76, .09), transparent 50%),
     linear-gradient(180deg, #080b0a, #0b100e 55%, #080b0a);
 }
 .backdrop__orb {
@@ -97,8 +96,8 @@ h1, h2, h3, p { margin-top: 0; }
   opacity: .22;
 }
 .backdrop__orb--gold { top: -18%; left: -8%; background: var(--gold); }
-.backdrop__orb--sky { top: 6%; right: -14%; background: var(--sky); opacity: .13; }
-.backdrop__orb--rose { bottom: -26%; left: 42%; background: var(--rose); opacity: .12; }
+.backdrop__orb--sand { top: 6%; right: -14%; background: var(--sand); opacity: .12; }
+.backdrop__orb--clay { bottom: -26%; left: 42%; background: var(--clay); opacity: .10; }
 .backdrop__contour {
   position: absolute;
   inset: 0;
@@ -305,6 +304,8 @@ main, .site-footer { position: relative; z-index: 1; }
 .shot figcaption { padding: 10px 6px 2px; color: var(--muted-2); font-size: 10.5px; line-height: 1.5; }
 .shot--wide { margin-top: 26px; }
 .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+/* кадры в галерее выравниваем по одной пропорции: иначе вертикальные снимки
+   растягивают ряд и рядом остаётся пустота */.gallery .shot img { aspect-ratio: 16 / 10; object-fit: cover; object-position: center top; }
 
 /* ---------- split / srd ---------- */
 .split { display: grid; grid-template-columns: .92fr 1.08fr; gap: 46px; align-items: center; }
@@ -319,7 +320,7 @@ main, .site-footer { position: relative; z-index: 1; }
   padding: 78px 0;
   background:
     radial-gradient(ellipse at 18% 12%, rgba(214, 179, 106, .14), transparent 42%),
-    radial-gradient(ellipse at 88% 88%, rgba(139, 213, 243, .11), transparent 46%),
+    radial-gradient(ellipse at 88% 88%, rgba(203, 177, 136, .11), transparent 46%),
     #f1eadc;
   color: #32291c;
   border-top: 1px solid rgba(255, 255, 255, .55);

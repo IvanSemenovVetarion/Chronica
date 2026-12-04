@@ -11,7 +11,7 @@
   [![GitHub Pages](https://img.shields.io/badge/site-GitHub%20Pages-8a6b34?style=flat-square)](https://ivansemenovvetarion.github.io/Chronica/)
 </div>
 
-![Chronica — галерея героев](docs/assets/characters-stars-dark.jpg)
+![Chronica — галерея героев](docs/assets/chronica-characters-dark.jpg)
 
 ## О проекте
 
@@ -109,11 +109,11 @@ Chronica — программа для тех, кто придумывает м�
 
 | Герои | Лор |
 |---|---|
-| ![](docs/assets/characters-stars-dark.jpg) | ![](docs/assets/lore-stars-light.jpg) |
+| ![](docs/assets/chronica-characters-dark.jpg) | ![](docs/assets/chronica-lore-dark.jpg) |
 | **Карта мира** | **Календарь** |
-| ![](docs/assets/map-stars-dark.jpg) | ![](docs/assets/calendar-stars-light.jpg) |
+| ![](docs/assets/chronica-relations-dark.jpg) | ![](docs/assets/chronica-calendar-dark.jpg) |
 | **Древо рода** | **Карточка героя** |
-| ![](docs/assets/tree-stars-dark.jpg) | ![](docs/assets/character-sheet-stars.jpg) |
+| ![](docs/assets/chronica-tree-dark.jpg) | ![](docs/assets/chronica-character-dark.jpg) |
 
 ## D&D-стол (по желанию)
 
@@ -134,13 +134,13 @@ Chronica — программа для тех, кто придумывает м�
 Стол пока локальный: данные хранятся в летописи, персонажи передаются кодом.
 
 <p align="center">
-  <img src="docs/assets/dnd-table-stars-dark.jpg" alt="Chronica: игровой стол с картой и чатом" width="49%">
-  <img src="docs/assets/dnd-table-stars-light.jpg" alt="Chronica: светлая тема игрового стола" width="49%">
+  <img src="docs/assets/chronica-srd-dark.jpg" alt="Chronica: игровой стол с картой и чатом" width="49%">
+  <img src="docs/assets/chronica-notes-dark.jpg" alt="Chronica: светлая тема игрового стола" width="49%">
 </p>
 
 <p align="center">
-  <img src="docs/assets/srd-stars-dark.jpg" alt="Chronica: справочник заклинаний SRD" width="49%">
-  <img src="docs/assets/srd-rules-stars.jpg" alt="Chronica: книга правил SRD" width="49%">
+  <img src="docs/assets/chronica-srd-dark.jpg" alt="Chronica: справочник заклинаний SRD" width="49%">
+  <img src="docs/assets/chronica-overview-light.jpg" alt="Chronica: книга правил SRD" width="49%">
 </p>
 
 ## Быстрый старт
