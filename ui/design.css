@@ -1023,7 +1023,8 @@ html[data-theme="light"] .hero-tagline { color: var(--text-secondary); }
 .cal-edit-row { display: grid; grid-template-columns: minmax(100px, 1.4fr) 100px 100px 40px; gap: 6px; align-items: center; margin-bottom: 6px; }
 .cal-edit-row[data-cal-row="months"] { grid-template-columns: minmax(120px, 1fr) 90px 40px; }
 .cal-edit-row[data-cal-row="moons"] { grid-template-columns: minmax(110px, 1fr) 80px 80px 44px 40px; }
-.cal-edit-row[data-cal-row="seasons"], .cal-edit-row[data-cal-row="holidays"] { grid-template-columns: minmax(120px, 1fr) minmax(100px, 1fr) 70px 40px; }
+.cal-edit-row[data-cal-row="holidays"] { grid-template-columns: minmax(120px, 1fr) minmax(100px, 1fr) 70px 40px; }
+/* Сезон: название, начало (месяц+день), конец (месяц+день), удалить */.cal-edit-row[data-cal-row="seasons"] { grid-template-columns: minmax(110px, 1.2fr) minmax(90px, 1fr) 64px minmax(90px, 1fr) 64px 34px; }
 .cal-edit-row .input, .cal-edit-row .select { min-width: 0; }
 .cal-color { padding: 3px; cursor: pointer; }
 .cal-settings-section { padding-bottom: var(--space-3); margin-bottom: var(--space-3); border-bottom: 1px solid var(--border-subtle); }
@@ -1241,3 +1242,16 @@ body.print-mode .app-shell, body.print-mode .sidebar, body.print-mode .topbar { 
 /* Превью узоров: мотив должен быть плотнее, иначе тонкие штрихи
    на 34 px растворяются в фоне (особенно в светлых палитрах). */
 .pattern-swatch::after { opacity: 1; }
+
+/* ---------- Быстрое создание из списка ---------- */
+.inline-create {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 8px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+.inline-create .input { flex: 1 1 auto; min-width: 0; }

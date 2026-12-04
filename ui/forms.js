@@ -518,11 +518,74 @@
       const val = typeof item === 'string' ? item : item.value;
       const text = typeof item === 'string' ? item : item.label;
       return '<option value="' + MF.esc(val) + '"' + (String(value || '') === String(val) ? ' selected' : '') + '>' + MF.esc(text) + '</option>';
-    }).join('');
+    }).join('') + (options.create ? '<option value="__new__">＋ ' + MF.esc(options.createLabel || 'Создать') + '…</option>' : '');
     return '<div class="form-field ' + (options.full ? 'span-full' : '') + '"><label class="field-label" for="fld_' + name + '">' + MF.esc(label) + '</label>' +
-      '<select class="select" id="fld_' + name + '" name="' + name + '">' + list + '</select>' +
+      '<select class="select" id="fld_' + name + '" name="' + name + '"' + (options.create ? ' data-create="' + MF.esc(options.create) + '"' : '') + '>' + list + '</select>' +
       (options.hint ? '<span class="field-hint">' + MF.esc(options.hint) + '</span>' : '') + '</div>';
   }
+
+  /* ---------- Быстрое создание прямо из списка ---------- */
+  const CREATE_KINDS = {
+    faction: { list: 'factions', one: 'фракцию', template: { type: 'Орден' } },
+    location: { list: 'locations', one: 'локацию', template: { type: 'Город' } },
+    race: { list: 'races', one: 'расу', template: { type: 'Народ' } }
+  };
+
+  function closeInlineCreate() {
+    const open = document.querySelector('[data-inline-create]');
+    if (open) open.remove();
+  }
+
+  function openInlineCreate(select, kind) {
+    const cfg = CREATE_KINDS[kind];
+    if (!cfg) return;
+    closeInlineCreate();
+    const field = select.closest('.form-field') || select.parentNode;
+    const box = document.createElement('div');
+    box.className = 'inline-create';
+    box.setAttribute('data-inline-create', kind);
+    box.innerHTML = '<input class="input" data-inline-name placeholder="Название" aria-label="Название">' +
+      '<button type="button" class="btn btn-primary btn-sm" data-inline-save>' + MF.icon('i-check') + 'Создать</button>' +
+      '<button type="button" class="btn btn-ghost btn-sm" data-inline-cancel>Отмена</button>';
+    field.appendChild(box);
+    const input = box.querySelector('[data-inline-name]');
+    setTimeout(function () { input.focus(); }, 30);
+
+    const cancel = function () {
+      select.value = '';
+      box.remove();
+    };
+    const create = function () {
+      const name = String(input.value || '').trim();
+      if (!name) { input.focus(); return; }
+      const entity = JSON.parse(JSON.stringify(cfg.template));
+      entity.id = MF.uid(kind.slice(0, 3));
+      entity.name = name;
+      entity.createdAt = MF.nowISO();
+      entity.updatedAt = MF.nowISO();
+      MF.state.data[cfg.list].push(MF.normalizeEntity ? MF.normalizeEntity(kind, entity) : entity);
+      const option = document.createElement('option');
+      option.value = entity.id;
+      option.textContent = name;
+      select.appendChild(option);
+      select.value = entity.id;
+      box.remove();
+      MF.saveNow().catch(function () {});
+      MF.toast('Готово', 'Создано: ' + name, 'success');
+    };
+    box.querySelector('[data-inline-save]').addEventListener('click', create);
+    box.querySelector('[data-inline-cancel]').addEventListener('click', cancel);
+    input.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') { event.preventDefault(); create(); }
+      if (event.key === 'Escape') { event.preventDefault(); cancel(); }
+    });
+  }
+
+  document.addEventListener('change', function (event) {
+    const select = event.target.closest && event.target.closest('select[data-create]');
+    if (!select || select.value !== '__new__') return;
+    openInlineCreate(select, select.getAttribute('data-create'));
+  });
 
   function worldDateField(prefix, label, source, opts) {
     const options = opts || {};
@@ -897,7 +960,7 @@
     if (media.length) parts.push(section('look', 'Образ') + media.join(''));
     const origin = [];
     if (show('race')) {
-      origin.push(selectField('raceId', 'Раса', c.raceId, races, { hint: 'Список рас ведётся в разделе «Расы».' }));
+      origin.push(selectField('raceId', 'Раса', c.raceId, races, { hint: 'Список рас ведётся в разделе «Расы».', create: 'race', createLabel: 'Создать расу' }));
       origin.push(inputField('race', 'Народ / уточнение', c.race, { hint: 'Необязательно. Если расы нет в списке — создайте её кнопкой ниже.' }));
       origin.push('<div class="form-field span-full race-quick-hint">' + MF.icon('i-race') + '<span>Нет нужной расы?</span><button type="button" class="link-btn" data-action="quick-create-race">Создать расу</button></div>');
     }
@@ -909,8 +972,8 @@
     if (show('occupation')) origin.push(inputField('occupation', 'Занятие', c.occupation, { placeholder: 'Кузнец, травница, капитан' }));
     if (show('faith')) origin.push(inputField('faith', 'Вера', c.faith, { placeholder: 'Старые боги, Церковь Пепла' }));
     if (show('languages')) origin.push(inputField('languages', 'Языки', c.languages, { placeholder: 'Всеобщий, северный' }));
-    if (show('faction')) origin.push(selectField('factionId', 'Фракция', c.factionId, factions));
-    if (show('location')) origin.push(selectField('locationId', 'Локация', c.locationId, locations));
+    if (show('faction')) origin.push(selectField('factionId', 'Фракция', c.factionId, factions, { create: 'faction', createLabel: 'Создать фракцию' }));
+    if (show('location')) origin.push(selectField('locationId', 'Локация', c.locationId, locations, { create: 'location', createLabel: 'Создать локацию' }));
     if (origin.length) parts.push(section('origin', 'Происхождение') + origin.join(''));
     const looks = [];
     if (show('height')) looks.push(inputField('height', 'Рост', c.height, { placeholder: '182 см' }));

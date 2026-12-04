@@ -1,12 +1,12 @@
 # Chronica для Android
 
-Android-версия Chronica 2.7.0 — это тот же интерфейс в нативной оболочке WebView.
+Android-версия Chronica 2.7.1 — это тот же интерфейс в нативной оболочке WebView.
 Она рассчитана на телефоны и планшеты, работает без интернета и хранит данные
 внутри приложения.
 
 ## Установка
 
-1. Скачайте `Chronica-Android-2.7.0.apk` из раздела Releases.
+1. Скачайте `Chronica-Android-2.7.1.apk` из раздела Releases.
 2. Разрешите установку приложений из этого источника в настройках Android.
 3. Откройте APK и установите Chronica.
 4. Запустите приложение и выберите язык, жанр и стиль.
@@ -104,7 +104,7 @@ android\app\build\outputs\apk\debug\app-debug.apk
 build-android.cmd
 ```
 
-Скрипт копирует APK в `dist\Chronica-Android-2.7.0.apk`.
+Скрипт копирует APK в `dist\Chronica-Android-2.7.1.apk`.
 
 ## Техническая схема
 

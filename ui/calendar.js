@@ -88,7 +88,9 @@
     if (cal.seasons.length) {
       cards.push('<div class="calendar-sky-card"><div class="calendar-sky-title">' + MF.icon('i-compass') + MF.t('Сезоны') + '</div><ul>' +
         cal.seasons.map(function (season) {
-          return '<li><span>' + MF.esc(season.name) + '</span><strong>' + MF.esc(MF.worldDateLabel(year, season.month, season.day)) + '</strong></li>';
+          const from = MF.worldDateLabel(year, season.month, season.day);
+          const to = season.endMonth ? MF.worldDateLabel(year, season.endMonth, season.endDay) : '';
+          return '<li><span>' + MF.esc(season.name) + '</span><strong>' + MF.esc(from + (to ? ' — ' + to : '')) + '</strong></li>';
         }).join('') + '</ul></div>');
     }
     if (cal.moons.length) {
@@ -261,6 +263,17 @@
     }).join('');
   }
 
+  /* Сезон знает и начало, и конец: «с Вереска по Пепел» */
+  function seasonRows(seasons, names) {
+    return seasons.map(function (season) {
+      return row('seasons', '<input class="input" data-cal="name" value="' + MF.esc(season.name) + '" placeholder="' + MF.t('Название сезона') + '" aria-label="' + MF.t('Название') + '">' +
+        '<select class="select" data-cal="month" aria-label="' + MF.t('Начало: месяц') + '">' + monthOptions(season.month, names) + '</select>' +
+        '<input class="input" data-cal="day" type="number" min="1" max="400" value="' + season.day + '" aria-label="' + MF.t('Начало: день') + '">' +
+        '<select class="select" data-cal="endMonth" aria-label="' + MF.t('Конец: месяц') + '">' + monthOptions(season.endMonth || season.month, names) + '</select>' +
+        '<input class="input" data-cal="endDay" type="number" min="1" max="400" value="' + (season.endDay || season.day) + '" aria-label="' + MF.t('Конец: день') + '">');
+    }).join('');
+  }
+
   function datedRows(kind, items, names) {
     return items.map(function (item) {
       return row(kind, '<input class="input" data-cal="name" value="' + MF.esc(item.name) + '" placeholder="' + MF.t('Название') + '" aria-label="' + MF.t('Название') + '">' +
@@ -284,12 +297,15 @@
       '<section class="cal-settings-section"><div class="section-heading"><h3>' + MF.t('Луны') + '</h3><button type="button" class="btn btn-subtle btn-sm" data-cal-add="moons">' + MF.icon('i-plus') + MF.t('Добавить луну') + '</button></div>' +
       '<div class="cal-edit-list" data-cal-list="moons">' + moonsRows(cal.moons) + '</div></section>' +
       '<section class="cal-settings-section"><div class="section-heading"><h3>' + MF.t('Сезоны') + '</h3><button type="button" class="btn btn-subtle btn-sm" data-cal-add="seasons">' + MF.icon('i-plus') + MF.t('Добавить сезон') + '</button></div>' +
-      '<div class="cal-edit-list" data-cal-list="seasons">' + datedRows('seasons', cal.seasons, names) + '</div></section>' +
+      '<div class="cal-edit-list" data-cal-list="seasons">' + seasonRows(cal.seasons, names) + '</div><p class="field-hint">' + MF.t('Сезон начинается и заканчивается в указанный день.') + '</p></section>' +
       '<section class="cal-settings-section"><div class="section-heading"><h3>' + MF.t('Праздники') + '</h3><button type="button" class="btn btn-subtle btn-sm" data-cal-add="holidays">' + MF.icon('i-plus') + MF.t('Добавить праздник') + '</button></div>' +
       '<div class="cal-edit-list" data-cal-list="holidays">' + datedRows('holidays', cal.holidays, names) + '</div></section>' +
       '</div></div><div class="modal-footer"><button type="button" class="btn btn-ghost" data-action="close-overlay">' + MF.t('Отмена') + '</button>' +
       '<button type="button" class="btn btn-primary" data-cal-save>' + MF.icon('i-check') + MF.t('Сохранить календарь') + '</button></div></div></div>';
-    document.body.insertAdjacentHTML('beforeend', html);
+    /* Модалки живут в #modalRoot: иначе closeAllOverlays() их не находит и окно не закрывается */
+    const modalRoot = document.querySelector('#modalRoot') || document.body;
+    modalRoot.insertAdjacentHTML('beforeend', html);
+    document.body.classList.add('has-overlay');
     const overlay = document.querySelector('[data-calendar-settings]');
     if (!overlay) return;
     overlay.querySelectorAll('[data-cal-add]').forEach(function (button) {
@@ -300,6 +316,7 @@
         if (kind === 'months') list.insertAdjacentHTML('beforeend', monthsRows([{ name: '', days: 30 }]));
         else if (kind === 'eras') list.insertAdjacentHTML('beforeend', erasRows([{ name: '', startYear: '', endYear: '' }]));
         else if (kind === 'moons') list.insertAdjacentHTML('beforeend', moonsRows([{ name: '', period: 28, offset: 0, color: '#c5a15f' }]));
+        else if (kind === 'seasons') list.insertAdjacentHTML('beforeend', seasonRows([{ name: '', month: 1, day: 1, endMonth: 3, endDay: 1 }], names));
         else list.insertAdjacentHTML('beforeend', datedRows(kind, [{ name: '', month: 1, day: 1 }], names));
       });
     });
@@ -345,7 +362,15 @@
           return name && month >= 1 && day >= 1 ? { name: name, month: month, day: day } : null;
         }).filter(Boolean);
       };
-      const nextSeasons = readDated('seasons');
+      const nextSeasons = read('seasons').map(function (item) {
+        const name = String(item.name || '').trim();
+        const month = Math.round(Number(item.month));
+        const day = Math.round(Number(item.day));
+        if (!name || !(month >= 1) || !(day >= 1)) return null;
+        const endMonth = Math.round(Number(item.endMonth));
+        const endDay = Math.round(Number(item.endDay));
+        return { name: name, month: month, day: day, endMonth: endMonth >= 1 ? endMonth : month, endDay: endDay >= 1 ? endDay : day };
+      }).filter(Boolean);
       const nextHolidays = readDated('holidays').map(function (holiday) { return { id: MF.uid('hol'), name: holiday.name, month: holiday.month, day: holiday.day }; });
       MF.state.data.world.calendar = { months: nextMonths, eras: nextEras, moons: nextMoons, seasons: nextSeasons, holidays: nextHolidays };
       await MF.saveNow();
