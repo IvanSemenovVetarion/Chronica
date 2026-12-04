@@ -111,7 +111,8 @@
     return MF.state.data.notes.filter(function (note) {
       if (ui.notesFilter === 'pinned' && !note.pinned) return false;
       if (!query) return true;
-      return MF.normalize([note.title, note.content, note.color].join(' ')).indexOf(query) !== -1;
+      const body = MF.richIsHtml && MF.richIsHtml(note.content) ? MF.htmlToText(note.content) : note.content;
+      return MF.normalize([note.title, body, note.color].join(' ')).indexOf(query) !== -1;
     }).sort(function (a, b) {
       if (!!b.pinned !== !!a.pinned) return b.pinned ? 1 : -1;
       return new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0);
@@ -129,7 +130,7 @@
       '<div class="note-top"><span class="note-kicker">' + MF.icon(note.pinned ? 'i-pin' : 'i-feather') + (note.pinned ? 'Закреплено' : MF.esc(MF.noteColorLabel(color))) + '</span>' +
       '<button class="note-pin-btn ' + (note.pinned ? 'is-pinned' : '') + '" data-action="pin-note" data-id="' + MF.esc(note.id) + '" aria-label="' + (note.pinned ? 'Открепить заметку' : 'Закрепить заметку') + '" title="' + (note.pinned ? 'Открепить' : 'Закрепить') + '">' + MF.icon('i-pin') + '</button></div>' +
       '<h3 class="note-title">' + MF.esc(note.title || 'Без названия') + '</h3>' +
-      '<p class="note-text">' + MF.esc(MF.clampText(note.content || MF.t('Заметка пока пуста.'), 420)) + '</p>' +
+      '<p class="note-text">' + MF.esc(MF.richPreview(note.content || MF.t('Заметка пока пуста.'), 420)) + '</p>' +
       '<div class="note-footer"><span class="date-stamp" title="Создано: ' + MF.esc(MF.formatDateFull(note.createdAt)) + '">' + MF.icon('i-clock') + MF.formatDate(note.createdAt) + '</span>' +
       '<span class="note-color-dot"></span></div></article>';
   };

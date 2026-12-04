@@ -371,7 +371,7 @@
       (article.summary ? '<p class="detail-subtitle">' + MF.esc(MF.clampText(article.summary, 170)) + '</p>' : '') + '</div></div>';
     let content = '';
     if (article.summary) content += '<div class="drawer-section"><h3>Суть</h3><p class="detail-quote">' + MF.linkify(article.summary) + '</p></div>';
-    content += '<div class="drawer-section"><h3>Текст статьи</h3><p class="detail-content-large">' + (article.content ? MF.linkify(article.content) : MF.t('Текст статьи ещё не написан.')) + '</p></div>';
+    content += '<div class="drawer-section"><h3>Текст статьи</h3><div class="detail-content-large rich-content">' + (article.content ? MF.richRender(article.content) : MF.t('Текст статьи ещё не написан.')) + '</div></div>';
     const source = article.sourceId ? MF.getBook(article.sourceId) : null;
     content += '<div class="drawer-section"><h3>Сведения</h3>' + facts([
       fact('Категория', MF.esc(article.category || '—')),
@@ -424,7 +424,7 @@
       '<div class="drawer-hero-content"><div class="detail-eyebrow"><span>Заметка</span><span>·</span><span>' + MF.esc(color.label) + '</span>' + (note.pinned ? '<span>·</span><span>Закреплена</span>' : '') + '</div>' +
       '<h2 class="detail-title">' + MF.esc(note.title || 'Без названия') + '</h2>' +
       '<p class="detail-subtitle">' + MF.esc(MF.formatDateFull(note.createdAt)) + '</p></div></div>';
-    const content = '<div class="drawer-section"><p class="detail-content-large" style="white-space:pre-line">' + (note.content ? MF.linkify(note.content) : MF.t('Заметка пока пуста.')) + '</p></div>' + MF.backlinksSection('note', note.id) + recordDates(note);
+    const content = '<div class="drawer-section"><div class="detail-content-large rich-content">' + (note.content ? MF.richRender(note.content) : MF.t('Заметка пока пуста.')) + '</div></div>' + MF.backlinksSection('note', note.id) + recordDates(note);
     const footer = '<button class="btn btn-ghost btn-sm" data-action="pin-note" data-id="' + MF.esc(note.id) + '">' + MF.icon('i-pin') + (note.pinned ? 'Открепить' : 'Закрепить') + '</button>' +
       '<div class="footer-actions"><button class="btn btn-danger btn-sm" data-action="delete-note" data-id="' + MF.esc(note.id) + '">' + MF.icon('i-trash') + 'Удалить</button>' +
       '<button class="btn btn-primary btn-sm" data-action="edit-note" data-id="' + MF.esc(note.id) + '">' + MF.icon('i-edit') + 'Изменить</button></div>';
@@ -1175,16 +1175,20 @@
       selectField('category', 'Категория', l.category, categories) +
       selectField('sourceId', 'Источник', l.sourceId, sources, { full: true, hint: 'Книга, повесть или хроника, из которой взята статья. Источники ведутся в разделе «Библиотека».' }) +
       textareaField('summary', 'Краткое содержание', l.summary, { placeholder: 'О чём эта статья в двух-трёх предложениях?' }) +
-      textareaField('content', 'Полный текст', l.content, { cls: 'form-textarea-xl', placeholder: 'Расскажите предание, опишите закон или устройство магии…', hint: 'Упоминайте других через [[Имя]] — ссылка появится в статье.' }) +
+      textareaField('content', 'Полный текст', l.content, { cls: 'form-textarea-xl', placeholder: 'Расскажите предание, опишите закон или устройство магии…', hint: 'Нажмите @ — появится список героев, мест и событий для упоминания.' }) +
       inputField('tags', 'Метки', (l.tags || []).join(', '), { full: true, placeholder: 'древность, договор, пепел' }) +
       timestampInline(article) + '</div>';
-    appendOverlay(modalShell({
+    const loreOverlay = appendOverlay(modalShell({
       title: isEdit ? 'Изменить статью' : 'Новая статья лора',
       eyebrow: isEdit ? 'Знание мира' : 'Пополнить лор',
       subtitle: 'Мифы, законы и устройства мира. То, во что верят герои и что решает их судьбы.',
       size: 'wide', body: body, footer: formFooter(isEdit, 'Создать статью', article),
       formType: 'lore', entityId: l.id || ''
     }), '#fld_title');
+    if (loreOverlay) {
+      const loreContent = loreOverlay.querySelector('[name=content]');
+      if (loreContent && MF.mountEditor) MF.mountEditor(loreContent, { cls: 'rt--lore' });
+    }
   };
 
   /* ---------- Book / lore source form ---------- */
@@ -1601,15 +1605,19 @@
       }).join('') + '</div><input type="hidden" name="color" id="noteColorValue" value="' + MF.esc(color) + '"></div>' +
       '<div class="form-field span-full"><label class="toggle-line"><span class="toggle-line-copy"><strong>Закрепить на доске</strong><span>Важная заметка поднимется в начало списка.</span></span>' +
       '<span class="switch"><input type="checkbox" name="pinned"' + (n.pinned ? ' checked' : '') + '><span class="switch-track"></span></span></label></div>' +
-      textareaField('content', 'Текст заметки', n.content, { cls: 'form-textarea-xl', placeholder: 'Пишите свободно. Для абзацев используйте переносы строк.', hint: 'Упоминайте других через [[Имя]] — ссылка появится в заметке.' }) +
+      textareaField('content', 'Текст заметки', n.content, { cls: 'form-textarea-xl', placeholder: 'Пишите свободно: заголовки, списки, цитаты, картинки.', hint: 'Нажмите @ — появится список героев, мест и событий для упоминания.' }) +
       timestampInline(note) + '</div>';
-    appendOverlay(modalShell({
+    const noteOverlay = appendOverlay(modalShell({
       title: isEdit ? 'Изменить заметку' : 'Новая заметка',
       eyebrow: isEdit ? 'Мастерская' : 'Записать мысль',
       subtitle: 'Черновики и догадки тоже часть мира. Их не обязательно делать каноном.',
       size: 'medium', body: body, footer: formFooter(isEdit, 'Создать заметку', note),
       formType: 'note', entityId: n.id || ''
     }), '#fld_title');
+    if (noteOverlay) {
+      const contentArea = noteOverlay.querySelector('[name=content]');
+      if (contentArea && MF.mountEditor) MF.mountEditor(contentArea, { cls: 'rt--note' });
+    }
   };
 
   /* ---------- World form ---------- */

@@ -34,17 +34,17 @@ cd ..
 
 echo [2/3] Copying APK...
 if not exist dist mkdir dist
-copy /y "android\app\build\outputs\apk\debug\app-debug.apk" "dist\Chronica-Android-2.6.1.apk" >nul
+copy /y "android\app\build\outputs\apk\debug\app-debug.apk" "dist\Chronica-Android-2.7.0.apk" >nul
 if errorlevel 1 (
   echo ERROR: could not copy Android APK.
   exit /b 1
 )
 
 echo [3/3] Checking APK...
-if not exist "dist\Chronica-Android-2.6.1.apk" (
+if not exist "dist\Chronica-Android-2.7.0.apk" (
   echo ERROR: Android APK missing.
   exit /b 1
 )
 echo.
-echo ANDROID BUILD OK: dist\Chronica-Android-2.6.1.apk
+echo ANDROID BUILD OK: dist\Chronica-Android-2.7.0.apk
 exit /b 0
