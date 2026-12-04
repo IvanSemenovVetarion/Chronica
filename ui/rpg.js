@@ -103,14 +103,15 @@
   MF.renderRpgPage = function () {
     const data = MF.state.data;
     const tab = MF.state.ui.rpgTab || 'statblocks';
-    const tabs = [
+    const isPlayer = ((data.rpg.table || {}).role === 'player');
+    const tabList = [
       { id: 'statblocks', label: 'Статблоки' },
       { id: 'table', label: 'Стол' },
-      { id: 'initiative', label: 'Инициатива' },
-      { id: 'compendium', label: 'Справочник' },
-      { id: 'dice', label: 'Кости' },
-      { id: 'sessions', label: 'Сессии' }
-    ].map(function (item) {
+      { id: 'initiative', label: 'Инициатива' }
+    ];
+    if (!isPlayer) tabList.push({ id: 'gm', label: 'Экран мастера' });
+    tabList.push({ id: 'compendium', label: 'Справочник' }, { id: 'dice', label: 'Кости' }, { id: 'sessions', label: 'Сессии' });
+    const tabs = tabList.map(function (item) {
       return '<button type="button" class="rpg-tab' + (tab === item.id ? ' is-active' : '') + '" data-rpg-tab="' + item.id + '">' + MF.t(item.label) + '</button>';
     }).join('');
     let content = '';
@@ -118,6 +119,7 @@
     else if (tab === 'dice') content = MF.renderRpgDice();
     else if (tab === 'compendium') content = MF.renderSrdCompendium();
     else if (tab === 'initiative') content = renderInitiative();
+    else if (tab === 'gm' && !((data.rpg.table || {}).role === 'player')) content = renderGmScreen();
     else if (tab === 'sessions') content = renderSessions();
     else content = renderStatblocks();
     return '<div class="view rpg-page"><div class="page-head"><div class="page-head-main"><div class="eyebrow">' + MF.t('Мастерская мастера') + '</div><h1 class="page-title">' + MF.t('НРИ') + '</h1>' +
@@ -197,6 +199,63 @@
         }).join('') + '</div></div></div></div>';
     }
 
+    function gmData() {
+      data.rpg = data.rpg || {};
+      data.rpg.gm = data.rpg.gm || {};
+      const gm = data.rpg.gm;
+      gm.dcs = Array.isArray(gm.dcs) ? gm.dcs : [];
+      gm.notes = Array.isArray(gm.notes) ? gm.notes : [];
+      gm.pins = Array.isArray(gm.pins) ? gm.pins : [];
+      return gm;
+    }
+
+    function worldNowLabel() {
+      const world = data.world || {};
+      return world.currentYear || world.era || MF.t('текущая дата');
+    }
+
+    function renderGmScreen() {
+      const gm = gmData();
+      const lore = data.lore || [];
+      const dcs = gm.dcs.length ? gm.dcs.map(function (row) {
+        return '<li class="gm-dc"><span class="gm-dc-label">' + MF.esc(row.label) + '</span>' +
+          '<span class="gm-dc-value">DC ' + MF.esc(row.dc) + '</span>' +
+          '<button type="button" class="icon-btn is-danger" data-gm-dc-remove="' + MF.esc(row.id) + '" aria-label="' + MF.t('Удалить') + '">' + MF.icon('i-x') + '</button>' +
+          (row.note ? '<small>' + MF.esc(row.note) + '</small>' : '') + '</li>';
+      }).join('') : '<li class="gm-empty">' + MF.t('Сложностей пока нет.') + '</li>';
+      const notes = gm.notes.slice().reverse().slice(0, 8).map(function (note) {
+        return '<li class="gm-note"><small>' + MF.esc(note.date || '') + '</small><p>' + MF.linkify(note.text || '') + '</p>' +
+          '<button type="button" class="icon-btn is-danger" data-gm-note-remove="' + MF.esc(note.id) + '" aria-label="' + MF.t('Удалить') + '">' + MF.icon('i-x') + '</button></li>';
+      }).join('');
+      const pins = gm.pins.map(function (id) {
+        const article = lore.find(function (item) { return item.id === id; });
+        if (!article) return '';
+        return '<span class="gm-pin"><button type="button" class="link-btn" data-gm-pin-open="' + MF.esc(id) + '">' + MF.esc(article.title) + '</button>' +
+          '<button type="button" class="icon-btn is-danger" data-gm-pin-remove="' + MF.esc(id) + '" aria-label="' + MF.t('Открепить') + '">' + MF.icon('i-x') + '</button></span>';
+      }).join('');
+      const loreOptions = lore.length ? lore.map(function (item) {
+        return '<option value="' + MF.esc(item.id) + '">' + MF.esc(item.title) + '</option>';
+      }).join('') : '';
+      return '<div class="rpg-section gm-screen"><div class="section-heading"><h2 class="section-title">' + MF.icon('i-eye') + MF.t('Экран мастера') + '</h2>' +
+        '<span class="gm-badge">' + MF.t('только мастер') + '</span></div>' +
+        '<p class="gm-lead">' + MF.t('Секретные сложности, заметки к текущей дате и статьи под рукой. Этот раздел не показывается игрокам и не попадает в обмен персонажами.') + '</p>' +
+        '<div class="gm-grid">' +
+        '<section class="gm-card"><h3>' + MF.t('Сложности сцены') + '</h3><ul class="gm-dc-list">' + dcs + '</ul>' +
+        '<form class="gm-inline" id="gmDcForm"><input class="input" id="gmDcLabel" placeholder="' + MF.t('Что проверяют') + '" aria-label="' + MF.t('Проверка') + '">' +
+        '<input class="input" id="gmDcValue" type="number" min="1" max="40" placeholder="DC" aria-label="' + MF.t('Сложность') + '">' +
+        '<input class="input" id="gmDcNote" placeholder="' + MF.t('Подсказка') + '" aria-label="' + MF.t('Подсказка') + '">' +
+        '<button type="submit" class="btn btn-soft btn-sm">' + MF.icon('i-plus') + MF.t('Добавить') + '</button></form></section>' +
+        '<section class="gm-card"><h3>' + MF.t('Заметки') + ' · <span class="gm-date">' + MF.esc(worldNowLabel()) + '</span></h3>' +
+        '<form class="gm-note-form" id="gmNoteForm"><textarea class="textarea" id="gmNoteText" rows="3" placeholder="' + MF.t('Что случилось в сцене, кого запомнить, что скрыть…') + '"></textarea>' +
+        '<button type="submit" class="btn btn-primary btn-sm">' + MF.icon('i-check') + MF.t('Записать') + '</button></form>' +
+        (notes ? '<ul class="gm-notes">' + notes + '</ul>' : '') + '</section>' +
+        '</div>' +
+        '<section class="gm-card gm-card--wide"><h3>' + MF.t('Статьи под рукой') + '</h3>' +
+        (pins ? '<div class="gm-pins">' + pins + '</div>' : '<p class="gm-empty">' + MF.t('Закрепите статьи лора, чтобы открывать их одним нажатием.') + '</p>') +
+        (loreOptions ? '<form class="gm-inline" id="gmPinForm"><select class="select" id="gmPinSelect" aria-label="' + MF.t('Статья') + '">' + loreOptions + '</select>' +
+          '<button type="submit" class="btn btn-soft btn-sm">' + MF.icon('i-plus') + MF.t('Закрепить') + '</button></form>' : '') +
+        '</section></div>';
+    }
     function renderSessions() {
       const sessions = (data.rpg.sessions || []).slice().sort(function (a, b) {
         return String(b.date || b.updatedAt).localeCompare(String(a.date || a.updatedAt));
@@ -206,7 +265,7 @@
       const list = sessions.map(function (session) {
         return '<article class="rpg-session"><div class="rpg-session-head"><div><strong>' + MF.esc(session.title) + '</strong>' +
           '<small>' + MF.esc(session.date || MF.formatDateShort(session.updatedAt)) + '</small></div>' +
-          '<div class="rpg-session-actions"><button type="button" class="icon-btn" data-rpg-edit-session="' + MF.esc(session.id) + '" aria-label="' + MF.t('Изменить') + '">' + MF.icon('i-edit') + '</button>' +
+          '<div class="rpg-session-actions">' + (session.eventId ? '<span class="rpg-session-linked" title="' + MF.t('Сохранено в летописи') + '">' + MF.icon('i-check') + '</span>' : '<button type="button" class="icon-btn" data-rpg-session-event="' + MF.esc(session.id) + '" title="' + MF.t('Сохранить в летопись') + '" aria-label="' + MF.t('Сохранить в летопись') + '">' + MF.icon('i-hourglass') + '</button>') + '<button type="button" class="icon-btn" data-rpg-edit-session="' + MF.esc(session.id) + '" aria-label="' + MF.t('Изменить') + '">' + MF.icon('i-edit') + '</button>' +
           '<button type="button" class="icon-btn is-danger" data-rpg-delete-session="' + MF.esc(session.id) + '" aria-label="' + MF.t('Удалить') + '">' + MF.icon('i-trash') + '</button></div></div>' +
           (session.summary ? '<p>' + MF.linkify(session.summary) + '</p>' : '') +
           (session.notes ? '<div class="rpg-session-notes">' + MF.linkify(session.notes) + '</div>' : '') + '</article>';
@@ -415,6 +474,116 @@
         MF.rpgAddSheetToCombat(button.getAttribute('data-rpg-to-combat'));
         MF.state.ui.rpgTab = 'initiative';
         MF.renderCurrentPage({ keepScroll: true });
+      });
+    });
+
+    /* ---------- Экран мастера ---------- */
+    const dcForm = MF.$('#gmDcForm');
+    if (dcForm) {
+      dcForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        const label = (MF.$('#gmDcLabel').value || '').trim();
+        const value = Math.round(Number(MF.$('#gmDcValue').value));
+        if (!label || !(value >= 1)) return;
+        const gm = data.rpg.gm = data.rpg.gm || {};
+        gm.dcs = Array.isArray(gm.dcs) ? gm.dcs : [];
+        gm.dcs.push({ id: MF.uid('dc'), label: label, dc: value, note: (MF.$('#gmDcNote').value || '').trim() });
+        rerender();
+      });
+    }
+    MF.$$('[data-gm-dc-remove]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        const id = button.getAttribute('data-gm-dc-remove');
+        const gm = data.rpg.gm || {};
+        gm.dcs = (gm.dcs || []).filter(function (row) { return row.id !== id; });
+        rerender();
+      });
+    });
+    const noteForm = MF.$('#gmNoteForm');
+    if (noteForm) {
+      noteForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        const text = (MF.$('#gmNoteText').value || '').trim();
+        if (!text) return;
+        const gm = data.rpg.gm = data.rpg.gm || {};
+        gm.notes = Array.isArray(gm.notes) ? gm.notes : [];
+        const world = data.world || {};
+        gm.notes.push({ id: MF.uid('gmnote'), date: world.currentYear || world.era || '', text: text, at: MF.nowISO() });
+        rerender();
+      });
+    }
+    MF.$$('[data-gm-note-remove]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        const id = button.getAttribute('data-gm-note-remove');
+        const gm = data.rpg.gm || {};
+        gm.notes = (gm.notes || []).filter(function (row) { return row.id !== id; });
+        rerender();
+      });
+    });
+    const pinForm = MF.$('#gmPinForm');
+    if (pinForm) {
+      pinForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        const select = MF.$('#gmPinSelect');
+        const id = select && select.value;
+        if (!id) return;
+        const gm = data.rpg.gm = data.rpg.gm || {};
+        gm.pins = Array.isArray(gm.pins) ? gm.pins : [];
+        if (gm.pins.indexOf(id) === -1) gm.pins.push(id);
+        rerender();
+      });
+    }
+    MF.$$('[data-gm-pin-remove]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        const id = button.getAttribute('data-gm-pin-remove');
+        const gm = data.rpg.gm || {};
+        gm.pins = (gm.pins || []).filter(function (item) { return item !== id; });
+        rerender();
+      });
+    });
+    MF.$$('[data-gm-pin-open]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        const id = button.getAttribute('data-gm-pin-open');
+        if (MF.openLoreSheet) MF.openLoreSheet(id);
+        else if (MF.openEntity) MF.openEntity('lore', id);
+      });
+    });
+
+    /* ---------- Сессия → событие летописи ---------- */
+    MF.$$('[data-rpg-session-event]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        const sessionId = button.getAttribute('data-rpg-session-event');
+        const session = (data.rpg.sessions || []).find(function (item) { return item.id === sessionId; });
+        if (!session) return;
+        const text = [session.summary || '', session.notes || ''].join(' ');
+        const participants = [];
+        (data.characters || []).forEach(function (character) {
+          if (character.name && text.indexOf(character.name) !== -1) participants.push(character.id);
+        });
+        const world = data.world || {};
+        const event = {
+          id: MF.uid('ev'),
+          title: session.title,
+          dateText: world.currentYear || world.era || '',
+          sortYear: '',
+          month: '',
+          day: '',
+          era: world.era || '',
+          type: 'other',
+          locationId: '',
+          description: [session.summary || '', session.notes || '', session.date ? 'Сессия: ' + session.date : ''].filter(Boolean).join('\n\n'),
+          participantIds: participants,
+          image: '',
+          createdAt: MF.nowISO(),
+          updatedAt: MF.nowISO()
+        };
+        data.events = Array.isArray(data.events) ? data.events : [];
+        data.events.push(event);
+        session.eventId = event.id;
+        MF.saveNow().then(function () {
+          MF.renderCurrentPage({ keepScroll: true });
+          MF.toast('Сессия в летописи', 'Событие создано' + (participants.length ? ', участников: ' + participants.length : '') + '.', 'success');
+        }).catch(function () {});
       });
     });
 

@@ -5,7 +5,7 @@
   'use strict';
   const MF = window.MF = window.MF || {};
 
-  MF.VERSION = '2.8.0';
+  MF.VERSION = '2.9.0';
   MF.EDITION = 'standard';
   try {
     const editionParam = new URLSearchParams(window.location.search || '').get('edition');

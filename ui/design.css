@@ -1323,3 +1323,39 @@ body.print-mode .app-shell, body.print-mode .sidebar, body.print-mode .topbar { 
 .dnd-pip.is-used { background: var(--accent); }
 .dnd-sheet-actions { display: flex; gap: 6px; margin-top: 8px; }
 .dnd-sheet-actions .btn { flex: 1 1 auto; justify-content: center; }
+/* ---------- Экран мастера ---------- */
+.gm-badge {
+  padding: 3px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: 99px;
+  color: var(--text-muted);
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.gm-lead { max-width: 720px; margin: 0 0 var(--space-3); color: var(--text-muted); font-size: var(--fs-small); line-height: 1.6; }
+.gm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 900px) { .gm-grid { grid-template-columns: 1fr; } }
+.gm-card { padding: 14px 16px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-primary); }
+.gm-card--wide { margin-top: 12px; }
+.gm-card h3 { margin: 0 0 10px; font-family: var(--font-heading); font-size: 16px; font-weight: 500; }
+.gm-date { color: var(--text-muted); font-size: 12px; }
+.gm-dc-list, .gm-notes { margin: 0 0 10px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.gm-dc { display: grid; grid-template-columns: minmax(0, 1fr) auto 24px; gap: 6px 8px; align-items: center; padding: 6px 8px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm, 8px); background: var(--bg-secondary); }
+.gm-dc-label { font-size: var(--fs-small); }
+.gm-dc-value { color: var(--accent); font-family: var(--font-heading); font-size: 15px; }
+.gm-dc small { grid-column: 1 / span 2; color: var(--text-muted); font-size: 11px; }
+.gm-inline { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.gm-inline .input { flex: 1 1 120px; min-width: 0; }
+.gm-inline .select { flex: 1 1 160px; min-width: 0; }
+.gm-note-form { display: flex; flex-direction: column; gap: 6px; }
+.gm-note-form .btn { align-self: flex-start; }
+.gm-note { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; padding: 8px 10px; border-left: 2px solid var(--accent); background: var(--bg-secondary); border-radius: var(--radius-sm, 8px); }
+.gm-note small { color: var(--text-muted); font-size: 10px; grid-column: 1 / -1; }
+.gm-note p { margin: 0; font-size: var(--fs-small); }
+.gm-note .icon-btn { align-self: start; }
+.gm-empty { color: var(--text-muted); font-size: var(--fs-small); }
+.gm-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.gm-pin { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; border: 1px solid var(--border-subtle); border-radius: 99px; background: var(--bg-secondary); }
+.gm-pin .icon-btn { width: 20px; height: 20px; }
+.rpg-session-linked { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; color: var(--accent); }
