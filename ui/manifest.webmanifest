@@ -1,0 +1,25 @@
+{
+  "name": "Chronica — летопись мира",
+  "short_name": "Chronica",
+  "description": "Локальная мастерская для миров, героев, карт и летописей. Стол D&D включается в настройках.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#efe8d9",
+  "theme_color": "#3d4a33",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "img/pwa/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "img/pwa/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

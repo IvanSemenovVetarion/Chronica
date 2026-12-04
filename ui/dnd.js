@@ -192,6 +192,8 @@
     const str = Number((sheet.abilities || {}).str) || 10;
     const capacity = str * 15;
     const carried = Number(sheet.carriedWeight) || 0;
+    const hitDiceMax = Number(sheet.hitDiceMax) || 0;
+    const hitDiceUsed = Number(sheet.hitDiceUsed) || 0;
     const macroBtn = function (kind, label, icon) {
       return '<button type="button" class="dnd-macro" data-action="dnd-macro" data-id="' + MF.esc(sheet.id) + '" data-macro="' + kind + '">' + MF.icon(icon) + label + '</button>';
     };
@@ -201,8 +203,8 @@
       '<h3>' + MF.esc(MF.dndSheetTitle(sheet)) + '</h3>' +
       '<p>' + MF.esc([MF.dndClassLabel(sheet.className), sheet.level ? (MF.LANG === 'en' ? 'lvl ' : 'ур. ') + sheet.level : '', sheet.species].filter(Boolean).join(' · ') || MF.t('Лист ещё не заполнен')) + '</p>' +
       '<div class="dnd-mini-abilities">' + abilities + '</div>' +
-      '<div class="dnd-sheet-actions"><button type="button" class="btn btn-soft btn-sm" data-rpg-to-combat="' + MF.esc(sheet.id) + '">' + MF.icon('i-swords') + 'В бой</button>' + '<button type="button" class="btn btn-ghost btn-sm" data-action="dnd-long-rest" data-id="' + MF.esc(sheet.id) + '">' + MF.icon('i-moon') + 'Длинный отдых</button></div>' +'<div class="dnd-slots">' + slotPips(sheet) + '</div>' +
-      '<div class="dnd-macros">' + macroBtn('init', 'Инициатива', 'i-swords') + macroBtn('perc', 'Внимательность', 'i-eye') + macroBtn('hitdie', 'Кость хитов', 'i-heart') + '</div>' +
+      '<div class="dnd-sheet-actions"><button type="button" class="btn btn-soft btn-sm" data-rpg-to-combat="' + MF.esc(sheet.id) + '">' + MF.icon('i-swords') + 'В бой</button>' + '<button type="button" class="btn btn-ghost btn-sm" data-action="dnd-long-rest" data-id="' + MF.esc(sheet.id) + '">' + MF.icon('i-moon') + 'Длинный отдых</button>' + '<button type="button" class="btn btn-ghost btn-sm" data-action="dnd-to-map" data-id="' + MF.esc(sheet.id) + '">' + MF.icon('i-map') + 'На карту</button></div>' +'<div class="dnd-slots">' + slotPips(sheet) + '</div>' +
+      '<div class="dnd-macros">' + macroBtn('init', 'Инициатива', 'i-swords') + macroBtn('perc', 'Внимательность', 'i-eye') + macroBtn('hitdie', 'Кость хитов' + (hitDiceMax ? ' ' + (hitDiceMax - Math.min(hitDiceUsed, hitDiceMax)) + '/' + hitDiceMax : ''), 'i-heart') + '</div>' +
       ((money || carried) ? '<div class="dnd-sheet-money">' + (money ? '<span>Монеты <b>' + MF.esc(money.label) + '</b></span><button type="button" class="link-btn" data-action="dnd-coin" data-id="' + MF.esc(sheet.id) + '">уравнять</button>' : '') +
         (carried ? '<span class="' + (carried > capacity ? 'is-over' : '') + '">Вес <b>' + carried + ' / ' + capacity + '</b></span>' : '') + '</div>' : '') +
       '<div class="dnd-sheet-meta"><span>AC <b>' + MF.esc(sheet.ac || '—') + '</b></span><span>HP <b>' + MF.esc((sheet.hpCurrent != null ? sheet.hpCurrent : (sheet.hpMax || '-')) + '/' + (sheet.hpMax || '-')) + '</b></span><span>' + MF.t('Инициатива') + ' <b>' + (initiative >= 0 ? '+' + initiative : initiative) + '</b></span><span>' + MF.t('Пассивное внимание') + ' <b>' + passive + '</b></span><span>' + MF.t('Скорость') + ' <b>' + MF.esc(sheet.speed || '—') + '</b></span></div></article>';

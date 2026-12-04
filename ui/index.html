@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<title>Chronica — хранитель миров</title>
+<link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="img/pwa/icon-192.png">
+  <title>Chronica — хранитель миров</title>
 <link rel="icon" href="img/sigil.svg" type="image/svg+xml">
 <script>
   try {
@@ -563,7 +565,21 @@
 <div id="searchRoot"></div>
 <div id="toastRoot" class="toast-root" aria-live="polite"></div>
 
-<script src="demo.js"></script>
+  <!-- Браузерная версия становится устанавливаемой (PWA).
+       В настольной программе и Android-сборке регистрация не выполняется. -->
+  <script>
+    (function () {
+      var native = !!(window.chrome && window.chrome.webview);
+      if (native) return;
+      if (!('serviceWorker' in navigator)) return;
+      var https = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      if (!https) return;
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      });
+    })();
+  </script>
+  <script src="demo.js"></script>
 <script src="demo-en.js"></script>
 <script src="app.js"></script>
 <script src="i18n.js"></script>

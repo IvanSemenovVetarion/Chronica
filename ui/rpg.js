@@ -26,6 +26,8 @@
     { id: 'concentration', label: 'Концентрация', rule: 'Удерживает заклинание; при уроне — спасбросок Телосложения.' }
   ];
 
+  MF.conditionMeta = conditionById;
+
   function conditionById(id) {
     return MF.DND_CONDITIONS.find(function (item) { return item.id === id; }) || null;
   }
@@ -90,6 +92,9 @@
   }
 
   MF.rpgPushRoll = pushRoll;
+  MF.rpgEncounter = encounter;
+  MF.rpgRollInitiative = rollFor;
+  MF.rpgSortedFighters = sortedFighters;
 
   /* Фишка на карте стола: персонаж из летописи или лист D&D */
   MF.rpgAddToken = function (options) {
@@ -109,6 +114,11 @@
       characterId: opts.characterId || '',
       sheetId: opts.sheetId || '',
       portrait: opts.portrait || '',
+      hp: Number(opts.hp) || 0,
+      maxHp: Number(opts.maxHp) || 0,
+      ac: Number(opts.ac) || 0,
+      isMonster: !!opts.isMonster,
+      conditions: [],
       x: 50,
       y: 50
     };

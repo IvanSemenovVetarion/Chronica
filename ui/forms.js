@@ -1335,6 +1335,8 @@
       inputField('hpCurrent', 'Текущие хиты', String(s.hpCurrent != null ? s.hpCurrent : 10), { type: 'number' }) +
       inputField('speed', 'Скорость', String(s.speed || 30), { type: 'number' }) +
       inputField('hitDice', 'Кости хитов', s.hitDice || 'd8', { placeholder: '1d8' }) +
+      inputField('hitDiceMax', 'Всего костей', String(s.hitDiceMax || ''), { type: 'number', placeholder: '5' }) +
+      inputField('hitDiceUsed', 'Потрачено', String(s.hitDiceUsed || 0), { type: 'number', placeholder: '0' }) +
       '<div class="form-section">Владения</div>' +
       '<div class="form-field span-full"><span class="field-label">Спасброски</span>' + checkboxGrid('saves', saves) + '</div>' +
       '<div class="form-field span-full"><span class="field-label">Навыки</span>' + checkboxGrid('skills', skills) + '</div>' +
@@ -2318,6 +2320,8 @@
       if (isNaN(entity.hpCurrent)) entity.hpCurrent = entity.hpMax;
       entity.speed = Number(valueOf(form, 'speed')) || 30;
       entity.hitDice = valueOf(form, 'hitDice') || 'd8';
+      entity.hitDiceMax = MF.clamp(Math.round(Number(valueOf(form, 'hitDiceMax')) || 0), 0, 40);
+      entity.hitDiceUsed = MF.clamp(Math.round(Number(valueOf(form, 'hitDiceUsed')) || 0), 0, entity.hitDiceMax || 40);
       entity.saves = checkedValues(form, 'saves');
       entity.skills = checkedValues(form, 'skills');
       entity.equipment = valueOf(form, 'equipment');
@@ -3612,7 +3616,25 @@
       });
       return;
     }
-    if (action === 'character-to-table') {
+    if (action === 'dnd-to-map') {
+      event.preventDefault();
+      event.stopPropagation();
+      const sheet = (MF.state.data.dndSheets || []).find(function (item) { return item.id === id; });
+      if (!sheet) return;
+      MF.rpgAddToken({
+        name: sheet.name,
+        sheetId: sheet.id,
+        portrait: sheet.portrait || '',
+        hp: sheet.hpCurrent != null ? sheet.hpCurrent : sheet.hpMax,
+        maxHp: sheet.hpMax || 0,
+        ac: sheet.ac || 0,
+        isMonster: sheet.kind === 'monster'
+      });
+      MF.closeAllOverlays();
+      MF.state.ui.rpgTab = 'table';
+      MF.navigate('rpg');
+      return;
+    }    if (action === 'character-to-table') {
       event.preventDefault();
       event.stopPropagation();
       const character = MF.getEntity('character', id);
@@ -3643,6 +3665,12 @@
         label = MF.t('Внимательность');
         detail = 'Мудрость' + ((sheet.skills || []).indexOf('perception') !== -1 ? ' + владение' : '');
       } else {
+        const diceMax = Number(sheet.hitDiceMax) || 0;
+        const diceUsed = Number(sheet.hitDiceUsed) || 0;
+        if (diceMax && diceUsed >= diceMax) {
+          MF.toast('Кости хитов кончились', 'Нужен длинный отдых.', 'info');
+          return;
+        }
         const dice = String(sheet.hitDice || 'd8').replace(/[^d0-9]/gi, '') || 'd8';
         const sides = Number(dice.split('d')[1]) || 8;
         const hit = 1 + Math.floor(Math.random() * sides);
@@ -3650,8 +3678,13 @@
         label = MF.t('Кость хитов');
         detail = 'd' + sides;
         const total = hit + mod;
+        if (diceMax) {
+          sheet.hitDiceUsed = Math.min(diceMax, diceUsed + 1);
+          sheet.hpCurrent = Math.max(0, Math.min(Number(sheet.hpMax) || 9999, (Number(sheet.hpCurrent) || 0) + Math.max(0, total)));
+          MF.saveNow().catch(function () {});
+        }
         if (MF.rpgPushRoll) MF.rpgPushRoll(sheet.name, label + ': 1' + detail + '(' + hit + ')' + (mod ? ' ' + (mod > 0 ? '+' : '') + mod : ''), total, detail);
-        MF.toast(label, sheet.name + ': ' + total, 'success');
+        MF.toast(label, sheet.name + ': +' + Math.max(0, total) + (diceMax ? ' · осталось ' + (diceMax - sheet.hitDiceUsed) : ''), 'success');
         return;
       }
       const total = roll + mod;
@@ -3694,6 +3727,7 @@
       if (!sheet) return;
       Object.keys(sheet.slots || {}).forEach(function (lvl) { sheet.slots[lvl].used = 0; });
       sheet.hpCurrent = Number(sheet.hpMax) || sheet.hpCurrent;
+      sheet.hitDiceUsed = 0;
       sheet.updatedAt = MF.nowISO();
       MF.saveNow().then(function () {
         MF.renderCurrentPage({ keepScroll: true });

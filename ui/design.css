@@ -1411,3 +1411,102 @@ body.print-mode .app-shell, body.print-mode .sidebar, body.print-mode .topbar { 
 .gm-generated { padding: 10px 12px; border-left: 2px solid var(--accent); background: var(--bg-secondary); border-radius: var(--radius-sm, 8px); }
 .gm-generated small { display: block; color: var(--text-muted); font-size: 10px; margin-bottom: 3px; }
 .gm-generated p { margin: 0; font-size: var(--fs-small); line-height: 1.5; }
+/* ---------- Фишки: обёртка, плашка, состояния ---------- */
+.rpg-token-wrap {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  z-index: 2;
+}
+.rpg-token-wrap .rpg-token { position: absolute; inset: 0; margin: 0; }
+.rpg-token-badge {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 5px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 99px;
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-size: 9.5px;
+  line-height: 1.5;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.rpg-token-cond {
+  position: absolute;
+  top: -5px;
+  right: -3px;
+  display: flex;
+  gap: 2px;
+}
+.rpg-token-cond i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--bg-elevated);
+}
+
+/* ---------- Меню фишки ---------- */
+.rpg-token-menu {
+  position: fixed;
+  z-index: 200;
+  width: 300px;
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-pop, 0 18px 44px -22px rgba(0, 0, 0, .55));
+}
+.rpg-token-menu-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+.rpg-token-menu-head strong { font-family: var(--font-heading); font-size: 16px; font-weight: 500; }
+.rpg-token-menu-head small { color: var(--text-muted); font-size: 11px; }
+.rpg-token-menu-hp { display: flex; gap: 4px; align-items: center; margin-bottom: 8px; }
+.rpg-token-menu-hp .input { width: 60px; padding-inline: 6px; text-align: center; }
+.rpg-token-menu-hp .btn { flex: 1 1 auto; justify-content: center; padding-inline: 6px; }
+.rpg-token-menu-cond { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.rpg-cond-chip {
+  padding: 3px 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 99px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 10.5px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.rpg-cond-chip:hover { border-color: var(--border-strong); color: var(--text); }
+.rpg-cond-chip.is-on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--bg-secondary)); color: var(--text); }
+.rpg-token-menu-foot { display: flex; justify-content: flex-end; }
+/* ---------- Инициатива на столе ---------- */
+.rpg-side-init-actions { display: flex; gap: 6px; margin-bottom: 8px; }
+.rpg-side-init-actions .btn { flex: 1 1 auto; justify-content: center; }
+.rpg-side-init { margin: 0 0 12px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }
+.rpg-side-init-row {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto auto;
+  gap: 6px;
+  align-items: center;
+  padding: 4px 6px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--bg-secondary);
+  font-size: 11.5px;
+}
+.rpg-side-init-row > span { color: var(--text-muted); font-size: 10px; text-align: center; }
+.rpg-side-init-row strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.rpg-side-init-row em { color: var(--text-muted); font-style: normal; font-size: 10.5px; }
+.rpg-side-init-row b { color: var(--accent); font-family: var(--font-heading); font-size: 14px; }
+.rpg-side-init-row.is-current { border-color: var(--accent); background: var(--bg-elevated); }
+.rpg-side-init-row.is-done { opacity: .6; text-decoration: line-through; }
+.rpg-chat-die.is-secret { border-color: var(--accent); color: var(--accent); }
+.rpg-chat-row.is-secret { border-left: 2px solid var(--accent); opacity: .85; }
+/* ---------- Режим мастера на столе ---------- */
+.rpg-master-toggle { display: inline-flex; align-items: center; gap: 7px; color: var(--text-secondary); font-size: 12px; cursor: pointer; }
+.rpg-master-toggle .switch { position: relative; display: inline-flex; }
+.rpg-master-toggle .switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }

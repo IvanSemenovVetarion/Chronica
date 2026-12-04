@@ -496,6 +496,13 @@
     t.map = t.map || '';
     t.chat = Array.isArray(t.chat) ? t.chat : [];
     t.tokens = Array.isArray(t.tokens) ? t.tokens : [];
+    t.tokens.forEach(function (token) {
+      token.hp = Number(token.hp) || 0;
+      token.maxHp = Number(token.maxHp) || 0;
+      token.ac = Number(token.ac) || 0;
+      token.isMonster = !!token.isMonster;
+      token.conditions = Array.isArray(token.conditions) ? token.conditions : [];
+    });
     return t;
   }
 
@@ -511,11 +518,12 @@
   }
 
   function chatRows(t) {
-    if (!t.chat.length) return '<div class="rpg-empty">Пока тихо. Броски и сообщения появятся здесь.</div>';
-    return t.chat.slice(-40).map(function (message) {
+    const visible = t.chat.filter(function (message) { return t.role === 'gm' || !message.secret; });
+    if (!visible.length) return '<div class="rpg-empty">Пока тихо. Броски и сообщения появятся здесь.</div>';
+    return visible.slice(-40).map(function (message) {
       if (message.kind === 'roll') {
-        return '<div class="rpg-chat-row is-roll"><div><strong>' + MF.esc(message.author) + '</strong>' +
-          '<small>' + MF.esc(message.formula || '') + (message.detail ? ' · ' + MF.esc(message.detail) : '') + '</small></div>' +
+        return '<div class="rpg-chat-row is-roll' + (message.secret ? ' is-secret' : '') + '"><div><strong>' + MF.esc(message.author) + '</strong>' +
+          '<small>' + MF.esc(message.formula || '') + (message.detail ? ' · ' + MF.esc(message.detail) : '') + (message.secret ? ' · скрытый' : '') + '</small></div>' +
           '<b>' + MF.esc(message.total == null ? '' : message.total) + '</b></div>';
       }
       return '<div class="rpg-chat-row"><strong>' + MF.esc(message.author) + '</strong><p>' + MF.esc(message.text) + '</p></div>';
@@ -552,6 +560,22 @@
       '<button class="btn btn-ghost btn-sm" type="button" data-rpg-share-sheet="' + MF.esc(sheet.id) + '">' + MF.icon('i-upload') + 'Поделиться</button></footer></article>';
   }
 
+  function sideTracker(gm) {
+    const enc = MF.rpgEncounter ? MF.rpgEncounter() : { round: 1, turn: 0, combatants: [] };
+    const fighters = MF.rpgSortedFighters ? MF.rpgSortedFighters(enc) : (enc.combatants || []);
+    const turn = Math.max(0, Math.min(enc.turn, Math.max(0, fighters.length - 1)));
+    const rows = fighters.map(function (fighter, index) {
+      return '<li class="rpg-side-init-row' + (index === turn ? ' is-current' : '') + (fighter.acted ? ' is-done' : '') + '">' +
+        '<span>' + (index + 1) + '</span><strong>' + MF.esc(fighter.name) + '</strong>' +
+        (fighter.maxHp ? '<em>' + fighter.hp + '/' + fighter.maxHp + '</em>' : '') +
+        '<b>' + fighter.initiative + '</b></li>';
+    }).join('');
+    return '<div class="rpg-table-side-head"><h2>Инициатива</h2><span>раунд ' + enc.round + '</span></div>' +
+      '<div class="rpg-side-init-actions">' +
+      '<button type="button" class="btn btn-soft btn-sm" data-table-init-roll>' + MF.icon('i-dice') + 'Бросить всем</button>' +
+      '<button type="button" class="btn btn-primary btn-sm" data-table-init-next>' + 'Следующий' + MF.icon('i-chevron-right') + '</button></div>' +
+      (rows ? '<ol class="rpg-side-init">' + rows + '</ol>' : '<div class="rpg-empty">Фишки на карте ещё не в бою. Нажмите «Бросить всем».</div>');
+  }
   MF.renderGameTable = function () {
     const t = table();
     const gm = t.role === 'gm';
@@ -562,7 +586,24 @@
       const inner = token.portrait
         ? '<img src="' + MF.esc(token.portrait) + '" alt="">'
         : MF.esc(String(token.name || '?').slice(0, 2));
-      return '<button type="button" class="rpg-token" data-rpg-token="' + MF.esc(token.id) + '" style="left:' + (Number(token.x) || 50) + '%;top:' + (Number(token.y) || 50) + '%" title="' + MF.esc(token.name) + '">' + inner + '</button>';
+      let badge = '';
+      if (token.maxHp > 0) {
+        let hpText = token.hp + '/' + token.maxHp;
+        if (!gm && token.isMonster) {
+          const ratio = token.hp / token.maxHp;
+          hpText = ratio >= 0.99 ? 'Цел' : ratio >= 0.6 ? 'Ранен' : ratio >= 0.25 ? 'Тяжело ранен' : token.hp <= 0 ? 'Повержен' : 'При смерти';
+        }
+        badge += '<span class="rpg-token-badge">' + MF.esc(hpText) + (gm && token.ac ? ' · КД ' + token.ac : '') + '</span>';
+      }
+      const dots = token.conditions.length
+        ? '<span class="rpg-token-cond">' + token.conditions.map(function (id) {
+            const condition = MF.conditionMeta ? MF.conditionMeta(id) : null;
+            return '<i title="' + MF.esc(condition ? condition.label + ': ' + condition.rule : id) + '"></i>';
+          }).join('') + '</span>'
+        : '';
+      return '<div class="rpg-token-wrap" style="left:' + (Number(token.x) || 50) + '%;top:' + (Number(token.y) || 50) + '%">' +
+        '<button type="button" class="rpg-token" data-rpg-token="' + MF.esc(token.id) + '" title="' + MF.esc(token.name) + '">' + inner + '</button>' +
+        dots + badge + '</div>';
     }).join('');
     const map = t.map
       ? '<div class="rpg-map-canvas" data-rpg-map-canvas><img class="rpg-map-image" src="' + MF.esc(t.map) + '" alt="Карта стола" draggable="false">' + tokens + '</div>'
@@ -575,22 +616,21 @@
         (monsters.length ? '<div class="rpg-party-grid">' + monsters.map(tableCard).join('') + '</div>' : '<div class="rpg-empty">Добавьте монстра из бестиария или создайте лист с типом «Монстр».</div>')
       : '';
     return '<div class="rpg-table-shell"><section class="rpg-section rpg-table-main"><div class="section-heading"><h2 class="section-title">' + MF.icon('i-users') + 'Игровой стол</h2>' +
-      '<div class="rpg-table-actions"><button class="btn btn-soft btn-sm" data-rpg-party-init>' + MF.icon('i-swords') + 'Инициатива всем</button>' +
+      '<div class="rpg-table-actions"><button class="btn btn-ghost btn-sm" data-rpg-session-save title="Запомнить карту, фишки и бой">' + MF.icon('i-download') + 'Сохранить сессию</button>' + '<button class="btn btn-ghost btn-sm" data-rpg-session-load title="Вернуть карту, фишки и бой">' + MF.icon('i-upload') + 'Загрузить</button>' + '<button class="btn btn-soft btn-sm" data-rpg-party-init>' + MF.icon('i-swords') + 'Инициатива всем</button>' +
       '<button class="btn btn-ghost btn-sm" data-rpg-import-sheet>' + MF.icon('i-upload') + 'Импорт персонажа</button>' +
       '<button class="btn btn-primary btn-sm" data-action="new-dnd-sheet">' + MF.icon('i-plus') + 'Новый лист</button></div></div>' +
-      '<div class="rpg-table-bar"><div class="rpg-role-switch"><span>Вы:</span>' +
-      '<button type="button" class="rpg-role' + (!gm ? ' is-active' : '') + '" data-rpg-role="player">Игрок</button>' +
-      '<button type="button" class="rpg-role' + (gm ? ' is-active' : '') + '" data-rpg-role="gm">Мастер</button></div>' +
+      '<div class="rpg-table-bar"><label class="rpg-master-toggle"><span class="switch"><input type="checkbox" id="rpgMasterMode"' + (gm ? ' checked' : '') + '><span class="switch-track"></span></span><span>Режим мастера</span></label>' +
       '<input class="input" id="rpgTableName" value="' + MF.esc(t.profileName) + '" maxlength="80" aria-label="Ваше имя за столом">' +
       '<button class="btn btn-soft btn-sm" data-rpg-save-profile>Сохранить</button><span class="rpg-table-online">локальный стол · онлайн позже</span></div>' +
       '<div class="rpg-table-map"><div class="rpg-table-map-head"><h3>Карта</h3>' + (gm ? '<button class="btn btn-ghost btn-sm" data-rpg-map-upload>' + MF.icon('i-upload') + 'Загрузить карту</button>' : '') + '</div>' + map + '</div>' +
       '<div class="rpg-table-subhead"><h3>Персонажи</h3><span>' + characters.length + ' за столом</span></div>' + charsHtml + monstersHtml +
       '<p class="rpg-table-hint">Игроки видят персонажей, союзников, монеты, предметы и заклинания. Монстры и карта мастера доступны только в режиме «Мастер». Код персонажа можно передать в Discord, а друг импортирует его кнопкой «Импорт персонажа».</p></section>' +
-      '<aside class="rpg-section rpg-table-side"><div class="rpg-table-side-head"><h2>Чат стола</h2><span>локально</span></div>' +
+      '<aside class="rpg-section rpg-table-side">' + sideTracker(gm) +
+      '<div class="rpg-table-side-head"><h2>Чат стола</h2><span>локально</span></div>' +
       '<div class="rpg-chat" id="rpgChat">' + chatRows(t) + '</div>' +
       '<div class="rpg-chat-dice">' + [4, 6, 8, 10, 12, 20, 100].map(function (sides) {
         return '<button type="button" class="rpg-chat-die" data-rpg-chat-die="' + sides + '">d' + sides + '</button>';
-      }).join('') + '</div>' +
+      }).join('') + (gm ? '<button type="button" class="rpg-chat-die is-secret" data-rpg-secret-roll="20" title="Скрытый бросок d20 — виден только мастеру">скрытый</button>' : '') + '</div>' +
       '<form class="rpg-chat-form" id="rpgChatForm"><input class="input" id="rpgChatInput" maxlength="500" placeholder="Сообщение столу…" aria-label="Сообщение столу"><button class="btn btn-primary btn-sm" type="submit">' + MF.icon('i-arrow-right') + '</button></form>' +
       '<p class="field-hint">Броски кубиков попадают в чат. Сообщения и броски сохраняются в летописи; сервер для онлайна появится позже.</p></aside></div>';
   };
@@ -748,50 +788,130 @@
     const canvas = MF.$('[data-rpg-map-canvas]');
     if (!canvas) return;
     const t = table();
-    MF.$$('[data-rpg-token]').forEach(function (token) {
+    const closeMenu = function () {
+      const existing = MF.$('[data-token-menu]');
+      if (existing) existing.remove();
+    };
+
+    const openMenu = function (token, x, y) {
+      closeMenu();
+      const menu = document.createElement('div');
+      menu.className = 'rpg-token-menu';
+      menu.setAttribute('data-token-menu', token.id);
+      menu.innerHTML = '<div class="rpg-token-menu-head"><strong>' + MF.esc(token.name) + '</strong>' +
+        (token.maxHp ? '<small>' + token.hp + ' / ' + token.maxHp + (token.ac ? ' · КД ' + token.ac : '') + '</small>' : '<small>хиты не заданы</small>') + '</div>' +
+        (token.maxHp ? '' : '<div class="rpg-token-menu-hp"><input class="input" type="number" min="1" max="999" value="10" data-token-max aria-label="Максимум хитов">' +
+          '<input class="input" type="number" min="1" max="40" value="12" data-token-ac aria-label="КД">' +
+          '<button type="button" class="btn btn-soft btn-sm" data-token-setmax>Задать</button></div>') +
+        '<div class="rpg-token-menu-hp"><input class="input" type="number" min="1" max="999" value="5" data-token-amount aria-label="Сколько">' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-token-damage>Урон</button>' +
+        '<button type="button" class="btn btn-soft btn-sm" data-token-heal>Исцелить</button></div>' +
+        '<div class="rpg-token-menu-cond">' + MF.DND_CONDITIONS.map(function (condition) {
+          return '<button type="button" class="rpg-cond-chip' + (token.conditions.indexOf(condition.id) !== -1 ? ' is-on' : '') + '" data-token-cond="' + condition.id + '" title="' + MF.esc(condition.rule) + '">' + MF.esc(condition.label) + '</button>';
+        }).join('') + '</div>' +
+        '<div class="rpg-token-menu-foot"><button type="button" class="btn btn-danger btn-sm" data-token-remove>Убрать фишку</button></div>';
+      document.body.appendChild(menu);
+      const rect = menu.getBoundingClientRect();
+      menu.style.left = Math.min(window.innerWidth - rect.width - 12, Math.max(12, x)) + 'px';
+      menu.style.top = Math.min(window.innerHeight - rect.height - 12, Math.max(12, y)) + 'px';
+
+      const amount = function () { return Math.max(1, Math.round(Number(menu.querySelector('[data-token-amount]').value) || 0)); };
+      const applyHp = function (delta) {
+        if (!token.maxHp) { MF.toast('Хиты не заданы', 'Укажите максимум хитов в листе персонажа.', 'info'); return; }
+        token.hp = Math.max(0, Math.min(token.maxHp, (Number(token.hp) || 0) + delta));
+        if (token.hp === 0 && token.conditions.indexOf('unconscious') === -1) token.conditions.push('unconscious');
+        if (token.hp > 0) token.conditions = token.conditions.filter(function (id) { return id !== 'unconscious'; });
+        if (MF.saveNow) MF.saveNow().catch(function () {});
+        closeMenu();
+        MF.renderCurrentPage({ keepScroll: true });
+      };
+      menu.querySelector('[data-token-damage]').addEventListener('click', function () { applyHp(-amount()); });
+      menu.querySelector('[data-token-heal]').addEventListener('click', function () { applyHp(amount()); });
+      const setMax = menu.querySelector('[data-token-setmax]');
+      if (setMax) setMax.addEventListener('click', function () {
+        const max = Math.max(1, Math.round(Number(menu.querySelector('[data-token-max]').value) || 0));
+        const ac = Math.max(0, Math.round(Number(menu.querySelector('[data-token-ac]').value) || 0));
+        token.maxHp = max;
+        token.hp = max;
+        token.ac = ac;
+        if (MF.saveNow) MF.saveNow().catch(function () {});
+        closeMenu();
+        MF.renderCurrentPage({ keepScroll: true });
+      });
+      Array.prototype.slice.call(menu.querySelectorAll('[data-token-cond]')).forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          const id = chip.getAttribute('data-token-cond');
+          const index = token.conditions.indexOf(id);
+          if (index === -1) token.conditions.push(id);
+          else token.conditions.splice(index, 1);
+          if (MF.saveNow) MF.saveNow().catch(function () {});
+          closeMenu();
+          MF.renderCurrentPage({ keepScroll: true });
+        });
+      });
+      menu.querySelector('[data-token-remove]').addEventListener('click', function () {
+        t.tokens = t.tokens.filter(function (item) { return item.id !== token.id; });
+        if (MF.saveNow) MF.saveNow().catch(function () {});
+        closeMenu();
+        MF.renderCurrentPage({ keepScroll: true });
+      });
+    };
+
+    MF.$$('[data-rpg-token]').forEach(function (el) {
       let dragging = false;
+      const wrapper = el.closest('.rpg-token-wrap') || el;
       const move = function (event) {
         if (!dragging) return;
         const rect = canvas.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
         const x = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
         const y = Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100));
-        token.style.left = x + '%';
-        token.style.top = y + '%';
-        token.dataset.x = String(Math.round(x));
-        token.dataset.y = String(Math.round(y));
+        wrapper.style.left = x + '%';
+        wrapper.style.top = y + '%';
+        wrapper.dataset.x = String(Math.round(x));
+        wrapper.dataset.y = String(Math.round(y));
       };
       const finish = function () {
         if (!dragging) return;
         dragging = false;
-        token.classList.remove('is-dragging');
-        const id = token.getAttribute('data-rpg-token');
+        el.classList.remove('is-dragging');
+        const id = el.getAttribute('data-rpg-token');
         const entry = (t.tokens || []).find(function (item) { return item.id === id; });
         if (entry) {
-          entry.x = Number(token.dataset.x) || 50;
-          entry.y = Number(token.dataset.y) || 50;
+          entry.x = Number(wrapper.dataset.x) || 50;
+          entry.y = Number(wrapper.dataset.y) || 50;
           if (MF.saveNow) MF.saveNow().catch(function () {});
         }
         window.removeEventListener('pointermove', move);
         window.removeEventListener('pointerup', finish);
       };
-      token.addEventListener('pointerdown', function (event) {
+      el.addEventListener('pointerdown', function (event) {
+        if (event.button !== 0) return;
         event.preventDefault();
         event.stopPropagation();
         dragging = true;
-        token.classList.add('is-dragging');
+        el.classList.add('is-dragging');
         window.addEventListener('pointermove', move);
         window.addEventListener('pointerup', finish);
       });
-      token.addEventListener('contextmenu', function (event) {
-        if (t.role !== 'gm') return;
+      el.addEventListener('contextmenu', function (event) {
         event.preventDefault();
-        const id = token.getAttribute('data-rpg-token');
-        t.tokens = (t.tokens || []).filter(function (item) { return item.id !== id; });
-        if (MF.saveNow) MF.saveNow().catch(function () {});
-        MF.renderCurrentPage({ keepScroll: true });
+        event.stopPropagation();
+        const id = el.getAttribute('data-rpg-token');
+        const token = (t.tokens || []).find(function (item) { return item.id === id; });
+        if (token) openMenu(token, event.clientX, event.clientY);
       });
     });
+
+    if (!MF.state.ui.tableMenuBound) {
+      MF.state.ui.tableMenuBound = true;
+      document.addEventListener('click', function (event) {
+        if (!event.target.closest('[data-token-menu]') && !event.target.closest('[data-rpg-token]')) closeMenu();
+      });
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') closeMenu();
+      });
+    }
   };
   MF.bindSrdTools = function () {
     MF.$$('[data-rpg-srd-cat]').forEach(function (button) {
@@ -908,6 +1028,14 @@
       MF.renderCurrentPage({ keepScroll: true });
     });
 
+    const masterMode = MF.$('#rpgMasterMode');
+    if (masterMode) masterMode.addEventListener('change', function () {
+      const current = table();
+      current.role = masterMode.checked ? 'gm' : 'player';
+      tableSave();
+      MF.renderCurrentPage({ keepScroll: true });
+    });
+
     MF.$$('[data-rpg-role]').forEach(function (button) {
       button.addEventListener('click', function () {
         const t = table();
@@ -946,6 +1074,92 @@
         rollDice('1d' + button.getAttribute('data-rpg-chat-die'), 'normal');
       });
     });
+
+    /* Скрытый бросок мастера */
+    MF.$$('[data-rpg-secret-roll]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        const t = table();
+        const sides = Number(button.getAttribute('data-rpg-secret-roll')) || 20;
+        const roll = 1 + Math.floor(Math.random() * sides);
+        pushChat({ author: t.profileName || 'Мастер', kind: 'roll', secret: true, formula: '1d' + sides, total: roll, detail: 'скрытый бросок' });
+        const box = MF.$('#rpgChat');
+        if (box) { box.innerHTML = chatRows(t); box.scrollTop = box.scrollHeight; }
+      });
+    });
+
+    /* Инициатива из фишек на карте */
+    MF.$$('[data-table-init-roll]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        const t = table();
+        const enc = MF.rpgEncounter ? MF.rpgEncounter() : null;
+        if (!enc) return;
+        if (!(t.tokens || []).length) {
+          MF.toast('На карте нет фишек', 'Откройте карточку героя и нажмите «На стол».', 'info');
+          return;
+        }
+        (t.tokens || []).forEach(function (token) {
+          let fighter = enc.combatants.find(function (item) { return item.tokenId === token.id; });
+          if (!fighter) {
+            fighter = { id: MF.uid('cb'), tokenId: token.id, name: token.name, sheetId: token.sheetId || '', initiative: 0, initMod: 0, hp: token.hp || 0, maxHp: token.maxHp || 0, note: token.isMonster ? 'монстр' : '', acted: false, conditions: (token.conditions || []).slice() };
+            enc.combatants.push(fighter);
+          }
+          if (token.maxHp) { fighter.hp = token.hp; fighter.maxHp = token.maxHp; }
+          if (MF.rpgRollInitiative) MF.rpgRollInitiative(fighter, true);
+        });
+        if (MF.saveNow) MF.saveNow().catch(function () {});
+        MF.renderCurrentPage({ keepScroll: true });
+      });
+    });
+    MF.$$('[data-table-init-next]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        const enc = MF.rpgEncounter ? MF.rpgEncounter() : null;
+        if (!enc) return;
+        const list = MF.rpgSortedFighters ? MF.rpgSortedFighters(enc) : [];
+        if (!list.length) return;
+        const current = list[Math.max(0, Math.min(enc.turn, list.length - 1))];
+        if (current) current.acted = true;
+        const nextIndex = (enc.turn + 1) % list.length;
+        if (nextIndex === 0) {
+          enc.round += 1;
+          enc.combatants.forEach(function (fighter) { fighter.acted = false; });
+        }
+        enc.turn = nextIndex;
+        if (MF.saveNow) MF.saveNow().catch(function () {});
+        MF.renderCurrentPage({ keepScroll: true });
+      });
+    });
+
+    /* Состояние сессии: карта, фишки, бой */
+    MF.$$('[data-rpg-session-save]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        const t = table();
+        const enc = MF.rpgEncounter ? MF.rpgEncounter() : null;
+        const data = MF.state.data;
+        data.rpg.session = {
+          at: MF.nowISO(),
+          map: t.map || '',
+          tokens: JSON.parse(JSON.stringify(t.tokens || [])),
+          encounter: enc ? JSON.parse(JSON.stringify(enc)) : null
+        };
+        if (MF.saveNow) MF.saveNow().catch(function () {});
+        MF.toast('Сессия сохранена', 'Карта, фишки и порядок боя запомнены.', 'success');
+      });
+    });
+    MF.$$('[data-rpg-session-load]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        const data = MF.state.data;
+        const session = data.rpg.session;
+        if (!session) { MF.toast('Нечего загружать', 'Сначала сохраните сессию.', 'info'); return; }
+        const t = table();
+        t.map = session.map || t.map;
+        t.tokens = JSON.parse(JSON.stringify(session.tokens || []));
+        if (session.encounter && data.rpg) data.rpg.encounter = JSON.parse(JSON.stringify(session.encounter));
+        if (MF.saveNow) MF.saveNow().catch(function () {});
+        MF.renderCurrentPage({ keepScroll: true });
+        MF.toast('Сессия загружена', 'Состояние от ' + String(session.at || '').slice(0, 16).replace('T', ' '), 'success');
+      });
+    });
+
     const chatBox = MF.$('#rpgChat');
     if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
 
