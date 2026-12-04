@@ -59,7 +59,8 @@
         '<i style="background:' + MF.esc(theme.accent) + '"></i><i style="background:' + MF.esc(theme.surface) + '"></i></span>' +
         '<span class="onb-style-copy"><strong>' + MF.esc(MF.t(theme.label)) + '</strong><small>' + MF.esc(MF.t(theme.hint)) + '</small></span></button>';
     }).join('');
-    const patterns = ['contour', 'runes', 'stars', 'grid', 'waves', 'gears'].map(function (patternId) {
+    const patterns = MF.PATTERNS.slice(0, 6).map(function (item) {
+      const patternId = item.id;
       const pattern = MF.PATTERNS.find(function (item) { return item.id === patternId; }) || MF.PATTERNS[0];
       return '<button class="onb-pattern' + (pattern.id === selectedPattern ? ' active' : '') + '" data-onb-pattern="' + MF.esc(pattern.id) + '" title="' + MF.esc(MF.t(pattern.label)) + '">' +
         '<span class="pattern-swatch" data-pattern-swatch="' + MF.esc(pattern.id) + '"></span><span>' + MF.esc(MF.t(pattern.label)) + '</span></button>';

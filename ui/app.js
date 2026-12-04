@@ -5,7 +5,7 @@
   'use strict';
   const MF = window.MF = window.MF || {};
 
-  MF.VERSION = '2.5.0';
+  MF.VERSION = '2.6.0';
   MF.EDITION = 'standard';
   try {
     const editionParam = new URLSearchParams(window.location.search || '').get('edition');
@@ -565,50 +565,43 @@
   };
 
   MF.PATTERNS = [
-    { id: 'contour', label: 'Контуры', hint: 'Старинные карты и линии высот' },
-    { id: 'stars', label: 'Звёзды', hint: 'Ночное небо и созвездия' },
-    { id: 'runes', label: 'Руны', hint: 'Письмена древних народов' },
-    { id: 'waves', label: 'Волны', hint: 'Море, туман и течение' },
-    { id: 'grid', label: 'Сетка', hint: 'Архитектура и звёздные карты' },
-    { id: 'crystals', label: 'Кристаллы', hint: 'Осколки магии и минералы' },
-    { id: 'leaves', label: 'Листья', hint: 'Леса, травы и жизнь' },
-    { id: 'gears', label: 'Шестерни', hint: 'Механизмы и пар' },
-    { id: 'cracks', label: 'Трещины', hint: 'Пепел, руины и время' },
-    { id: 'hex', label: 'Гексы', hint: 'Карты и пчелиные соты' },
-    { id: 'aurora', label: 'Аврора', hint: 'Северное сияние и свет' },
-    { id: 'circuit', label: 'Схемы', hint: 'Технологии и сигналы' },
-    { id: 'dunes', label: 'Дюны', hint: 'Песок и дальние дороги' },
-    { id: 'snow', label: 'Снег', hint: 'Зима и тихие хлопья' },
-    { id: 'bamboo', label: 'Бамбук', hint: 'Восток и сады' }
+    { id: 'none', label: 'Без узора', hint: 'Чистый фон без фактуры' },
+    { id: 'botanical', label: 'Ботаника', hint: 'Пионы и маковые коробочки' },
+    { id: 'floral', label: 'Флораль', hint: 'Цветочный узор' },
+    { id: 'waves', label: 'Волны', hint: 'Японская сейгайха' },
+    { id: 'maze', label: 'Лабиринт', hint: 'Греческий меандр' },
+    { id: 'snowflakes', label: 'Снежинки', hint: 'Морозный узор' },
+    { id: 'hearts', label: 'Сердца', hint: 'Любовь и валентинки' },
+    { id: 'paws', label: 'Следы', hint: 'Звериные лапы' },
+    { id: 'music', label: 'Партитура', hint: 'Ноты и строки' }
   ];
-
   MF.GENRES = [
     {
-      id: 'fantasy', label: 'Фэнтези', labelEn: 'Fantasy', icon: 'i-sparkles', pattern: 'contour', font: 'forum',
+      id: 'fantasy', label: 'Фэнтези', labelEn: 'Fantasy', icon: 'i-sparkles', pattern: 'botanical', font: 'forum',
       themes: ['dark', 'emerald', 'moss'],
       hint: 'Магия, древние королевства и судьбы героев',
       hintEn: 'Magic, ancient kingdoms and heroic destinies'
     },
     {
-      id: 'dnd', label: 'D&D и настольные миры', labelEn: 'D&D & tabletop', icon: 'i-shield', pattern: 'runes', font: 'antiqua',
+      id: 'dnd', label: 'D&D и настольные миры', labelEn: 'D&D & tabletop', icon: 'i-shield', pattern: 'maze', font: 'antiqua',
       themes: ['dungeon', 'dragon', 'heraldry'],
       hint: 'Подземелья, драконы, партии и приключения',
       hintEn: 'Dungeons, dragons, parties and adventures'
     },
     {
-      id: 'medieval', label: 'Средневековье', labelEn: 'Medieval', icon: 'i-crown', pattern: 'grid', font: 'manuscript',
+      id: 'medieval', label: 'Средневековье', labelEn: 'Medieval', icon: 'i-crown', pattern: 'maze', font: 'manuscript',
       themes: ['parchment', 'heraldry', 'copper'],
       hint: 'Дома, турниры, интриги и хроники',
       hintEn: 'Houses, tournaments, intrigue and chronicles'
     },
     {
-      id: 'scifi', label: 'Фантастика', labelEn: 'Science fiction', icon: 'i-compass', pattern: 'grid', font: 'modern',
+      id: 'scifi', label: 'Фантастика', labelEn: 'Science fiction', icon: 'i-compass', pattern: 'maze', font: 'modern',
       themes: ['nebula', 'terminal', 'starship'],
       hint: 'Звёзды, технологии и будущее',
       hintEn: 'Stars, technology and the future'
     },
     {
-      id: 'dark', label: 'Тёмное фэнтези', labelEn: 'Dark fantasy', icon: 'i-moon', pattern: 'runes', font: 'manuscript',
+      id: 'dark', label: 'Тёмное фэнтези', labelEn: 'Dark fantasy', icon: 'i-moon', pattern: 'maze', font: 'manuscript',
       themes: ['bloodmoon', 'grimoire', 'obsidian'],
       hint: 'Проклятия, кровь и цена силы',
       hintEn: 'Curses, blood and the price of power'
@@ -620,25 +613,25 @@
       hintEn: 'Spirits, clans, jade and honor'
     },
     {
-      id: 'steampunk', label: 'Стимпанк', labelEn: 'Steampunk', icon: 'i-settings', pattern: 'gears', font: 'modern',
+      id: 'steampunk', label: 'Стимпанк', labelEn: 'Steampunk', icon: 'i-settings', pattern: 'maze', font: 'modern',
       themes: ['brass', 'copper', 'steel'],
       hint: 'Пар, шестерни и викторианские тайны',
       hintEn: 'Steam, gears and Victorian mysteries'
     },
     {
-      id: 'postapoc', label: 'Постапокалипсис', labelEn: 'Post-apocalyptic', icon: 'i-alert', pattern: 'cracks', font: 'compact',
+      id: 'postapoc', label: 'Постапокалипсис', labelEn: 'Post-apocalyptic', icon: 'i-alert', pattern: 'none', font: 'compact',
       themes: ['rust', 'steel', 'moss'],
       hint: 'Руины, выживание и новая надежда',
       hintEn: 'Ruins, survival and new hope'
     },
     {
-      id: 'mythic', label: 'Мифы и легенды', labelEn: 'Myth & legend', icon: 'i-banner', pattern: 'stars', font: 'antiqua',
+      id: 'mythic', label: 'Мифы и легенды', labelEn: 'Myth & legend', icon: 'i-banner', pattern: 'snowflakes', font: 'antiqua',
       themes: ['frost', 'amethyst', 'dark'],
       hint: 'Боги, титаны и сказания начала времён',
       hintEn: 'Gods, titans and tales of the beginning'
     },
     {
-      id: 'urban', label: 'Городское фэнтези', labelEn: 'Urban fantasy', icon: 'i-map', pattern: 'stars', font: 'modern',
+      id: 'urban', label: 'Городское фэнтези', labelEn: 'Urban fantasy', icon: 'i-map', pattern: 'snowflakes', font: 'modern',
       themes: ['rosequartz', 'sapphire', 'obsidian'],
       hint: 'Магия среди небоскрёбов и тайных клубов',
       hintEn: 'Magic among skyscrapers and secret clubs'
@@ -693,7 +686,7 @@
       const stored = localStorage.getItem('mifarium.pattern');
       if (stored && MF.PATTERNS.some(function (pattern) { return pattern.id === stored; })) return stored;
     } catch (e) {}
-    return 'contour';
+    return 'none';
   };
   MF.applyPattern = function () {
     document.documentElement.setAttribute('data-pattern', MF.getPattern());

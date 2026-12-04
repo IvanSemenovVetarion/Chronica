@@ -262,22 +262,6 @@
       '<div class="app-name-row"><input class="input" id="appNameInput" aria-label="Название программы" value="' + MF.esc(MF.getAppName()) + '" maxlength="48" placeholder="Chronica"><button class="btn btn-soft btn-sm" data-action="save-app-name">' + MF.icon('i-check') + 'Сохранить</button></div>' +
       '<p class="field-hint">Название меняется в шапке, на заставке и в заголовке окна. Технические папки и ярлыки остаются прежними.</p></section>' +
 
-      '<section class="panel settings-card"><div class="section-heading"><h2 class="section-title">' + MF.icon('i-sparkles') + 'Жанр и стиль</h2><span class="section-kicker">Настроение мира</span></div>' +
-      '<p class="settings-description">Жанр подбирает палитру, шрифт и узор. Любой стиль можно выбрать отдельно — он сохранится вместе с летописью.</p>' +
-      '<div class="settings-genre-grid">' + MF.GENRES.map(function (genre) {
-        const active = MF.getGenreId() === genre.id || (!MF.getGenreId() && genre.id === 'fantasy');
-        return '<button class="settings-genre ' + (active ? 'active' : '') + '" data-genre-choice="' + MF.esc(genre.id) + '">' +
-          '<span>' + MF.icon(genre.icon) + '</span><strong>' + MF.esc(MF.LANG === 'en' ? genre.labelEn : genre.label) + '</strong>' +
-          '<small>' + MF.esc(MF.LANG === 'en' ? genre.hintEn : genre.hint) + '</small></button>';
-      }).join('') + '</div>' +
-      '<div class="settings-subhead">Стили жанра</div>' +
-      '<div class="settings-style-grid">' + MF.genreMeta(MF.getGenreId() || 'fantasy').themes.map(function (themeId) {
-        const theme = MF.themeMeta(themeId);
-        return '<button class="settings-style ' + (MF.getTheme() === theme.id ? 'active' : '') + '" data-style-choice="' + MF.esc(theme.id) + '">' +
-          '<span class="settings-style-swatch" style="background:linear-gradient(145deg,' + MF.esc(theme.bg) + ',' + MF.esc(theme.surface) + ');border-color:' + MF.esc(theme.accent) + '77"></span>' +
-          '<span><strong>' + MF.esc(MF.t(theme.label)) + '</strong><small>' + MF.esc(MF.t(theme.hint)) + '</small></span></button>';
-      }).join('') + '</div></section>' +
-
       '<section class="panel settings-card"><div class="section-heading"><h2 class="section-title">' + MF.icon('i-users') + 'Поля персонажа</h2><span class="section-kicker">Карточка героя</span></div>' +
       '<p class="settings-description">Отключите стандартные поля, которые не нужны вашему миру. Данные при этом сохранятся и вернутся, если поле снова включить.</p>' +
       '<div class="character-fields-grid">' + MF.STANDARD_CHARACTER_FIELDS.map(function (field) {
