@@ -495,6 +495,7 @@
     t.profileName = t.profileName || 'Игрок';
     t.map = t.map || '';
     t.chat = Array.isArray(t.chat) ? t.chat : [];
+    t.tokens = Array.isArray(t.tokens) ? t.tokens : [];
     return t;
   }
 
@@ -557,8 +558,14 @@
     const all = sheets();
     const characters = all.filter(function (sheet) { return sheet.kind !== 'monster'; });
     const monsters = all.filter(function (sheet) { return sheet.kind === 'monster'; });
+    const tokens = t.tokens.map(function (token) {
+      const inner = token.portrait
+        ? '<img src="' + MF.esc(token.portrait) + '" alt="">'
+        : MF.esc(String(token.name || '?').slice(0, 2));
+      return '<button type="button" class="rpg-token" data-rpg-token="' + MF.esc(token.id) + '" style="left:' + (Number(token.x) || 50) + '%;top:' + (Number(token.y) || 50) + '%" title="' + MF.esc(token.name) + '">' + inner + '</button>';
+    }).join('');
     const map = t.map
-      ? '<img class="rpg-map-image" src="' + MF.esc(t.map) + '" alt="Карта стола">'
+      ? '<div class="rpg-map-canvas" data-rpg-map-canvas><img class="rpg-map-image" src="' + MF.esc(t.map) + '" alt="Карта стола" draggable="false">' + tokens + '</div>'
       : '<div class="rpg-map-empty">' + MF.icon('i-map') + '<span>' + (gm ? 'Загрузите карту поля боя или города.' : 'Мастер ещё не загрузил карту.') + '</span></div>';
     const charsHtml = characters.length
       ? '<div class="rpg-party-grid">' + characters.map(tableCard).join('') + '</div>'
@@ -737,6 +744,55 @@
     reader.readAsDataURL(file);
   }
 
+  MF.bindTableTokens = function () {
+    const canvas = MF.$('[data-rpg-map-canvas]');
+    if (!canvas) return;
+    const t = table();
+    MF.$$('[data-rpg-token]').forEach(function (token) {
+      let dragging = false;
+      const move = function (event) {
+        if (!dragging) return;
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const x = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
+        const y = Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100));
+        token.style.left = x + '%';
+        token.style.top = y + '%';
+        token.dataset.x = String(Math.round(x));
+        token.dataset.y = String(Math.round(y));
+      };
+      const finish = function () {
+        if (!dragging) return;
+        dragging = false;
+        token.classList.remove('is-dragging');
+        const id = token.getAttribute('data-rpg-token');
+        const entry = (t.tokens || []).find(function (item) { return item.id === id; });
+        if (entry) {
+          entry.x = Number(token.dataset.x) || 50;
+          entry.y = Number(token.dataset.y) || 50;
+          if (MF.saveNow) MF.saveNow().catch(function () {});
+        }
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', finish);
+      };
+      token.addEventListener('pointerdown', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        dragging = true;
+        token.classList.add('is-dragging');
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', finish);
+      });
+      token.addEventListener('contextmenu', function (event) {
+        if (t.role !== 'gm') return;
+        event.preventDefault();
+        const id = token.getAttribute('data-rpg-token');
+        t.tokens = (t.tokens || []).filter(function (item) { return item.id !== id; });
+        if (MF.saveNow) MF.saveNow().catch(function () {});
+        MF.renderCurrentPage({ keepScroll: true });
+      });
+    });
+  };
   MF.bindSrdTools = function () {
     MF.$$('[data-rpg-srd-cat]').forEach(function (button) {
       button.addEventListener('click', function () {

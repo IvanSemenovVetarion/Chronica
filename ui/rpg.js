@@ -89,6 +89,34 @@
     t.chat = t.chat.slice(-200);
   }
 
+  MF.rpgPushRoll = pushRoll;
+
+  /* Фишка на карте стола: персонаж из летописи или лист D&D */
+  MF.rpgAddToken = function (options) {
+    const opts = options || {};
+    const data = MF.state.data;
+    data.rpg = data.rpg || {};
+    data.rpg.table = data.rpg.table || {};
+    const t = data.rpg.table;
+    t.tokens = Array.isArray(t.tokens) ? t.tokens : [];
+    if (t.tokens.length >= 24) {
+      MF.toast('Хватит фишек', 'На карте уже 24 фишки.', 'info');
+      return null;
+    }
+    const token = {
+      id: MF.uid('tok'),
+      name: opts.name || MF.t('Фишка'),
+      characterId: opts.characterId || '',
+      sheetId: opts.sheetId || '',
+      portrait: opts.portrait || '',
+      x: 50,
+      y: 50
+    };
+    t.tokens.push(token);
+    MF.saveNow().catch(function () {});
+    MF.toast('Фишка на карте', token.name + ' — перетащите на нужное место.', 'success');
+    return token;
+  };
   function rollFor(fighter, announce) {
     const mod = initiativeMod(fighter);
     const roll = d20();
@@ -250,7 +278,13 @@
         '<button type="submit" class="btn btn-primary btn-sm">' + MF.icon('i-check') + MF.t('Записать') + '</button></form>' +
         (notes ? '<ul class="gm-notes">' + notes + '</ul>' : '') + '</section>' +
         '</div>' +
-        '<section class="gm-card gm-card--wide"><h3>' + MF.t('Статьи под рукой') + '</h3>' +
+        '<section class="gm-card"><h3>' + MF.t('Генераторы') + '</h3>' +
+        '<div class="gm-generators">' +
+        '<button type="button" class="btn btn-soft btn-sm" data-gm-gen="tavern">' + MF.icon('i-home') + MF.t('Трактир') + '</button>' +
+        '<button type="button" class="btn btn-soft btn-sm" data-gm-gen="npc">' + MF.icon('i-user') + MF.t('Имя NPC') + '</button>' +
+        '<button type="button" class="btn btn-soft btn-sm" data-gm-gen="rumor">' + MF.icon('i-feather') + MF.t('Слух') + '</button></div>' +
+        (MF.state.ui.gmGenerated ? '<div class="gm-generated"><small>' + MF.esc(MF.state.ui.gmGenerated.label) + '</small><p>' + MF.linkify(MF.state.ui.gmGenerated.text) + '</p></div>' : '<p class="gm-empty">' + MF.t('Соберите трактир, имя или слух из своих же записей.') + '</p>') +
+        '</section>' +        '<section class="gm-card gm-card--wide"><h3>' + MF.t('Статьи под рукой') + '</h3>' +
         (pins ? '<div class="gm-pins">' + pins + '</div>' : '<p class="gm-empty">' + MF.t('Закрепите статьи лора, чтобы открывать их одним нажатием.') + '</p>') +
         (loreOptions ? '<form class="gm-inline" id="gmPinForm"><select class="select" id="gmPinSelect" aria-label="' + MF.t('Статья') + '">' + loreOptions + '</select>' +
           '<button type="submit" class="btn btn-soft btn-sm">' + MF.icon('i-plus') + MF.t('Закрепить') + '</button></form>' : '') +
@@ -549,6 +583,46 @@
       });
     });
 
+    /* ---------- Генераторы из данных мира ---------- */
+    const pick = function (list) { return list.length ? list[Math.floor(Math.random() * list.length)] : null; };
+    const tavernWords = ['Тихий', 'Пепельный', 'Медный', 'Северный', 'Кривой', 'Последний', 'Тёплый', 'Слепой'];
+    const tavernStems = ['олень', 'волк', 'фонарь', 'мост', 'якорь', 'клинок', 'котёл', 'венец'];
+    MF.$$('[data-gm-gen]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        const kind = button.getAttribute('data-gm-gen');
+        let result = null;
+        if (kind === 'tavern') {
+          const place = pick((data.locations || []).filter(function (item) { return item.name; }));
+          const host = pick((data.characters || []).filter(function (item) { return item.name; }));
+          const name = '«' + pick(tavernWords) + ' ' + pick(tavernStems) + '»';
+          let text = 'Трактир ' + name + '.';
+          if (host) text += ' Держит ' + host.name + '.';
+          text += place ? ' По вечерам здесь говорят о том, что рядом с местом «' + place.name + '» не всё чисто.' : ' По вечерам здесь говорят о старых долгах.';
+          result = { label: MF.t('Трактир'), text: text };
+        } else if (kind === 'npc') {
+          const names = (data.characters || []).map(function (item) { return String(item.name || '').trim(); }).filter(Boolean);
+          const source = names.length ? pick(names).split(' ') : ['Эйрик', 'Вельд'];
+          const first = source[0].slice(0, Math.max(3, Math.ceil(source[0].length / 2)));
+          const second = source.length > 1 ? source[1].slice(-Math.max(3, Math.ceil(source[1].length / 2))) : 'ольф';
+          const species = pick((data.races || []).filter(function (item) { return item.name; }));
+          result = {
+            label: MF.t('Имя NPC'),
+            text: first + second + (species ? ' · ' + species.name : '') + '. Придумайте ремесло и одну просьбу — этого хватит на сцену.'
+          };
+        } else {
+          const article = pick((data.lore || []).filter(function (item) { return item.title; }));
+          const place = pick((data.locations || []).filter(function (item) { return item.name; }));
+          result = {
+            label: MF.t('Слух'),
+            text: article
+              ? 'В ' + (place ? place.name : 'городе') + ' рассказывают, что в статье «' + article.title + '» есть доля правды, о которой молчат.'
+              : 'В ' + (place ? place.name : 'городе') + ' рассказывают о знамении, которому никто не верит.'
+          };
+        }
+        MF.state.ui.gmGenerated = result;
+        MF.renderCurrentPage({ keepScroll: true });
+      });
+    });
     /* ---------- Сессия → событие летописи ---------- */
     MF.$$('[data-rpg-session-event]').forEach(function (button) {
       button.addEventListener('click', function () {
@@ -625,6 +699,7 @@
       MF.state.ui.rpgSessionEdit = '';
       MF.renderCurrentPage({ keepScroll: true });
     });
+    if (MF.bindTableTokens) MF.bindTableTokens();
     if (MF.bindSrdTools) MF.bindSrdTools();
   };
 })();

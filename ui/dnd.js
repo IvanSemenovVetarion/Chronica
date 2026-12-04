@@ -141,6 +141,41 @@
       return '<div class="dnd-slot-row"><span class="dnd-slot-lvl">' + lvl + '</span><span class="dnd-slot-pips">' + pips + '</span><em>' + (slot.max - used) + '/' + slot.max + '</em></div>';
     }).join('');
   }
+  /* Монеты: разбор строки и компактная запись по 10 */
+  MF.dndMoneyParts = function (text) {
+    const value = String(text || '').trim();
+    const out = { cpTotal: 0, ok: false, junk: '' };
+    if (!value) return out;
+    const re = /(\d+)\s*(пм|зм|см|мм|pp|gp|sp|cp)/gi;
+    let match;
+    let total = 0;
+    while ((match = re.exec(value)) !== null) {
+      const amount = Number(match[1]) || 0;
+      const unit = match[2].toLowerCase();
+      const mult = (unit === 'пм' || unit === 'pp') ? 1000 : (unit === 'зм' || unit === 'gp') ? 100 : (unit === 'см' || unit === 'sp') ? 10 : 1;
+      total += amount * mult;
+    }
+    out.cpTotal = total;
+    out.junk = value.replace(re, '').replace(/[\s,;·.]/g, '');
+    out.ok = total > 0 && out.junk.length === 0;
+    return out;
+  };
+  MF.dndMoneyCompact = function (cpValue) {
+    const total = Math.max(0, Math.round(Number(cpValue) || 0));
+    const gp = Math.floor(total / 100);
+    const sp = Math.floor((total % 100) / 10);
+    const cp = total % 10;
+    const parts = [];
+    if (gp) parts.push(gp + ' зм');
+    if (sp) parts.push(sp + ' см');
+    if (cp) parts.push(cp + ' мм');
+    return parts.length ? parts.join(' · ') : '0 зм';
+  };
+  MF.dndMoneySummary = function (text) {
+    const parts = MF.dndMoneyParts(text);
+    if (!parts.ok) return null;
+    return { cp: parts.cpTotal, label: MF.dndMoneyCompact(parts.cpTotal) };
+  };
   MF.dndSheetCard = function (sheet) {
     const edition = MF.DND_EDITIONS.find(function (item) { return item.id === sheet.edition; }) || MF.DND_EDITIONS[0];
     const abilities = MF.DND_ABILITIES.map(function (ability) {
@@ -153,6 +188,13 @@
     const perceptionProf = (sheet.skills || []).indexOf('perception') !== -1 ? prof : 0;
     const initiative = Math.floor((dex - 10) / 2);
     const passive = 10 + Math.floor((wis - 10) / 2) + perceptionProf;
+    const money = MF.dndMoneySummary(sheet.money);
+    const str = Number((sheet.abilities || {}).str) || 10;
+    const capacity = str * 15;
+    const carried = Number(sheet.carriedWeight) || 0;
+    const macroBtn = function (kind, label, icon) {
+      return '<button type="button" class="dnd-macro" data-action="dnd-macro" data-id="' + MF.esc(sheet.id) + '" data-macro="' + kind + '">' + MF.icon(icon) + label + '</button>';
+    };
     return '<article class="dnd-sheet-card" data-action="edit-dnd-sheet" data-id="' + MF.esc(sheet.id) + '" role="button" tabindex="0">' +
       '<div class="dnd-sheet-head"><span class="dnd-edition-badge">' + MF.esc(MF.LANG === 'en' ? edition.labelEn : edition.label) + '</span>' +
       '<button class="icon-btn is-danger dnd-sheet-delete" data-action="delete-dnd-sheet" data-id="' + MF.esc(sheet.id) + '" title="' + MF.t('Удалить лист') + '">' + MF.icon('i-trash') + '</button></div>' +
@@ -160,6 +202,9 @@
       '<p>' + MF.esc([MF.dndClassLabel(sheet.className), sheet.level ? (MF.LANG === 'en' ? 'lvl ' : 'ур. ') + sheet.level : '', sheet.species].filter(Boolean).join(' · ') || MF.t('Лист ещё не заполнен')) + '</p>' +
       '<div class="dnd-mini-abilities">' + abilities + '</div>' +
       '<div class="dnd-sheet-actions"><button type="button" class="btn btn-soft btn-sm" data-rpg-to-combat="' + MF.esc(sheet.id) + '">' + MF.icon('i-swords') + 'В бой</button>' + '<button type="button" class="btn btn-ghost btn-sm" data-action="dnd-long-rest" data-id="' + MF.esc(sheet.id) + '">' + MF.icon('i-moon') + 'Длинный отдых</button></div>' +'<div class="dnd-slots">' + slotPips(sheet) + '</div>' +
+      '<div class="dnd-macros">' + macroBtn('init', 'Инициатива', 'i-swords') + macroBtn('perc', 'Внимательность', 'i-eye') + macroBtn('hitdie', 'Кость хитов', 'i-heart') + '</div>' +
+      ((money || carried) ? '<div class="dnd-sheet-money">' + (money ? '<span>Монеты <b>' + MF.esc(money.label) + '</b></span><button type="button" class="link-btn" data-action="dnd-coin" data-id="' + MF.esc(sheet.id) + '">уравнять</button>' : '') +
+        (carried ? '<span class="' + (carried > capacity ? 'is-over' : '') + '">Вес <b>' + carried + ' / ' + capacity + '</b></span>' : '') + '</div>' : '') +
       '<div class="dnd-sheet-meta"><span>AC <b>' + MF.esc(sheet.ac || '—') + '</b></span><span>HP <b>' + MF.esc((sheet.hpCurrent != null ? sheet.hpCurrent : (sheet.hpMax || '-')) + '/' + (sheet.hpMax || '-')) + '</b></span><span>' + MF.t('Инициатива') + ' <b>' + (initiative >= 0 ? '+' + initiative : initiative) + '</b></span><span>' + MF.t('Пассивное внимание') + ' <b>' + passive + '</b></span><span>' + MF.t('Скорость') + ' <b>' + MF.esc(sheet.speed || '—') + '</b></span></div></article>';
   };
 

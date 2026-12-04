@@ -216,6 +216,7 @@
     content += MF.backlinksSection('character', character.id);
     content += recordDates(character);
     const footer = (MF.isAndroid ? '' : '<button class="btn btn-ghost btn-sm" data-action="print-character" data-id="' + MF.esc(character.id) + '">' + MF.icon('i-doc') + 'Печать</button>') +
+      (MF.rpgAddToken ? '<button class="btn btn-ghost btn-sm" data-action="character-to-table" data-id="' + MF.esc(character.id) + '">' + MF.icon('i-users') + 'На стол</button>' : '') +
       (tree
       ? '<button class="btn btn-ghost btn-sm" data-action="open-tree" data-tree-id="' + MF.esc(tree.id) + '">' + MF.icon('i-tree') + MF.esc(MF.t(tree.name)) + '</button>'
       : '<button class="btn btn-ghost btn-sm" data-nav="tree">' + MF.icon('i-tree') + 'Древо</button>') +
@@ -1339,6 +1340,7 @@
       '<div class="form-field span-full"><span class="field-label">Навыки</span>' + checkboxGrid('skills', skills) + '</div>' +
       '<div class="form-section">Снаряжение и способности</div>' +
       inputField('money', 'Монеты', s.money, { placeholder: '15 зм, 8 см, 2 мм' }) +
+      inputField('carriedWeight', 'Вес снаряжения, фунты', String(s.carriedWeight || ''), { type: 'number', placeholder: '42', hint: 'Грузоподъёмность считается по Силе: Сила × 15.' }) +
       textareaField('equipment', 'Предметы и снаряжение', s.equipment, { cls: 'form-textarea-tall', placeholder: 'Оружие, броня, зелья, инструменты…' }) +
       textareaField('spells', 'Заклинания', s.spells, { cls: 'form-textarea-tall', placeholder: 'Круг, школа, подготовленные заклинания…' }) +
       '<div class="form-field span-full"><span class="field-label">Ячейки заклинаний</span>' + slotInputs(s) + '<span class="field-hint">Укажите максимум ячеек для каждого уровня. Потраченные ячейки отмечаются на карточке листа.</span></div>' +
@@ -2332,6 +2334,7 @@
       entity.kind = valueOf(form, 'kind') === 'monster' ? 'monster' : 'character';
       entity.portrait = valueOf(form, 'image');
       entity.money = valueOf(form, 'money');
+      entity.carriedWeight = MF.clamp(Math.round(Number(valueOf(form, 'carriedWeight')) || 0), 0, 9999);
       entity.allies = valueOf(form, 'allies');
       entity.updatedAt = now;
       if (!existing) {
@@ -3609,7 +3612,68 @@
       });
       return;
     }
-    if (action === 'dnd-slot') {
+    if (action === 'character-to-table') {
+      event.preventDefault();
+      event.stopPropagation();
+      const character = MF.getEntity('character', id);
+      if (!character) return;
+      MF.closeAllOverlays();
+      MF.rpgAddToken({ name: character.name, characterId: character.id, portrait: character.portrait || '' });
+      MF.state.ui.rpgTab = 'table';
+      MF.navigate('rpg');
+      return;
+    }    if (action === 'dnd-macro') {
+      event.preventDefault();
+      event.stopPropagation();
+      const sheet = (MF.state.data.dndSheets || []).find(function (item) { return item.id === id; });
+      if (!sheet) return;
+      const kind = actionEl.getAttribute('data-macro');
+      const dex = Math.floor(((Number((sheet.abilities || {}).dex) || 10) - 10) / 2);
+      const wis = Math.floor(((Number((sheet.abilities || {}).wis) || 10) - 10) / 2);
+      const con = Math.floor(((Number((sheet.abilities || {}).con) || 10) - 10) / 2);
+      const prof = Number(sheet.proficiency) || MF.dndProficiency(sheet.level);
+      const d20 = function () { return 1 + Math.floor(Math.random() * 20); };
+      const roll = d20();
+      let mod = 0;
+      let label = '';
+      let detail = '';
+      if (kind === 'init') { mod = dex; label = MF.t('Инициатива'); detail = 'Ловкость'; }
+      else if (kind === 'perc') {
+        mod = wis + ((sheet.skills || []).indexOf('perception') !== -1 ? prof : 0);
+        label = MF.t('Внимательность');
+        detail = 'Мудрость' + ((sheet.skills || []).indexOf('perception') !== -1 ? ' + владение' : '');
+      } else {
+        const dice = String(sheet.hitDice || 'd8').replace(/[^d0-9]/gi, '') || 'd8';
+        const sides = Number(dice.split('d')[1]) || 8;
+        const hit = 1 + Math.floor(Math.random() * sides);
+        mod = con;
+        label = MF.t('Кость хитов');
+        detail = 'd' + sides;
+        const total = hit + mod;
+        if (MF.rpgPushRoll) MF.rpgPushRoll(sheet.name, label + ': 1' + detail + '(' + hit + ')' + (mod ? ' ' + (mod > 0 ? '+' : '') + mod : ''), total, detail);
+        MF.toast(label, sheet.name + ': ' + total, 'success');
+        return;
+      }
+      const total = roll + mod;
+      if (MF.rpgPushRoll) MF.rpgPushRoll(sheet.name, label + ': 1d20(' + roll + ')' + (mod ? ' ' + (mod > 0 ? '+' : '') + mod : ''), total, detail);
+      MF.toast(label, sheet.name + ': ' + total, 'success');
+      return;
+    }
+    if (action === 'dnd-coin') {
+      event.preventDefault();
+      event.stopPropagation();
+      const sheet = (MF.state.data.dndSheets || []).find(function (item) { return item.id === id; });
+      if (!sheet) return;
+      const parts = MF.dndMoneyParts(sheet.money);
+      if (!parts.ok) { MF.toast('Не разобрать монеты', 'Запишите так: 15 зм, 8 см, 2 мм.', 'info'); return; }
+      sheet.money = MF.dndMoneyCompact(parts.cpTotal);
+      sheet.updatedAt = MF.nowISO();
+      MF.saveNow().then(function () {
+        MF.renderCurrentPage({ keepScroll: true });
+        MF.toast('Монеты уравнены', sheet.money, 'success');
+      }).catch(function () {});
+      return;
+    }    if (action === 'dnd-slot') {
       event.preventDefault();
       event.stopPropagation();
       const sheet = (MF.state.data.dndSheets || []).find(function (item) { return item.id === id; });

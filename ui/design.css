@@ -1359,3 +1359,55 @@ body.print-mode .app-shell, body.print-mode .sidebar, body.print-mode .topbar { 
 .gm-pin { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; border: 1px solid var(--border-subtle); border-radius: 99px; background: var(--bg-secondary); }
 .gm-pin .icon-btn { width: 20px; height: 20px; }
 .rpg-session-linked { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; color: var(--accent); }
+/* ---------- Макросы бросков и монеты ---------- */
+.dnd-macros { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.dnd-macro {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 99px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.dnd-macro:hover { border-color: var(--accent); color: var(--text); }
+.dnd-macro .icon { width: 11px; height: 11px; opacity: .8; }
+.dnd-sheet-money { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; color: var(--text-muted); font-size: 11px; }
+.dnd-sheet-money b { color: var(--text); font-weight: 600; }
+.dnd-sheet-money .is-over b { color: var(--danger, #b4453a); }
+.dnd-sheet-money .link-btn { font-size: 11px; }
+
+/* ---------- Фишки на карте ---------- */
+.rpg-map-canvas { position: relative; display: block; }
+.rpg-map-canvas .rpg-map-image { display: block; width: 100%; border-radius: var(--radius-md); }
+.rpg-token {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-family: var(--font-heading);
+  font-size: 14px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .6);
+  overflow: hidden;
+  touch-action: none;
+}
+.rpg-token:active { cursor: grabbing; }
+.rpg-token img { width: 100%; height: 100%; object-fit: cover; }
+.rpg-token.is-dragging { transform: scale(1.08); z-index: 5; }
+/* ---------- Генераторы мастера ---------- */
+.gm-generators { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.gm-generated { padding: 10px 12px; border-left: 2px solid var(--accent); background: var(--bg-secondary); border-radius: var(--radius-sm, 8px); }
+.gm-generated small { display: block; color: var(--text-muted); font-size: 10px; margin-bottom: 3px; }
+.gm-generated p { margin: 0; font-size: var(--fs-small); line-height: 1.5; }
