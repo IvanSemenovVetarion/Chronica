@@ -101,7 +101,7 @@ html[data-theme="light"] {
 }
 
 /* ---------- 2. Световое поле за стеклом ---------- */
-body::before {
+body:not(.has-custom-bg)::before {
   content: '';
   position: fixed;
   inset: -12vmax;
@@ -124,10 +124,11 @@ body::before {
   animation: glass-light 36s ease-in-out infinite alternate;
 }
 
-html[data-theme="light"] body::before { opacity: .25; }
+/* Пользовательская картинка живёт на body::before (extras.css). Световое поле
+   стекла отключается через :not(), иначе оно перекрывало фон и «не работало». */
+html[data-theme="light"] body:not(.has-custom-bg)::before { opacity: .25; }
 
-/* пользовательская обложка мира важнее нашего света */
-body.has-custom-bg::before { display: none; }
+body.has-custom-bg::before { display: block; }
 
 /* поверх пользовательского фона стекло плотнее — иначе текст теряется */
 body.has-custom-bg {
