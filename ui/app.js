@@ -5,7 +5,7 @@
   'use strict';
   const MF = window.MF = window.MF || {};
 
-  MF.VERSION = '2.11.1';
+  MF.VERSION = '2.12.0';
   MF.EDITION = 'standard';
   try {
     const editionParam = new URLSearchParams(window.location.search || '').get('edition');
@@ -34,6 +34,7 @@
     factions: 'Фракции',
     races: 'Расы',
     lore: 'Лор',
+    wiki: 'Энциклопедия',
     library: 'Библиотека',
     map: 'Карта мира',
     dnd: 'D&D',
@@ -498,6 +499,7 @@
     { page: 'map', group: 'world', label: 'Карта мира', icon: 'i-map' },
     { page: 'races', group: 'chronicle', label: 'Расы', icon: 'i-race' },
     { page: 'lore', group: 'chronicle', label: 'Лор', icon: 'i-book' },
+    { page: 'wiki', group: 'chronicle', label: 'Энциклопедия', icon: 'i-globe' },
     { page: 'library', group: 'chronicle', label: 'Библиотека', icon: 'i-scroll' },
     { page: 'timeline', group: 'chronicle', label: 'Хронология', icon: 'i-hourglass' },
     { page: 'calendar', group: 'chronicle', label: 'Календарь', icon: 'i-calendar' },
@@ -2211,6 +2213,7 @@
       locations: data.locations.length,
       factions: data.factions.length,
       lore: data.lore.length,
+      wiki: MF.wikiCount ? MF.wikiCount() : 0,
       books: data.books.length,
       events: data.events.length,
       notes: data.notes.length,
@@ -2218,7 +2221,7 @@
       relations: data.relations.length,
       rpg: data.rpg ? data.rpg.sessions.length : 0
     };
-    const ids = { characters: '#navCountCharacters', regions: '#navCountRegions', races: '#navCountRaces', locations: '#navCountLocations', factions: '#navCountFactions', lore: '#navCountLore', books: '#navCountBooks', events: '#navCountEvents', notes: '#navCountNotes', calendar: '#navCountCalendar', relations: '#navCountRelations', rpg: '#navCountRpg' };
+    const ids = { characters: '#navCountCharacters', regions: '#navCountRegions', races: '#navCountRaces', locations: '#navCountLocations', factions: '#navCountFactions', lore: '#navCountLore', wiki: '#navCountWiki', books: '#navCountBooks', events: '#navCountEvents', notes: '#navCountNotes', calendar: '#navCountCalendar', relations: '#navCountRelations', rpg: '#navCountRpg' };
     Object.keys(ids).forEach(function (key) {
       const el = MF.$(ids[key]);
       if (!el) return;

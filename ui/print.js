@@ -139,4 +139,6 @@
     if (event) run(eventHtml(event));
   };
   MF.printWorld = function () { run(worldHtml()); };
+  /* Печать произвольной разметки в стиле документов Chronica (вики, статьи) */
+  MF.printHtml = run;
 })();

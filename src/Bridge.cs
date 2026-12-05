@@ -177,6 +177,8 @@ namespace Mifarium
                 }
                 case "exportWorld":
                     return ExportWorld(args);
+                case "exportHtml":
+                    return ExportHtml(args);
                 case "setLanguage":
                     _storage.SaveLanguage(Arg(args, "language"));
                     return new Dictionary<string, object> { { "language", _storage.GetLanguage() } };
@@ -307,6 +309,35 @@ namespace Mifarium
                 Dictionary<string, object> output = new Dictionary<string, object>();
                 output["path"] = dialog.FileName;
                 Log.Info("Экспорт (" + format + "): " + dialog.FileName);
+                return output;
+            }
+        }
+
+        /* Сохранить готовую HTML-страницу (статья вики, экспорт энциклопедии) */
+        private object ExportHtml(Dictionary<string, object> args)
+        {
+            string html = Arg(args, "html");
+            if (string.IsNullOrWhiteSpace(html))
+                throw new InvalidOperationException("Пустая страница — сохранять нечего.");
+            string name = Arg(args, "name");
+            string baseName = SafeFileName(string.IsNullOrWhiteSpace(name) ? "Chronica — статья" : name.Trim());
+            using (SaveFileDialog dialog = new SaveFileDialog())
+            {
+                dialog.Title = _storage.L("Сохранить статью", "Save article");
+                dialog.Filter = _storage.L("HTML-страница (*.html)|*.html|Все файлы (*.*)|*.*",
+                    "HTML page (*.html)|*.html|All files (*.*)|*.*");
+                dialog.DefaultExt = "html";
+                dialog.AddExtension = true;
+                dialog.OverwritePrompt = true;
+                dialog.FileName = baseName + ".html";
+                DialogResult result = _owner == null
+                    ? dialog.ShowDialog()
+                    : dialog.ShowDialog(_owner);
+                if (result != DialogResult.OK) return null;
+                File.WriteAllText(dialog.FileName, html);
+                Dictionary<string, object> output = new Dictionary<string, object>();
+                output["path"] = dialog.FileName;
+                Log.Info("Экспорт статьи: " + dialog.FileName);
                 return output;
             }
         }

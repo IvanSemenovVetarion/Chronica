@@ -1070,6 +1070,8 @@ body.print-mode .app-shell, body.print-mode .sidebar, body.print-mode .topbar { 
   body > *:not(.print-root) { display: none !important; }
   .print-root { display: block !important; }
   .print-doc { font-family: Georgia, 'Times New Roman', serif; color: #111; background: #fff; max-width: 100%; }
+  /* Глобальные h1–h4 красятся темой (--text-primary) и на белой бумаге были почти невидимы */
+  .print-doc h1, .print-doc h2, .print-doc h3, .print-doc h4 { color: #111; }
   .print-head { border-bottom: 1px solid #222; padding-bottom: 10mm; margin-bottom: 8mm; }
   .print-kicker { font-family: Arial, sans-serif; font-size: 9pt; letter-spacing: .16em; text-transform: uppercase; color: #666; }
   .print-head h1 { font-size: 30pt; margin: 4mm 0 2mm; font-weight: 500; }

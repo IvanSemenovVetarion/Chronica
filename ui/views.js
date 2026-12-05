@@ -887,6 +887,7 @@
     if (page === 'factions') return MF.renderFactions();
     if (page === 'races') return MF.renderRaces();
     if (page === 'lore') return MF.renderLore();
+    if (page === 'wiki' && MF.renderWikiPage) return MF.renderWikiPage();
     if (page === 'library') return MF.renderLibrary();
     if (page === 'map') return MF.renderMap();
     if (page === 'dnd' && MF.renderDnd) return MF.renderDnd();
@@ -907,6 +908,7 @@
     else if (page === 'factions') MF.bindCollectionFilters('factions');
     else if (page === 'races') MF.bindCollectionFilters('races');
     else if (page === 'lore') MF.bindCollectionFilters('lore');
+    else if (page === 'wiki' && MF.bindWikiPage) MF.bindWikiPage();
     else if (page === 'library' && MF.bindLibraryFilters) MF.bindLibraryFilters();
     else if (page === 'map' && MF.bindMap) MF.bindMap();
     else if (page === 'dnd' && MF.bindDnd) MF.bindDnd();
