@@ -114,7 +114,7 @@ build-android.cmd
 dist\Chronica\Chronica.exe
 dist\ChronicaSetup.exe
 dist\Chronica-portable.zip
-dist\Chronica-Android-2.4.1.apk
+dist\Chronica-Android-2.13.0.apk
 ```
 
 Убедитесь, что в `dist\Chronica` нет папки `ChronicaData`, а в архиве нет
@@ -129,7 +129,7 @@ dist\Chronica-Android-2.4.1.apk
 5. Прикрепите файлы:
    - `ChronicaSetup.exe`;
    - `Chronica-portable.zip`;
-   - `Chronica-Android-2.4.1.apk`.
+   - `Chronica-Android-2.13.0.apk`.
 6. Нажмите **Publish release**.
 
 После этого заработают прямые ссылки:
@@ -137,7 +137,7 @@ dist\Chronica-Android-2.4.1.apk
 ```
 https://github.com/IvanSemenovVetarion/Chronica/releases/latest/download/ChronicaSetup.exe
 https://github.com/IvanSemenovVetarion/Chronica/releases/latest/download/Chronica-portable.zip
-https://github.com/IvanSemenovVetarion/Chronica/releases/latest/download/Chronica-Android-2.4.1.apk
+https://github.com/IvanSemenovVetarion/Chronica/releases/latest/download/Chronica-Android-2.13.0.apk
 ```
 
 > Не загружайте `ChronicaData`, `settings.json`, `backups/` и тестовые сборки.

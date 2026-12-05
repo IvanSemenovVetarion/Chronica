@@ -4,7 +4,7 @@
   <p><strong>Тихая мастерская для больших историй.</strong></p>
   <p>Миры, герои, древо рода, карта и летопись — в одном локальном приложении для Windows.</p>
 
-  [![Release](https://img.shields.io/badge/release-v2.11.0-d3ac68?style=flat-square)](https://github.com/IvanSemenovVetarion/Chronica/releases)
+  [![Release](https://img.shields.io/badge/release-v2.13.0-d3ac68?style=flat-square)](https://github.com/IvanSemenovVetarion/Chronica/releases)
   [![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-1f6feb?style=flat-square)](#требования)
   [![Android](https://img.shields.io/badge/Android-7.0%2B-3ddc84?style=flat-square)](ANDROID.md)
   [![License](https://img.shields.io/badge/license-MIT-7f8f6b?style=flat-square)](LICENSE)
@@ -35,7 +35,7 @@ Chronica — программа для тех, кто придумывает м�
 |---|---|
 | [**ChronicaSetup.exe**](https://github.com/IvanSemenovVetarion/Chronica/releases/latest/download/ChronicaSetup.exe) | Установщик для Windows 10/11 x64. Ярлыки и запись в «Приложениях». |
 | [**Chronica-portable.zip**](https://github.com/IvanSemenovVetarion/Chronica/releases/latest/download/Chronica-portable.zip) | Портативная версия. Распакуйте и запустите `Chronica.exe`. |
-| [**Chronica-Android-2.11.0.apk**](https://github.com/IvanSemenovVetarion/Chronica/releases/latest/download/Chronica-Android-2.11.0.apk) | Android 7.0+. Телефон и планшет. |
+| [**Chronica-Android-2.13.0.apk**](https://github.com/IvanSemenovVetarion/Chronica/releases/latest/download/Chronica-Android-2.13.0.apk) | Android 7.0+. Телефон и планшет. |
 | [Все релизы](https://github.com/IvanSemenovVetarion/Chronica/releases) | История версий. |
 
 После установки программа проверяет обновления на GitHub. Если репозиторий
@@ -162,7 +162,7 @@ WebView2-сборки — они уже в архиве.
 
 ### Android
 
-Поставьте `Chronica-Android-2.11.0.apk` на Android 7.0 и новее. На телефоне
+Поставьте `Chronica-Android-2.13.0.apk` на Android 7.0 и новее. На телефоне
 меню выдвижное, карточки и формы в одну колонку; на планшете остаётся
 двухколоночная вёрстка. Данные хранятся внутри приложения.
 
@@ -219,7 +219,7 @@ cd ..\Chronica-Android
 build-android.cmd
 ```
 
-Результат: `Chronica-Android\dist\Chronica-Android-2.11.0.apk`.
+Результат: `Chronica-Android\dist\Chronica-Android-2.13.0.apk`.
 
 `build/`, `dist/`, `backups/` и папки с данными исключены из Git. Для
 Windows-сборки не нужны ни Node.js, ни Visual Studio. Для Android нужны
