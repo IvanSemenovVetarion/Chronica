@@ -29,10 +29,66 @@
     lastFocused = null;
   };
 
-  MF.closeTopOverlay = function () {
+  /* Снимок полей окна: по нему видно, есть ли несохранённый черновик. */
+  function overlaySnapshot(overlay) {
+    if (!overlay) return null;
+    const fields = Array.prototype.slice.call(overlay.querySelectorAll('input, textarea, select')).filter(function (field) {
+      return !field.closest('.rt-bar');   /* панель редактора — не данные формы */
+    });
+    if (!fields.length) return null;
+    const parts = [];
+    fields.forEach(function (field, index) {
+      const isCheck = field.type === 'checkbox' || field.type === 'radio';
+      const value = isCheck ? (field.checked ? '1' : '0') : String(field.value == null ? '' : field.value);
+      parts.push(index + '=' + value);
+    });
+    return parts.join('|');
+  }
+
+  function overlayHasDraft(overlay) {
+    if (!overlay || !overlay.__draft) return false;
+    const current = overlaySnapshot(overlay);
+    return current !== null && current !== overlay.__draft;
+  }
+  MF.overlayHasDraft = overlayHasDraft;
+
+  /* Переснять базовый снимок: редактор текста при монтировании нормализует HTML */
+  MF.refreshOverlayDraft = function (overlay) {
+    if (!overlay) return;
+    overlay.__draft = overlaySnapshot(overlay);
+  };
+
+  let draftNudgeAt = 0;
+  /* Окно с недописанной формой не закрываем случайным кликом — подсказываем. */
+  function nudgeDraft(overlay) {
+    const box = overlay.querySelector('.modal, .drawer');
+    if (box && box.animate) {
+      try {
+        box.animate([
+          { transform: 'translateX(0)' },
+          { transform: 'translateX(-7px)' },
+          { transform: 'translateX(6px)' },
+          { transform: 'translateX(-3px)' },
+          { transform: 'translateX(0)' }
+        ], { duration: 380, easing: 'ease' });
+      } catch (e) {}
+    }
+    const now = Date.now();
+    if (now - draftNudgeAt < 2500) return;
+    draftNudgeAt = now;
+    MF.toast('Черновик не сохранён', 'Нажмите «Сохранить» или «Отмена», чтобы закрыть форму.', 'info');
+  }
+
+  /* force = true — закрытие по явной кнопке («Отмена», крестик, успешное сохранение) */
+  MF.closeTopOverlay = function (force) {
     const root = modalRoot();
     if (!root || !root.lastElementChild) return false;
-    root.removeChild(root.lastElementChild);
+    const top = root.lastElementChild;
+    if (!force && overlayHasDraft(top)) {
+      nudgeDraft(top);
+      return false;
+    }
+    root.removeChild(top);
     syncBodyLock();
     return true;
   };
@@ -45,6 +101,7 @@
     if (MF.localizeDom) MF.localizeDom(root.lastElementChild);
     syncBodyLock();
     const overlay = root.lastElementChild;
+    overlay.__draft = overlaySnapshot(overlay);
     const target = focusSelector ? overlay.querySelector(focusSelector) : null;
     if (target) {
       setTimeout(function () { try { target.focus({ preventScroll: true }); } catch (e) {} }, 25);
@@ -1076,7 +1133,7 @@
         '<button type="button" class="btn btn-primary quick-race-save">' + MF.icon('i-check') + 'Создать и выбрать</button>'
     }), '#quickRaceName');
     if (!overlay) return;
-    overlay.querySelector('.quick-race-cancel').addEventListener('click', function () { MF.closeTopOverlay(); });
+    overlay.querySelector('.quick-race-cancel').addEventListener('click', function () { MF.closeTopOverlay(true); });
     overlay.querySelector('.quick-race-save').addEventListener('click', async function (event) {
       const button = event.currentTarget;
       const nameEl = overlay.querySelector('#quickRaceName');
@@ -1112,7 +1169,7 @@
         const raceInput = form.querySelector('[name=race]');
         if (raceInput) raceInput.value = race.name;
         MF.refreshNavCounts();
-        MF.closeTopOverlay();
+        MF.closeTopOverlay(true);
         MF.toast('Раса создана', '«' + race.name + '» выбрана у персонажа.', 'success');
       } catch (error) {
         button.disabled = false;
@@ -1536,7 +1593,7 @@
       const group = overlay.querySelector('#navItemGroup').value;
       const iconEl = overlay.querySelector('input[name="navIcon"]:checked');
       const icon = iconEl ? iconEl.value : 'i-scroll';
-      MF.closeTopOverlay();
+      MF.closeTopOverlay(true);
       MF.createNavExtra(name, group, icon);
       MF.toast('Пункт меню добавлен', 'Раздел «' + name + '» готов к записям.', 'success');
     });
@@ -1928,7 +1985,7 @@
       '<div class="confirm-actions"><button type="button" class="btn btn-ghost confirm-cancel">Отмена</button>' +
       '<button type="button" class="btn ' + (opts.danger === false ? 'btn-primary' : 'btn-danger') + ' confirm-yes">' + MF.esc(opts.confirmLabel || 'Удалить') + '</button></div></div></div>', '.confirm-cancel');
     if (!overlay) return;
-    overlay.querySelector('.confirm-cancel').addEventListener('click', MF.closeTopOverlay);
+    overlay.querySelector('.confirm-cancel').addEventListener('click', function () { MF.closeTopOverlay(true); });
     overlay.querySelector('.confirm-yes').addEventListener('click', async function (event) {
       const button = event.currentTarget;
       button.disabled = true;
@@ -1953,7 +2010,7 @@
       '<div class="confirm-actions" style="justify-content:flex-end;padding-top:8px"><button type="button" class="btn btn-ghost" data-clean-cancel>Отмена</button>' +
       '<button type="button" class="btn btn-primary" data-clean-create>Начать летопись</button></div></div></div>', '#cleanWorldName');
     if (!overlay) return;
-    overlay.querySelector('[data-clean-cancel]').addEventListener('click', MF.closeTopOverlay);
+    overlay.querySelector('[data-clean-cancel]').addEventListener('click', function () { MF.closeTopOverlay(true); });
     overlay.querySelector('[data-clean-create]').addEventListener('click', async function (event) {
       const button = event.currentTarget;
       const input = overlay.querySelector('#cleanWorldName');
@@ -2718,7 +2775,7 @@
         model: modelEl ? modelEl.value : (MF.state.api.model || 'deepseek-chat')
       }, { timeoutMs: 180000 });
       if (!result || !result.data) throw new Error('DeepSeek не вернул данные для импорта.');
-      MF.closeTopOverlay();
+      MF.closeTopOverlay(true);
       MF.openImportPreview(result.data, result.model);
       if (result.usage && result.usage.total_tokens) MF.toast('Разбор готов', 'Использовано ' + result.usage.total_tokens + ' токенов.', 'success');
     } catch (error) {
@@ -3364,17 +3421,41 @@
     });
   };
 
+  /* Не прошла проверка — подсвечиваем первое пустое обязательное поле */
+  function markMissingFields(form) {
+    const fields = Array.prototype.slice.call(form.querySelectorAll('[required]')).filter(function (field) {
+      return !String(field.value || '').trim();
+    });
+    fields.forEach(function (field) { field.setAttribute('aria-invalid', 'true'); });
+    const first = fields[0];
+    if (!first) return;
+    try {
+      first.focus({ preventScroll: false });
+      if (first.scrollIntoView) first.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    } catch (e) {}
+  }
+
+  document.addEventListener('input', function (event) {
+    const field = event.target;
+    if (field && field.getAttribute && field.getAttribute('aria-invalid') === 'true') field.removeAttribute('aria-invalid');
+  }, true);
+
   document.addEventListener('submit', async function (event) {
     const form = event.target.closest('form[data-form-type]');
     if (!form) return;
     event.preventDefault();
     const submit = form.querySelector('button[type="submit"]');
     if (submit) submit.disabled = true;
+    let saved = false;
     try {
-      await saveEntityForm(form);
+      saved = await saveEntityForm(form);
     } catch (error) {
       MF.toast('Не удалось сохранить', error.message || 'Проверьте данные и попробуйте снова.', 'error');
-      if (submit) submit.disabled = false;
+    }
+    /* Проверка не прошла — кнопка обязана снова стать активной, иначе форма «залипает» */
+    if (!saved) {
+      if (submit && submit.isConnected) submit.disabled = false;
+      markMissingFields(form);
     }
   });
 
@@ -3387,7 +3468,7 @@
 
     if (action === 'close-overlay') {
       event.preventDefault();
-      MF.closeTopOverlay();
+      MF.closeTopOverlay(true);
       return;
     }
     if (action === 'new-character') { event.preventDefault(); MF.openCharacterForm(); return; }
@@ -3960,6 +4041,7 @@
     const backdrop = event.target;
     if (!backdrop.classList || !backdrop.classList.contains('overlay')) return;
     if (event.target.closest('.modal, .drawer')) return;
+    /* Клик в пустое место не должен стирать недописанную форму */
     MF.closeTopOverlay();
   });
 

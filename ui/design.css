@@ -1489,7 +1489,7 @@ body.print-mode .app-shell, body.print-mode .sidebar, body.print-mode .topbar { 
 .rpg-side-init { margin: 0 0 12px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }
 .rpg-side-init-row {
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr) auto auto;
+  grid-template-columns: 18px minmax(0, 1fr) auto auto 18px;
   gap: 6px;
   align-items: center;
   padding: 4px 6px;
@@ -1498,6 +1498,24 @@ body.print-mode .app-shell, body.print-mode .sidebar, body.print-mode .topbar { 
   background: var(--bg-secondary);
   font-size: 11.5px;
 }
+.rpg-side-init-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-muted);
+  opacity: .45;
+  cursor: pointer;
+}
+.rpg-side-init-x .icon { width: 12px; height: 12px; }
+.rpg-side-init-row:hover .rpg-side-init-x,
+.rpg-side-init-x:focus-visible { opacity: 1; color: var(--text-primary); }
+.rpg-side-init-x:hover { background: var(--bg-hover); }
 .rpg-side-init-row > span { color: var(--text-muted); font-size: 10px; text-align: center; }
 .rpg-side-init-row strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .rpg-side-init-row em { color: var(--text-muted); font-style: normal; font-size: 10.5px; }

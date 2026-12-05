@@ -109,6 +109,19 @@
   };
 
   /* ---------- Редактор ---------- */
+  /* Открытые полные экраны: Esc сворачивает верхний и не закрывает форму. */
+  const fullscreenStack = [];
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape' || !fullscreenStack.length) return;
+    while (fullscreenStack.length && !fullscreenStack[fullscreenStack.length - 1].wrap.isConnected) {
+      fullscreenStack.pop();
+    }
+    if (!fullscreenStack.length) return;
+    event.preventDefault();
+    event.stopPropagation();
+    fullscreenStack[fullscreenStack.length - 1].leave();
+  }, true);
+
   MF.mountEditor = function (textarea, options) {
     if (!textarea || textarea.dataset.richMounted) return null;
     const opts = options || {};
@@ -134,6 +147,10 @@
 
     const foot = document.createElement('div');
     foot.className = 'rt-foot';
+    const escHint = document.createElement('span');
+    escHint.className = 'rt-esc';
+    escHint.textContent = 'Esc — свернуть';
+    foot.appendChild(escHint);
     const counter = document.createElement('span');
     counter.className = 'rt-count';
     foot.appendChild(counter);
@@ -271,13 +288,80 @@
     g.appendChild(btn('↷', 'Повторить', function () { exec('redo'); }));
     g.appendChild(btn('✕', 'Убрать форматирование', function () { exec('removeFormat'); }));
 
+    /* Полный экран: непрозрачный «лист» на всё окно, выход по Esc или кнопке.
+       Редактор временно переезжает в body: окно и шторка с backdrop-filter
+       создают свой containing block, и position: fixed внутри них упирался
+       в рамку формы вместо всего окна. */
     g = group();
-    const full = btn('⛶', 'Во весь экран', function () {
-      wrap.classList.toggle('rt--fullscreen');
-      full.classList.toggle('is-on', wrap.classList.contains('rt--fullscreen'));
-      area.focus();
-    }, 'rt-btn--wide');
+    const full = btn('⛶', 'Во весь экран', function () { toggleFullscreen(); }, 'rt-btn--wide');
+    full.setAttribute('aria-pressed', 'false');
     g.appendChild(full);
+    const exitFull = btn(icon('i-x') || '✕', 'Свернуть', function () { leaveFullscreen(); }, 'rt-btn--wide rt-exit');
+    g.appendChild(exitFull);
+
+    let anchor = null;
+
+    const isFullscreen = function () { return wrap.classList.contains('rt--fullscreen'); };
+
+    /* Форму закрыли, не выходя из полного экрана, — убираем «лист» из body */
+    const fullscreenWatcher = new MutationObserver(function () {
+      if (!anchor || anchor.isConnected || !wrap.isConnected) return;
+      anchor = null;
+      fullscreenWatcher.disconnect();
+      wrap.classList.remove('rt--fullscreen');
+      full.classList.remove('is-on');
+      full.setAttribute('aria-pressed', 'false');
+      full.title = 'Во весь экран';
+      for (let i = fullscreenStack.length - 1; i >= 0; i--) {
+        if (fullscreenStack[i].wrap === wrap) fullscreenStack.splice(i, 1);
+      }
+      wrap.remove();
+    });
+
+    const enterFullscreen = function () {
+      if (isFullscreen()) return;
+      const sel = window.getSelection();
+      let saved = null;
+      if (sel && sel.rangeCount && area.contains(sel.anchorNode)) saved = sel.getRangeAt(0).cloneRange();
+      anchor = document.createComment('rt-fullscreen-anchor');
+      wrap.parentNode.insertBefore(anchor, wrap);
+      document.body.appendChild(wrap);
+      wrap.classList.add('rt--fullscreen');
+      full.classList.add('is-on');
+      full.setAttribute('aria-pressed', 'true');
+      full.title = 'Свернуть (Esc)';
+      fullscreenStack.push({ wrap: wrap, leave: leaveFullscreen });
+      fullscreenWatcher.observe(document.body, { childList: true, subtree: true });
+      area.focus();
+      if (saved) {
+        try {
+          const live = window.getSelection();
+          live.removeAllRanges();
+          live.addRange(saved);
+        } catch (e) {}
+      }
+    };
+
+    function leaveFullscreen() {
+      if (!isFullscreen()) return;
+      wrap.classList.remove('rt--fullscreen');
+      full.classList.remove('is-on');
+      full.setAttribute('aria-pressed', 'false');
+      full.title = 'Во весь экран';
+      fullscreenWatcher.disconnect();
+      for (let i = fullscreenStack.length - 1; i >= 0; i--) {
+        if (fullscreenStack[i].wrap === wrap) fullscreenStack.splice(i, 1);
+      }
+      if (anchor && anchor.parentNode) anchor.parentNode.replaceChild(wrap, anchor);
+      else if (wrap.parentNode === document.body) wrap.remove();
+      anchor = null;
+      area.focus();
+    }
+
+    function toggleFullscreen() {
+      if (isFullscreen()) leaveFullscreen();
+      else enterFullscreen();
+    }
 
     /* ---------- Вставка картинки ---------- */
     async function insertImage() {
@@ -450,6 +534,11 @@
     });
 
     /* Ctrl+B/I/U работают из коробки, остальное оставляем системе */
+
+    /* Редактор нормализует исходный HTML при монтировании — это не правка
+       пользователя, поэтому обновляем базу «черновика» у окна. */
+    const hostOverlay = wrap.closest('.overlay');
+    if (hostOverlay && MF.refreshOverlayDraft) MF.refreshOverlayDraft(hostOverlay);
 
     return { area: area, sync: sync, wrap: wrap };
   };

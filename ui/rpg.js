@@ -139,6 +139,8 @@
   }
 
   MF.renderRpgPage = function () {
+    /* порядок хода держим в согласии с фишками на карте */
+    if (MF.rpgReconcileEncounter) MF.rpgReconcileEncounter();
     const data = MF.state.data;
     const tab = MF.state.ui.rpgTab || 'statblocks';
     const isPlayer = ((data.rpg.table || {}).role === 'player');

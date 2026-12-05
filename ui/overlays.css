@@ -322,6 +322,21 @@ html[data-theme="light"] .event-detail-type { color: rgba(255, 246, 226, .78); }
 }
 .field-label .req { color: var(--gold); }
 .field-hint { color: var(--muted-2); font-size: 11px; line-height: 1.5; margin-top: -1px; }
+/* Пустое обязательное поле после неудачного сохранения */
+.input[aria-invalid="true"],
+.textarea[aria-invalid="true"],
+.select[aria-invalid="true"] {
+  border-color: rgba(205, 125, 114, .72);
+  box-shadow: 0 0 0 3px rgba(205, 125, 114, .13);
+}
+.input[aria-invalid="true"]::placeholder,
+.textarea[aria-invalid="true"]::placeholder { color: rgba(205, 125, 114, .75); }
+.input[aria-invalid="true"]:focus,
+.textarea[aria-invalid="true"]:focus,
+.select[aria-invalid="true"]:focus {
+  border-color: rgba(205, 125, 114, .82);
+  box-shadow: 0 0 0 3px rgba(205, 125, 114, .17);
+}
 .input, .textarea, .select {
   width: 100%;
   border: 1px solid var(--line);

@@ -154,15 +154,57 @@
 .rt-menu-item small { color: var(--muted-2); font-size: 10px; }
 .rt-menu-empty { padding: 10px; color: var(--muted-2); font-size: 12px; }
 
-/* ---------- Во весь экран ---------- */
+/* ---------- Во весь экран ----------
+   Режим «лист бумаги»: панель закрывает окно целиком и стоит на непрозрачном
+   фоне, поэтому сквозь текст больше не просвечивают форма и страница. */
 .rt--fullscreen {
   position: fixed;
-  inset: 12px;
+  inset: 0;
   z-index: 120;
-  border-radius: 14px;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, .5);
+  border: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(1100px 520px at 50% -12%, color-mix(in srgb, var(--gold) 13%, transparent), transparent 62%),
+    radial-gradient(900px 480px at 104% 108%, color-mix(in srgb, var(--gold) 7%, transparent), transparent 58%),
+    var(--bg);
+  box-shadow: none;
+  animation: rtFullscreenIn 180ms ease both;
 }
-.rt--fullscreen .rt-area { max-height: none; flex: 1; font-size: 16px; }
+@keyframes rtFullscreenIn {
+  from { opacity: 0; transform: scale(.994); }
+  to { opacity: 1; transform: none; }
+}
+.rt--fullscreen .rt-bar {
+  justify-content: center;
+  padding: 10px 18px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.rt--fullscreen .rt-area {
+  max-height: none;
+  flex: 1 1 auto;
+  padding: 34px max(22px, calc(50% - 430px)) 84px;
+  font-size: 17px;
+  line-height: 1.85;
+}
+.rt--fullscreen .rt-foot {
+  padding: 8px max(22px, calc(50% - 430px));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+.rt--fullscreen .rt-count { color: var(--muted); }
+
+/* Кнопка «свернуть» и подсказка по Esc видны только в полном экране */
+.rt-exit { display: none; }
+.rt--fullscreen .rt-exit { display: inline-flex; }
+.rt-esc {
+  display: none;
+  margin-right: auto;
+  color: var(--muted-2);
+  font-size: 11px;
+  letter-spacing: .04em;
+}
+.rt--fullscreen .rt-esc { display: inline; }
 
 /* ---------- Готовый текст ---------- */
 .rich-content { white-space: normal; }

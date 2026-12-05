@@ -5,7 +5,7 @@
   'use strict';
   const MF = window.MF = window.MF || {};
 
-  MF.VERSION = '2.11.0';
+  MF.VERSION = '2.11.1';
   MF.EDITION = 'standard';
   try {
     const editionParam = new URLSearchParams(window.location.search || '').get('edition');
@@ -1328,10 +1328,19 @@
       return {
         id: fighter.id || MF.uid('cb'),
         name: name,
+        /* Привязка к фишке на карте: без неё «Бросить всем» каждый раз
+           добавлял дубли, потому что не узнавал уже добавленного бойца. */
+        tokenId: String(fighter.tokenId || ''),
+        sheetId: String(fighter.sheetId || ''),
         initiative: Math.round(Number(fighter.initiative) || 0),
+        initMod: Math.round(Number(fighter.initMod) || 0),
         hp: Math.round(Number(fighter.hp) || 0),
         maxHp: Math.round(Number(fighter.maxHp) || 0),
-        note: String(fighter.note || '')
+        note: String(fighter.note || ''),
+        acted: !!fighter.acted,
+        conditions: (Array.isArray(fighter.conditions) ? fighter.conditions : []).map(function (id) {
+          return String(id || '');
+        }).filter(Boolean).slice(0, 24)
       };
     }).filter(Boolean);
     out.rpg.sessions = (Array.isArray(out.rpg.sessions) ? out.rpg.sessions : []).map(function (session) {
@@ -1362,12 +1371,15 @@
     out.rpg.table.chat = (Array.isArray(out.rpg.table.chat) ? out.rpg.table.chat : []).map(function (message) {
       if (!message || typeof message !== 'object') return null;
       const text = String(message.text || '').trim();
-      if (!text) return null;
+      const kind = message.kind === 'roll' ? 'roll' : 'text';
+      /* Броски инициативы приходят без текста — раньше они пропадали при сохранении. */
+      if (!text && kind !== 'roll') return null;
       return {
         id: message.id || MF.uid('msg'),
         author: String(message.author || 'Игрок').slice(0, 80),
         role: message.role === 'gm' ? 'gm' : 'player',
-        kind: message.kind === 'roll' ? 'roll' : 'text',
+        kind: kind,
+        secret: !!message.secret,
         text: text.slice(0, 2000),
         formula: String(message.formula || '').slice(0, 120),
         total: message.total == null ? '' : String(message.total).slice(0, 30),

@@ -568,7 +568,8 @@
       return '<li class="rpg-side-init-row' + (index === turn ? ' is-current' : '') + (fighter.acted ? ' is-done' : '') + '">' +
         '<span>' + (index + 1) + '</span><strong>' + MF.esc(fighter.name) + '</strong>' +
         (fighter.maxHp ? '<em>' + fighter.hp + '/' + fighter.maxHp + '</em>' : '') +
-        '<b>' + fighter.initiative + '</b></li>';
+        '<b>' + fighter.initiative + '</b>' +
+        '<button type="button" class="rpg-side-init-x" data-table-init-remove="' + MF.esc(fighter.id) + '" title="Убрать из боя" aria-label="Убрать из боя">' + MF.icon('i-x') + '</button></li>';
     }).join('');
     return '<div class="rpg-table-side-head"><h2>Инициатива</h2><span>раунд ' + enc.round + '</span></div>' +
       '<div class="rpg-side-init-actions">' +
@@ -576,8 +577,87 @@
       '<button type="button" class="btn btn-primary btn-sm" data-table-init-next>' + 'Следующий' + MF.icon('i-chevron-right') + '</button></div>' +
       (rows ? '<ol class="rpg-side-init">' + rows + '</ol>' : '<div class="rpg-empty">Фишки на карте ещё не в бою. Нажмите «Бросить всем».</div>');
   }
+  /* =========================================================
+     Бой на столе держим в согласии с картой: одна фишка — один боец.
+     Бойцы без фишки на карте (призраки и дубли) в порядок хода не попадают,
+     а потерянную привязку к фишке восстанавливаем по имени.
+     ========================================================= */
+  function reconcileEncounter() {
+    const enc = MF.rpgEncounter ? MF.rpgEncounter() : null;
+    if (!enc) return null;
+    const tokens = (table().tokens || []).filter(function (token) { return token && token.id; });
+    const signature = function (list) {
+      return list.map(function (fighter) { return fighter.id + ':' + (fighter.tokenId || ''); }).join('|');
+    };
+    const before = signature(enc.combatants || []);
+    const byId = {};
+    const byName = {};
+    tokens.forEach(function (token) {
+      byId[token.id] = token;
+      const key = MF.normalize(token.name || '');
+      if (!key) return;
+      (byName[key] = byName[key] || []).push(token);
+    });
+
+    const claimed = {};
+    const kept = [];
+    (enc.combatants || []).forEach(function (fighter) {
+      if (!fighter) return;
+      const name = String(fighter.name || '').trim();
+      if (!name) return;
+      if (fighter.tokenId) {
+        const token = byId[fighter.tokenId];
+        if (!token || claimed[token.id]) return;   /* фишки нет на карте или это дубль */
+        claimed[token.id] = fighter;
+        kept.push(fighter);
+        return;
+      }
+      /* Боец, сохранённый до появления привязки: если на карте есть фишка
+         с таким же именем — это тот же персонаж, просто без tokenId. */
+      const candidates = byName[MF.normalize(name)] || [];
+      const free = candidates.filter(function (token) { return !claimed[token.id]; })[0];
+      if (free) {
+        fighter.tokenId = free.id;
+        if (free.sheetId) fighter.sheetId = free.sheetId;
+        claimed[free.id] = fighter;
+        kept.push(fighter);
+        return;
+      }
+      if (candidates.length) return;               /* имя уже занято фишкой — дубль */
+      kept.push(fighter);                          /* добавлен вручную — не трогаем */
+    });
+
+    enc.combatants = kept;
+    if (enc.turn >= kept.length) enc.turn = 0;
+    /* Починили бой по карте — сразу запомнили, чтобы порядок не «оживал» после перезапуска */
+    if (before !== signature(kept) && MF.saveNow) MF.saveNow().catch(function () {});
+    return enc;
+  }
+  MF.rpgReconcileEncounter = reconcileEncounter;
+
+  function fighterForToken(token) {
+    return {
+      id: MF.uid('cb'),
+      tokenId: token.id,
+      name: token.name || 'Фишка',
+      sheetId: token.sheetId || '',
+      initiative: 0,
+      initMod: 0,
+      hp: Number(token.hp) || 0,
+      maxHp: Number(token.maxHp) || 0,
+      note: token.isMonster ? 'монстр' : '',
+      acted: false,
+      conditions: (token.conditions || []).slice()
+    };
+  }
+
+  function tableTokens() {
+    return (table().tokens || []).filter(function (token) { return token && token.id; });
+  }
+
   MF.renderGameTable = function () {
     const t = table();
+    if (MF.rpgEncounter) reconcileEncounter();
     const gm = t.role === 'gm';
     const all = sheets();
     const characters = all.filter(function (sheet) { return sheet.kind !== 'monster'; });
@@ -851,6 +931,12 @@
       });
       menu.querySelector('[data-token-remove]').addEventListener('click', function () {
         t.tokens = t.tokens.filter(function (item) { return item.id !== token.id; });
+        /* убираем фишку — убираем и её бойца из порядка хода */
+        const enc = MF.rpgEncounter ? MF.rpgEncounter() : null;
+        if (enc) {
+          enc.combatants = (enc.combatants || []).filter(function (fighter) { return fighter.tokenId !== token.id; });
+          if (enc.turn >= enc.combatants.length) enc.turn = 0;
+        }
         if (MF.saveNow) MF.saveNow().catch(function () {});
         closeMenu();
         MF.renderCurrentPage({ keepScroll: true });
@@ -1087,25 +1173,50 @@
       });
     });
 
-    /* Инициатива из фишек на карте */
+    /* Инициатива из фишек на карте: бросаем только за тех, кто стоит на столе */
     MF.$$('[data-table-init-roll]').forEach(function (button) {
       button.addEventListener('click', function () {
         const t = table();
-        const enc = MF.rpgEncounter ? MF.rpgEncounter() : null;
-        if (!enc) return;
-        if (!(t.tokens || []).length) {
+        const tokens = tableTokens();
+        if (!tokens.length) {
           MF.toast('На карте нет фишек', 'Откройте карточку героя и нажмите «На стол».', 'info');
           return;
         }
-        (t.tokens || []).forEach(function (token) {
+        if (!t.map) {
+          MF.toast('Карта не загружена', 'Фишки видны на столе только вместе с картой.', 'info');
+          return;
+        }
+        const enc = reconcileEncounter();
+        if (!enc) return;
+        tokens.forEach(function (token) {
           let fighter = enc.combatants.find(function (item) { return item.tokenId === token.id; });
           if (!fighter) {
-            fighter = { id: MF.uid('cb'), tokenId: token.id, name: token.name, sheetId: token.sheetId || '', initiative: 0, initMod: 0, hp: token.hp || 0, maxHp: token.maxHp || 0, note: token.isMonster ? 'монстр' : '', acted: false, conditions: (token.conditions || []).slice() };
+            fighter = fighterForToken(token);
             enc.combatants.push(fighter);
           }
-          if (token.maxHp) { fighter.hp = token.hp; fighter.maxHp = token.maxHp; }
+          fighter.name = token.name || fighter.name;
+          if (token.sheetId) fighter.sheetId = token.sheetId;
+          if (Number(token.maxHp) > 0) {
+            fighter.hp = Number(token.hp) || 0;
+            fighter.maxHp = Number(token.maxHp) || 0;
+          }
+          fighter.conditions = (token.conditions || []).slice();
+          fighter.acted = false;
           if (MF.rpgRollInitiative) MF.rpgRollInitiative(fighter, true);
         });
+        enc.turn = 0;
+        if (MF.saveNow) MF.saveNow().catch(function () {});
+        MF.renderCurrentPage({ keepScroll: true });
+      });
+    });
+    /* Убрать бойца прямо из трекера на столе */
+    MF.$$('[data-table-init-remove]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        const enc = MF.rpgEncounter ? MF.rpgEncounter() : null;
+        if (!enc) return;
+        const id = button.getAttribute('data-table-init-remove');
+        enc.combatants = (enc.combatants || []).filter(function (fighter) { return fighter.id !== id; });
+        if (enc.turn >= enc.combatants.length) enc.turn = 0;
         if (MF.saveNow) MF.saveNow().catch(function () {});
         MF.renderCurrentPage({ keepScroll: true });
       });
