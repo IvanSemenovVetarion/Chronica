@@ -5,7 +5,7 @@
   'use strict';
   const MF = window.MF = window.MF || {};
 
-  MF.VERSION = '2.12.0';
+  MF.VERSION = '2.13.0';
   MF.EDITION = 'standard';
   try {
     const editionParam = new URLSearchParams(window.location.search || '').get('edition');
@@ -876,7 +876,7 @@
     }
   };
 
-  const USED_BRIDGE_METHODS = ['loadData', 'saveData', 'pickImage', 'pickImages', 'pickAudio', 'pickBackground', 'pickFont', 'createBackup', 'restoreBackup', 'exportWorld', 'getInfo', 'getSyncSettings', 'saveSyncSettings', 'chooseSyncFolder', 'readShared', 'writeShared', 'getGitHubRepo', 'saveGitHubRepo', 'checkUpdates', 'downloadUpdate', 'runInstaller', 'openDataFolder', 'setTheme', 'setAppName', 'showItemInFolder', 'getApiSettings', 'saveApiSettings', 'deepseekExtract', 'setLanguage', 'setUiScale'];
+  const USED_BRIDGE_METHODS = ['loadData', 'saveData', 'pickImage', 'pickImages', 'pickAudio', 'pickBackground', 'pickFont', 'createBackup', 'restoreBackup', 'exportWorld', 'exportWiki', 'getInfo', 'getSyncSettings', 'saveSyncSettings', 'chooseSyncFolder', 'readShared', 'writeShared', 'getGitHubRepo', 'saveGitHubRepo', 'checkUpdates', 'downloadUpdate', 'runInstaller', 'openDataFolder', 'setTheme', 'setAppName', 'showItemInFolder', 'getApiSettings', 'saveApiSettings', 'deepseekExtract', 'setLanguage', 'setUiScale'];
 
   /* ---------- DOM helpers ---------- */
   MF.$ = function (sel, root) { return (root || document).querySelector(sel); };

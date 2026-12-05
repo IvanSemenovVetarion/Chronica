@@ -1,6 +1,9 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
+using System.Text;
 using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
@@ -179,6 +182,8 @@ namespace Mifarium
                     return ExportWorld(args);
                 case "exportHtml":
                     return ExportHtml(args);
+                case "exportWiki":
+                    return ExportWiki(args);
                 case "setLanguage":
                     _storage.SaveLanguage(Arg(args, "language"));
                     return new Dictionary<string, object> { { "language", _storage.GetLanguage() } };
@@ -314,6 +319,64 @@ namespace Mifarium
         }
 
         /* Сохранить готовую HTML-страницу (статья вики, экспорт энциклопедии) */
+        /* Сохранить статический вики-сайт (набор HTML/CSS-файлов) в ZIP */
+        private object ExportWiki(Dictionary<string, object> args)
+        {
+            object raw;
+            if (!args.TryGetValue("files", out raw) || !(raw is ArrayList) || ((ArrayList)raw).Count == 0)
+                throw new InvalidOperationException("Нет статей для сайта.");
+            ArrayList list = (ArrayList)raw;
+
+            string name = Arg(args, "name");
+            string baseName = SafeFileName(string.IsNullOrWhiteSpace(name) ? "Chronica — wiki" : name.Trim());
+
+            using (SaveFileDialog dialog = new SaveFileDialog())
+            {
+                dialog.Title = _storage.L("Сохранить вики-сайт", "Save wiki site");
+                dialog.Filter = _storage.L("Вики-сайт (*.zip)|*.zip|Все файлы (*.*)|*.*",
+                    "Wiki site (*.zip)|*.zip|All files (*.*)|*.*");
+                dialog.DefaultExt = "zip";
+                dialog.AddExtension = true;
+                dialog.OverwritePrompt = true;
+                dialog.FileName = baseName + ".zip";
+                DialogResult result = _owner == null
+                    ? dialog.ShowDialog()
+                    : dialog.ShowDialog(_owner);
+                if (result != DialogResult.OK) return null;
+
+                int written = 0;
+                using (ZipArchive archive = ZipFile.Open(dialog.FileName, ZipArchiveMode.Create))
+                {
+                    foreach (object item in list)
+                    {
+                        Dictionary<string, object> file = item as Dictionary<string, object>;
+                        if (file == null) continue;
+                        object pathValue;
+                        object bodyValue;
+                        if (!file.TryGetValue("path", out pathValue) || pathValue == null) continue;
+                        string path = Convert.ToString(pathValue).Replace('\\', '/').TrimStart('/');
+                        if (path.Length == 0 || path.Contains("..")) continue;
+                        string body = file.TryGetValue("content", out bodyValue) && bodyValue != null
+                            ? Convert.ToString(bodyValue)
+                            : string.Empty;
+                        ZipArchiveEntry entry = archive.CreateEntry(path, CompressionLevel.Optimal);
+                        using (Stream stream = entry.Open())
+                        using (StreamWriter writer = new StreamWriter(stream, new UTF8Encoding(false)))
+                        {
+                            writer.Write(body);
+                        }
+                        written++;
+                    }
+                }
+
+                Dictionary<string, object> output = new Dictionary<string, object>();
+                output["path"] = dialog.FileName;
+                output["files"] = written;
+                Log.Info("Экспорт вики-сайта: " + dialog.FileName + " (" + written + " файлов)");
+                return output;
+            }
+        }
+
         private object ExportHtml(Dictionary<string, object> args)
         {
             string html = Arg(args, "html");

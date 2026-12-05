@@ -55,7 +55,9 @@
   }
 
   /* ---------- Служебные ---------- */
-  const ALPHA = 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя';
+  const ALPHA_RU = 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя';
+  const ALPHA_EN = 'abcdefghijklmnopqrstuvwxyz';
+  function alphaLetters() { return (MF.LANG === 'en' ? ALPHA_EN : ALPHA_RU).toUpperCase().split(''); }
   const TRANSLIT = {
     а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'j',
     к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f',
@@ -81,7 +83,7 @@
     const text = String(name || '').trim().toLowerCase();
     if (!text) return '';
     const ch = text.charAt(0);
-    if (ALPHA.indexOf(ch) !== -1) return ch.toUpperCase();
+    if (ALPHA_RU.indexOf(ch) !== -1 || ALPHA_EN.indexOf(ch) !== -1) return ch.toUpperCase();
     if (ch >= 'a' && ch <= 'z') return ch.toUpperCase();
     if (ch >= '0' && ch <= '9') return '#';
     return '•';
@@ -92,9 +94,9 @@
   function kindLabel(entry) {
     if (entry.type === 'catalogItem') {
       const meta = MF.catalogMeta ? MF.catalogMeta(entry.item.catalogId) : null;
-      return (meta && MF.catalogName(meta)) || 'Каталог';
+      return (meta && MF.catalogName(meta)) || MF.t('Каталог');
     }
-    return kindOf(entry.type).one;
+    return MF.t(kindOf(entry.type).one);
   }
 
   function shortId(id) { return String(id || '').replace(/[^a-z0-9]/gi, '').slice(-6); }
@@ -296,7 +298,7 @@
     const add = function (title, text) {
       const body = plain(text);
       if (!body) return;
-      out.push({ title: title, html: MF.linkify(String(text)) });
+      out.push({ title: title, text: String(text) });
     };
     if (entry.type === 'character') {
       add('Характер', item.personality);
@@ -432,6 +434,7 @@
       '<button class="wiki-btn gold" data-wiki="random">' + MF.icon('i-refresh') + MF.t('Случайная статья') + '</button>' +
       '<button class="wiki-btn" data-wiki="activity">' + MF.icon('i-hourglass') + MF.t('Свежие правки') + '</button>' +
       '<button class="wiki-btn" data-wiki="index">' + MF.icon('i-scroll') + MF.t('Указатель') + '</button>' +
+      '<button class="wiki-btn" data-wiki="export-site">' + MF.icon('i-globe') + MF.t('Статическая вики') + '</button>' +
       '<button class="wiki-btn" data-wiki="export-all">' + MF.icon('i-download') + MF.t('Экспорт вики') + '</button>' +
       '</div></section>';
 
@@ -464,7 +467,7 @@
         html += '<section class="wiki-card"><div class="wiki-card-head"><h3>' + MF.t('Категории') + '</h3><small>' + cats.length + ' ' + MF.t('разделов') + '</small></div><div class="wiki-cats">';
         cats.forEach(function (cat) {
           html += '<button class="wiki-cat" data-wiki="category" data-cat="' + MF.esc(cat.label) + '">' + MF.icon(cat.icon) +
-            '<span><b>' + MF.esc(cat.label) + '</b><span>' + MF.esc(cat.hint) + '</span></span><em>' + cat.count + '</em></button>';
+            '<span><b>' + MF.esc(cat.text) + '</b><span>' + MF.esc(cat.hint) + '</span></span><em>' + cat.count + '</em></button>';
         });
         html += '</div></section>';
       }
@@ -491,8 +494,9 @@
         '</div><div class="wiki-hint">' + MF.t('Красная ссылка появляется, когда в тексте упомянут героя, но карточка ещё не создана. Нажмите на неё — откроется форма создания с готовым именем.') + '</div></section>';
       html += '</div>';
 
-      html += '<section class="wiki-card"><div class="wiki-card-head"><h3>' + MF.t('Указатель') + '</h3><small>A–Я</small></div><div class="wiki-alpha">';
-      ALPHA.toUpperCase().split('').forEach(function (letter) {
+      const indexHint = MF.LANG === 'en' ? 'A–Z' : 'A–Я';
+      html += '<section class="wiki-card"><div class="wiki-card-head"><h3>' + MF.t('Указатель') + '</h3><small>' + indexHint + '</small></div><div class="wiki-alpha">';
+      alphaLetters().forEach(function (letter) {
         const has = entries.some(function (entry) { return entry.letter === letter; });
         html += '<button data-wiki="letter" data-letter="' + letter + '"' + (has ? '' : ' disabled style="opacity:.35"') + '>' + letter + '</button>';
       });
@@ -530,8 +534,9 @@
       const base = KINDS[entryTypeByMany(label)] || null;
       return {
         label: label,
+        text: MF.t(label),
         count: item.count,
-        hint: CATEGORY_HINTS[label] || 'статьи',
+        hint: MF.t(CATEGORY_HINTS[label] || 'статьи'),
         icon: base ? base.icon : 'i-scroll',
         type: item.entry.type
       };
@@ -637,11 +642,11 @@
     let html = '<div class="view"><div class="wiki-page"><div class="wiki-grid--flat">';
     html += '<aside class="wiki-rail">' + railList(w) + '</aside>';
     html += '<section class="wiki-article">' +
-      '<div class="wiki-list-head"><div><div class="wiki-kicker">' + MF.t('Энциклопедия') + '</div><h1>' + MF.esc(title) + '</h1></div>' +
+      '<div class="wiki-list-head"><div><div class="wiki-kicker">' + MF.t('Энциклопедия') + '</div><h1>' + MF.esc(MF.t(title)) + '</h1></div>' +
       '<div class="wiki-search">' + MF.icon('i-search') + '<input type="search" data-wiki-search placeholder="' + MF.esc(MF.t('Поиск по статьям')) + '" value="' + MF.esc(w.q) + '"></div></div>';
     if (w.view === 'index') {
       html += '<div class="wiki-alpha" style="padding:0 0 12px">';
-      ALPHA.toUpperCase().split('').forEach(function (letter) {
+      alphaLetters().forEach(function (letter) {
         html += '<button data-wiki="letter" data-letter="' + letter + '"' + (w.letter === letter ? ' class="is-active"' : '') + '>' + letter + '</button>';
       });
       html += '</div>';
@@ -717,6 +722,7 @@
     html += '<button class="wiki-rail-link' + (w.view === 'activity' ? ' is-active' : '') + '" data-wiki="activity">' + MF.icon('i-hourglass') + MF.t('Свежие правки') + '</button>';
     html += '<button class="wiki-rail-link" data-wiki="random">' + MF.icon('i-refresh') + MF.t('Случайная статья') + '</button>';
     html += '<button class="wiki-rail-link' + (w.view === 'redlinks' ? ' is-active' : '') + '" data-wiki="redlinks">' + MF.icon('i-x') + MF.t('Красные ссылки') + (red ? '<b>' + red + '</b>' : '') + '</button>';
+    html += '<button class="wiki-rail-link" data-wiki="export-site">' + MF.icon('i-globe') + MF.t('Скачать вики-сайт') + '</button>';
     html += '<button class="wiki-rail-link" data-wiki="export-all">' + MF.icon('i-download') + MF.t('Экспорт вики') + '</button>';
     html += '</div>';
     return html;
@@ -818,7 +824,7 @@
     }
     sections.forEach(function (section, index) {
       html += '<section class="wiki-section" id="wikiSection' + index + '"><h2>' + MF.esc(section.title) + '</h2><div class="wiki-rule"></div>' +
-        section.html.split(/\n+/).filter(Boolean).map(function (line) { return '<p>' + line.replace(/\n/g, '<br>') + '</p>'; }).join('') + '</section>';
+        MF.linkify(section.text).split(/\n+/).filter(Boolean).map(function (line) { return '<p>' + line.replace(/\n/g, '<br>') + '</p>'; }).join('') + '</section>';
     });
     if (!lead && !sections.length) {
       html += '<p class="wiki-lead" style="color:var(--muted-2)">' + MF.t('Статья пока пустая — заполните карточку записи или добавьте текст в форме статьи.') + '</p>';
@@ -826,7 +832,7 @@
     if (cats.length) {
       html += '<div class="wiki-cats-line">' + MF.t('Категории') + ':';
       cats.forEach(function (label) {
-        html += '<button class="wiki-cat-pill" data-wiki="category" data-cat="' + MF.esc(label) + '">' + MF.esc(label) + '</button>';
+        html += '<button class="wiki-cat-pill" data-wiki="category" data-cat="' + MF.esc(label) + '">' + MF.esc(MF.t(label)) + '</button>';
       });
       html += '</div>';
     }
@@ -987,6 +993,7 @@
       '<div class="modal-footer">' + opts.footer + '</div></div></div>';
     root.insertAdjacentHTML('beforeend', html);
     const overlay = root.lastElementChild;
+    if (MF.localizeDom) MF.localizeDom(overlay);
     document.body.classList.add('has-overlay');
     if (opts.focus) {
       const target = overlay.querySelector(opts.focus);
@@ -1154,7 +1161,7 @@
       if (gone || Date.now() - started > 8000) {
         clearInterval(timer);
         if (!gone) return;
-        if (MF.toast) MF.toast('Статья удалена', '«' + name + '» больше нет в энциклопедии.', 'success');
+        if (MF.toast) MF.toast(MF.t('Статья удалена'), '«' + name + '» ' + MF.t('удалена из энциклопедии.'), 'success');
         if (MF.state.page === 'wiki') {
           const w = wikiUi();
           if (w.open && w.open.type === type && w.open.id === id) MF.wikiHome();
@@ -1236,8 +1243,8 @@
     body += '<div class="layout"><article>';
     sections.forEach(function (section) {
       body += '<h2>' + MF.esc(section.title) + '</h2><div class="rule"></div>';
-      body += section.html.split(/\n+/).filter(Boolean).map(function (line) {
-        return '<p>' + stripMentionButtons(line).replace(/\n/g, '<br>') + '</p>';
+      body += stripMentionButtons(MF.linkify(section.text)).split(/\n+/).filter(Boolean).map(function (line) {
+        return '<p>' + line.replace(/\n/g, '<br>') + '</p>';
       }).join('');
     });
     if (quote) body += '<blockquote>«' + MF.esc(quote) + '»</blockquote>';
@@ -1346,9 +1353,9 @@
         }).join('') + '</dl></div>';
     }
     sections.forEach(function (section) {
-      const lines = section.html.split(/\n+/).filter(Boolean);
+      const lines = stripMentionButtons(MF.linkify(section.text)).split(/\n+/).filter(Boolean);
       html += '<div class="print-block"><h2>' + MF.esc(section.title) + '</h2>' +
-        lines.map(function (line) { return '<p>' + stripMentionButtons(line) + '</p>'; }).join('') + '</div>';
+        lines.map(function (line) { return '<p>' + line + '</p>'; }).join('') + '</div>';
     });
     if (entry.type === 'character' && entry.item.quote) {
       html += '<div class="print-quote">«' + MF.esc(entry.item.quote) + '»</div>';
@@ -1357,6 +1364,285 @@
     html += '<div class="print-foot">' + MF.esc(world.name || 'Chronica') + ' · ' + MF.esc(MF.formatDate(new Date().toISOString())) + '</div></div>';
     MF.printHtml(html);
   };
+
+  /* ---------- Статический вики-сайт ---------- */
+  function assignSlugs(entries) {
+    const map = {};
+    const used = {};
+    entries.forEach(function (entry) {
+      const base = slugify(entry.name);
+      let slug = base;
+      if (used[slug]) slug = base + '-' + shortId(entry.id).toLowerCase();
+      let index = 2;
+      while (used[slug]) { slug = base + '-' + index; index++; }
+      used[slug] = true;
+      map[entry.key] = slug;
+    });
+    return map;
+  }
+
+  function siteCss() {
+    return exportCss() + [
+      '.site-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:14px;border-bottom:1px solid #cdbfa6;margin-bottom:28px}',
+      '.site-nav{display:flex;gap:16px;font-family:-apple-system,"Segoe UI",Roboto,sans-serif;font-size:12.5px}',
+      '.site-nav a{color:#6b5637;text-decoration:none;border-bottom:1px solid transparent}',
+      '.site-nav a:hover{border-bottom-color:#b08a4a}',
+      '.hero{padding:8px 0 26px;border-bottom:1px solid #e0d3ba;margin-bottom:26px}',
+      '.hero h1{font-size:52px;margin:6px 0 0}',
+      '.hero .lede{font-size:18px;color:#4b4033;max-width:640px;margin:10px 0 0}',
+      '.stats{display:flex;flex-wrap:wrap;gap:26px;margin-top:20px;font-family:-apple-system,"Segoe UI",Roboto,sans-serif}',
+      '.stats div b{display:block;font-family:Georgia,serif;font-size:24px;font-weight:400;color:#241f18}',
+      '.stats div span{display:block;margin-top:2px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#8a7c66}',
+      '.search{display:flex;align-items:center;gap:10px;margin:22px 0 16px}',
+      '.search input{flex:1;max-width:420px;font:inherit;font-size:15px;padding:9px 12px;border:1px solid #cdbfa6;border-radius:9px;background:#fffdf7;color:#241f18}',
+      '.letters{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 18px}',
+      '.letters button{font:inherit;font-size:12px;width:26px;height:26px;border-radius:7px;border:1px solid #d8cbb2;background:#fffdf7;color:#6b5637;cursor:pointer}',
+      '.letters button.on{border-color:#9c7b3d;background:#f3e8d2;color:#241f18}',
+      '.list{list-style:none;margin:0;padding:0}',
+      '.list li{padding:11px 0;border-bottom:1px solid #e7dbc5}',
+      '.list li:last-child{border-bottom:0}',
+      '.list a{font-size:19px;color:#7a5a22;text-decoration:none}',
+      '.list a:hover{text-decoration:underline}',
+      '.list .k{margin-left:10px;font-family:-apple-system,"Segoe UI",Roboto,sans-serif;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#9c7b3d}',
+      '.list p{margin:3px 0 0;font-size:13.5px;color:#5b4f3e}',
+      '.list .empty{color:#8a7c66;font-size:13.5px}',
+      '.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:8px 0 26px}',
+      '.card{border:1px solid #d8cbb2;border-radius:11px;background:#fffaf0;padding:12px 14px;text-decoration:none;color:#241f18}',
+      '.card:hover{border-color:#b08a4a}',
+      '.card b{display:block;font-size:14px}',
+      '.card span{display:block;margin-top:2px;font-family:-apple-system,"Segoe UI",Roboto,sans-serif;font-size:11px;color:#8a7c66}',
+      '.back{display:inline-block;margin:26px 0 0;font-size:12.5px;color:#7a5a22;text-decoration:none}',
+      '.back:hover{text-decoration:underline}'
+    ].join('\n');
+  }
+
+  const SITE_SIGIL = '<svg viewBox="0 0 48 48" width="26" height="26" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="1"/><path d="M24 6.5 L27.6 20.4 L41.5 24 L27.6 27.6 L24 41.5 L20.4 27.6 L6.5 24 L20.4 20.4 Z" fill="none" stroke="currentColor" stroke-width=".9"/><circle cx="24" cy="24" r="2.4" fill="currentColor"/></svg>';
+
+  function siteHead(world, title, depth) {
+    const prefix = depth ? '../' : '';
+    return '<!DOCTYPE html><html lang="' + (MF.LANG || 'ru') + '"><head><meta charset="utf-8">' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+      '<title>' + MF.esc(title) + ' — ' + MF.esc(world.name || 'Chronica') + '</title>' +
+      '<link rel="stylesheet" href="' + prefix + 'assets/wiki.css"></head><body><div class="sheet">' +
+      '<div class="site-top"><div class="brand">' + SITE_SIGIL + '<span>' + MF.esc(world.name || 'Chronica') + ' · ' + MF.esc(MF.t('энциклопедия')) + '</span></div>' +
+      '<nav class="site-nav"><a href="' + prefix + 'index.html">' + MF.esc(MF.t('Заглавная')) + '</a>' +
+      '<a href="' + prefix + 'categories.html">' + MF.esc(MF.t('Категории')) + '</a>' +
+      '<a href="' + prefix + 'index.html#all">' + MF.esc(MF.t('Все статьи')) + '</a></nav></div>';
+  }
+
+  function siteText(text, slugs, depth) {
+    const prefix = depth ? '../' : '';
+    const source = String(text || '');
+    let out = '';
+    let last = 0;
+    const rx = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
+    let match;
+    while ((match = rx.exec(source))) {
+      out += MF.esc(source.slice(last, match.index));
+      const inner = match[1].trim();
+      const label = (match[2] || inner).trim();
+      const target = MF.mentionTarget ? MF.mentionTarget(inner) : null;
+      const slug = target ? slugs[target.type + ':' + target.id] : null;
+      if (slug) out += '<a href="' + prefix + 'articles/' + slug + '.html">' + MF.esc(label) + '</a>';
+      else out += '<span class="broken" style="border-bottom:1px dotted #b08a4a">' + MF.esc(label) + '</span>';
+      last = match.index + match[0].length;
+    }
+    out += MF.esc(source.slice(last));
+    return out.replace(/\n/g, '<br>');
+  }
+
+  function siteArticle(entry, slugs, entries, categories) {
+    const world = MF.state.data.world || {};
+    const sections = sectionsOf(entry);
+    const rows = infoboxRows(entry);
+    const links = linksOf(entry);
+    const lead = leadOf(entry);
+    const cats = categoriesOf(entry);
+    const backlinks = MF.collectBacklinks ? MF.collectBacklinks(entry.type, entry.id) : [];
+    let html = siteHead(world, entry.name, true);
+    html += '<a class="back" href="../index.html">← ' + MF.esc(MF.t('Заглавная')) + '</a>';
+    html += '<div class="kicker" style="margin-top:18px">' + MF.esc(MF.t('Энциклопедия') + ' · ' + kindLabel(entry)) + '</div>';
+    html += '<h1>' + MF.esc(entry.name) + '</h1>';
+    html += '<div class="meta"><span>' + MF.esc(MF.t('Обновлено') + ' ' + (MF.formatDate(entry.updatedAt) || '—')) + '</span><span>' + MF.esc(kindLabel(entry)) + '</span></div>';
+    if (lead) html += '<p class="lead">' + siteText(lead, slugs, true) + '</p>';
+    html += '<div class="layout"><article>';
+    sections.forEach(function (section) {
+      html += '<h2>' + MF.esc(MF.t(section.title)) + '</h2><div class="rule"></div>';
+      html += siteText(section.text, slugs, true).split(/<br>/).map(function (line) { return '<p>' + line + '</p>'; }).join('');
+    });
+    if (entry.type === 'character' && entry.item.quote) html += '<blockquote>«' + MF.esc(entry.item.quote) + '»</blockquote>';
+    if (links.length) {
+      html += '<div class="links"><h3>' + MF.esc(MF.t('Связи')) + '</h3><ul>';
+      links.forEach(function (link) {
+        const slug = slugs[link.type + ':' + link.id];
+        html += '<li>' + (slug ? '<a href="../articles/' + slug + '.html">' + MF.esc(link.name) + '</a>' : MF.esc(link.name)) +
+          ' <span style="color:#8a7c66;font-size:12px">· ' + MF.esc(kindOf(link.type).one) + '</span></li>';
+      });
+      html += '</ul></div>';
+    }
+    if (backlinks.length) {
+      html += '<div class="links"><h3>' + MF.esc(MF.t('Упоминается в')) + '</h3><ul>';
+      backlinks.slice(0, 12).forEach(function (item) {
+        const slug = slugs[item.type + ':' + item.id];
+        html += '<li>' + (slug ? '<a href="../articles/' + slug + '.html">' + MF.esc(item.title) + '</a>' : MF.esc(item.title)) + '</li>';
+      });
+      html += '</ul></div>';
+    }
+    html += '</article><aside>';
+    if (rows.length || entry.item.image) {
+      html += '<div class="infobox"><h3>' + MF.esc(entry.name) + '</h3>';
+      if (entry.item.image && String(entry.item.image).indexOf('data:') === 0) {
+        html += '<img src="' + MF.esc(entry.item.image) + '" alt="" style="width:100%;display:block">';
+      }
+      html += '<dl>' + rows.map(function (row) {
+        return '<div><dt>' + MF.esc(MF.t(row.label)) + '</dt><dd>' + MF.esc(row.value) + '</dd></div>';
+      }).join('') + '</dl></div>';
+    }
+    html += '</aside></div>';
+    if (cats.length) {
+      html += '<div class="cats">';
+      cats.forEach(function (label) {
+        html += '<a class="cat" href="../categories.html#' + slugify(label) + '" style="text-decoration:none">' + MF.esc(MF.t(label)) + '</a>';
+      });
+      html += '</div>';
+    }
+    html += '<div class="foot"><span>' + MF.esc(world.name || 'Chronica') + ' · ' + MF.esc(MF.t('энциклопедия мира')) + '</span>' +
+      '<span>' + MF.esc(MF.formatDate(new Date().toISOString())) + ' · Chronica</span></div></div></body></html>';
+    return html;
+  }
+
+  function siteIndex(entries, slugs) {
+    const world = MF.state.data.world || {};
+    const counts = {
+      chars: entries.filter(function (e) { return e.type === 'character'; }).length,
+      places: entries.filter(function (e) { return e.type === 'location' || e.type === 'region'; }).length,
+      lore: entries.filter(function (e) { return e.type === 'lore'; }).length,
+      events: entries.filter(function (e) { return e.type === 'event'; }).length
+    };
+    const cats = categoryCounts(entries).slice(0, 12);
+    const items = entries.map(function (entry) {
+      return {
+        t: entry.name,
+        u: slugs[entry.key],
+        k: kindLabel(entry),
+        l: entry.letter,
+        s: excerpt(leadOf(entry), 160)
+      };
+    });
+    /* Буквы берём из самих статей: в мире могут соседствовать русские и латинские имена */
+    const presentLetters = {};
+    entries.forEach(function (entry) { if (entry.letter) presentLetters[entry.letter] = true; });
+    const letters = Object.keys(presentLetters).sort(function (a, b) {
+      return a.localeCompare(b, MF.LANG === 'en' ? 'en' : 'ru');
+    });
+    let html = siteHead(world, MF.t('Заглавная'), false);
+    html += '<section class="hero"><div class="kicker">' + MF.esc(MF.t('Энциклопедия мира')) + '</div>' +
+      '<h1>' + MF.esc(world.name || MF.t('Мой мир')) + '</h1>' +
+      (world.tagline ? '<p class="lede">' + MF.esc(world.tagline) + '</p>' : '') +
+      '<div class="stats"><div><b>' + entries.length + '</b><span>' + MF.esc(MF.t('статей')) + '</span></div>' +
+      '<div><b>' + counts.chars + '</b><span>' + MF.esc(MF.t('героев')) + '</span></div>' +
+      '<div><b>' + counts.places + '</b><span>' + MF.esc(MF.t('земель')) + '</span></div>' +
+      '<div><b>' + counts.lore + '</b><span>' + MF.esc(MF.t('преданий')) + '</span></div>' +
+      '<div><b>' + counts.events + '</b><span>' + MF.esc(MF.t('событий')) + '</span></div></div></section>';
+    if (cats.length) {
+      html += '<div class="cards">';
+      cats.forEach(function (cat) {
+        html += '<a class="card" href="categories.html#' + slugify(cat.label) + '"><b>' + MF.esc(cat.text) + '</b><span>' + cat.count + ' · ' + MF.esc(cat.hint) + '</span></a>';
+      });
+      html += '</div>';
+    }
+    html += '<div class="search"><input id="q" type="search" placeholder="' + MF.esc(MF.t('Найти статью…')) + '" aria-label="' + MF.esc(MF.t('Поиск')) + '"></div>' +
+      '<div class="letters" id="letters">' + letters.map(function (letter) {
+        return '<button type="button" data-letter="' + letter + '">' + letter + '</button>';
+      }).join('') + '</div>' +
+      '<ul class="list" id="wikiList"></ul>' +
+      '<div class="foot"><span>' + MF.esc(world.name || 'Chronica') + ' · ' + MF.esc(MF.t('энциклопедия мира')) + '</span><span>' + MF.esc(MF.t('Собрано в Chronica')) + '</span></div>' +
+      '<script>window.WIKI_ARTICLES = ' + JSON.stringify(items).replace(/<\//g, '<\\/') + ';</script>' +
+      '<script>' +
+      '(function(){var data=window.WIKI_ARTICLES||[];var q=document.getElementById("q");var list=document.getElementById("wikiList");var box=document.getElementById("letters");var letter="";' +
+      'function esc(v){return String(v==null?"":v).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;"}[c];});}' +
+      'function render(){var needle=(q.value||"").toLowerCase().trim();var out=data.filter(function(item){if(needle&&(item.t+" "+item.s).toLowerCase().indexOf(needle)===-1)return false;if(letter&&item.l!==letter)return false;return true;}).sort(function(a,b){return a.t.localeCompare(b.t,"ru");});' +
+      'list.innerHTML=out.map(function(item){return "<li><a href=\\"articles/"+item.u+".html\\">"+esc(item.t)+"</a><span class=\\"k\\">"+esc(item.k)+"</span>"+(item.s?"<p>"+esc(item.s)+"</p>":"")+"</li>";}).join("")||"<li class=\\"empty\\">' + MF.esc(MF.t('Ничего не найдено')) + '</li>";}' +
+      'q.addEventListener("input",render);box.addEventListener("click",function(e){var b=e.target.closest("button[data-letter]");if(!b)return;letter=b.getAttribute("data-letter")===letter?"":b.getAttribute("data-letter");Array.prototype.forEach.call(box.querySelectorAll("button"),function(x){x.classList.toggle("on",x.getAttribute("data-letter")===letter);});render();});render();})();' +
+      '</script></div></body></html>';
+    return html;
+  }
+
+  function siteCategories(entries, slugs) {
+    const world = MF.state.data.world || {};
+    const map = {};
+    entries.forEach(function (entry) {
+      categoriesOf(entry, true).forEach(function (label) {
+        if (!map[label]) map[label] = [];
+        map[label].push(entry);
+      });
+    });
+    const labels = Object.keys(map).sort(function (a, b) { return map[b].length - map[a].length; });
+    let html = siteHead(world, MF.t('Категории'), false);
+    html += '<h1 style="margin-top:6px">' + MF.esc(MF.t('Категории')) + '</h1><div class="rule"></div>';
+    labels.forEach(function (label) {
+      html += '<h2 id="' + slugify(label) + '">' + MF.esc(MF.t(label)) + ' <span style="font-family:-apple-system,sans-serif;font-size:12px;color:#8a7c66">' + map[label].length + '</span></h2>' +
+        '<ul class="list">' + map[label].sort(function (a, b) { return a.name.localeCompare(b.name, 'ru'); }).map(function (entry) {
+          return '<li><a href="articles/' + slugs[entry.key] + '.html">' + MF.esc(entry.name) + '</a><span class="k">' + MF.esc(kindLabel(entry)) + '</span></li>';
+        }).join('') + '</ul>';
+    });
+    html += '<div class="foot"><span>' + MF.esc(world.name || 'Chronica') + '</span><span>Chronica</span></div></div></body></html>';
+    return html;
+  }
+
+  function buildWikiSite() {
+    const entries = allEntries();
+    const slugs = assignSlugs(entries);
+    const files = [];
+    const add = function (path, content) { files.push({ path: path, content: content }); };
+    add('assets/wiki.css', siteCss());
+    entries.forEach(function (entry) {
+      add('articles/' + slugs[entry.key] + '.html', siteArticle(entry, slugs, entries));
+    });
+    add('categories.html', siteCategories(entries, slugs));
+    add('index.html', siteIndex(entries, slugs));
+    return { files: files, entries: entries };
+  }
+  MF.wikiBuildSite = buildWikiSite;
+
+  MF.wikiExportSite = async function () {
+    const built = buildWikiSite();
+    if (!built.entries.length) { MF.toast(MF.t('Пока нечего выгружать'), MF.t('Создайте хотя бы одну статью.'), 'info'); return; }
+    const world = MF.state.data.world || {};
+    const name = 'wiki-' + slugify(world.name || 'chronica');
+    if (!MF.isNative) {
+      downloadBlob(siteSingle(built), name + '.html');
+      return;
+    }
+    try {
+      const result = await MF.invoke('exportWiki', { name: name, files: built.files }, { timeoutMs: 180000 });
+      if (result && result.path) MF.toast(MF.t('Вики-сайт сохранён'), result.path + ' · ' + result.files + ' файлов', 'success');
+    } catch (error) {
+      MF.toast(MF.t('Не удалось выгрузить'), error.message || '', 'error');
+    }
+  };
+
+  /* Один файл со всеми статьями — запасной вариант для браузера/мобильного */
+  function siteSingle(built) {
+    const world = MF.state.data.world || {};
+    const entries = built.entries;
+    const slugs = assignSlugs(entries);
+    let html = siteHead(world, world.name || MF.t('Мой мир'), false);
+    html += '<section class="hero"><div class="kicker">' + MF.esc(MF.t('Энциклопедия мира')) + '</div><h1>' + MF.esc(world.name || MF.t('Мой мир')) + '</h1>' +
+      (world.tagline ? '<p class="lede">' + MF.esc(world.tagline) + '</p>' : '') + '</section>';
+    entries.forEach(function (entry) {
+      html += '<article id="' + slugs[entry.key] + '" style="border-bottom:1px solid #e7dbc5;padding-bottom:22px;margin-bottom:22px">';
+      html += '<div class="kicker">' + MF.esc(kindLabel(entry)) + '</div><h2>' + MF.esc(entry.name) + '</h2>';
+      const lead = leadOf(entry);
+      if (lead) html += '<p class="lead">' + siteText(lead, slugs, false) + '</p>';
+      sectionsOf(entry).forEach(function (section) {
+        html += '<h3>' + MF.esc(MF.t(section.title)) + '</h3>' + siteText(section.text, slugs, false).split(/<br>/).map(function (line) { return '<p>' + line + '</p>'; }).join('');
+      });
+      html += '</article>';
+    });
+    html += '<div class="foot"><span>' + MF.esc(MF.t('Собрано в Chronica')) + '</span></div></div></body></html>';
+    return html;
+  }
 
   /* ---------- Обработчики ---------- */
   function handleAction(element) {
@@ -1389,6 +1675,7 @@
       return true;
     }
     if (action === 'export') { MF.wikiExportArticle(type, id); return true; }
+    if (action === 'export-site') { MF.wikiExportSite(); return true; }
     if (action === 'export-all') { MF.wikiExportAll(); return true; }
     if (action === 'print') { MF.printWiki(type, id); return true; }
     if (action === 'orphans' || action === 'redlinks' || action === 'nodesc') { setView(action); return true; }
