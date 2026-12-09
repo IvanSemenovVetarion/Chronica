@@ -1,0 +1,204 @@
+/* =========================================================
+   Chronica — bento-обзор 1.0
+   Перекладывает главную в разнокалиберную сетку:
+     герой (7×2) + «Летопись оживает» (5×2) · полоса счётчиков (12) ·
+     лента записей (7×2) + «Герой дня» (5) и «Из хроники» (5) ·
+     эпиграф (12).
+   Разметку не переписываем: .dash-grid и .dash-column раскрываются
+   через display: contents, плитки получают имена областей.
+   Грузится после modern.css. Откат: убрать <link> и скрипт.
+   ========================================================= */
+
+/* ---------- Счётчики: одна полоса вместо восьми одинаковых карточек ----------
+   Линии рисует фон контейнера в 1px-зазорах: не нужны ни nth-child, ни
+   отдельные бордеры, а на узких экранах сетка просто перестраивается. */
+.view.bento .stats-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 1px;
+  padding: 1px;
+  margin: 0;
+  background: var(--border-card, var(--border-subtle));
+  border: 1px solid var(--border-card, var(--border-subtle));
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-card-soft);
+}
+.view.bento .stat-card {
+  background: var(--content-surface, var(--surface));
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 16px 16px 14px;
+  transition: background var(--transition);
+}
+.view.bento .stat-card::after { display: none; }          /* декоративный круг не нужен в полосе */
+.view.bento .stat-card:hover {
+  background: var(--content-surface-hover, var(--surface));
+  border: 0;
+  box-shadow: none;
+  transform: none;
+}
+.view.bento .stat-value { font-size: 30px; }
+.view.bento .stat-label { font-size: 12.5px; }
+.view.bento .stat-new { font-size: 11px; }
+
+/* ---------- Герой дня ---------- */
+.view.bento .bento-day {
+  display: grid;
+  grid-template-columns: 138px minmax(0, 1fr);
+  min-height: 168px;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  cursor: pointer;
+}
+.view.bento .bento-day.is-empty { grid-template-columns: minmax(0, 1fr); }
+.view.bento .bento-day-art {
+  position: relative;
+  overflow: hidden;
+  border-right: 1px solid var(--border-card, var(--border-subtle));
+}
+.view.bento .bento-day-art > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.view.bento .bento-day-art img { object-fit: cover; object-position: center 22%; }
+.view.bento .bento-day-art .portrait-letter { font-size: 54px; }
+.view.bento .bento-day-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 18px 20px;
+}
+.view.bento .bento-kicker {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.view.bento .bento-day h3 {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.15;
+  color: var(--text-strong);
+}
+.view.bento .bento-day p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.view.bento .bento-day-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 9px;
+  font-size: 12.5px;
+  color: var(--gold);
+}
+.view.bento .bento-day-link .icon { width: 13px; height: 13px; transform: rotate(180deg); }
+@media (hover: hover) and (pointer: fine) {
+  .view.bento .bento-day:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-card-hover);
+  }
+}
+
+/* ---------- Сетка ---------- */
+@media (min-width: 1180px) {
+  .view.bento {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 18px;
+    grid-template-areas:
+      "hero hero hero hero hero hero hero prog prog prog prog prog"
+      "hero hero hero hero hero hero hero prog prog prog prog prog"
+      "stat stat stat stat stat stat stat stat stat stat stat stat"
+      "feed feed feed feed feed feed feed day  day  day  day  day"
+      "feed feed feed feed feed feed feed chron chron chron chron chron"
+      "quote quote quote quote quote quote quote quote quote quote quote quote";
+  }
+  /* демо-мир показывает баннер — он занимает отдельную строку сверху */
+  .view.bento.has-banner {
+    grid-template-areas:
+      "ban  ban  ban  ban  ban  ban  ban  ban  ban  ban  ban  ban"
+      "hero hero hero hero hero hero hero prog prog prog prog prog"
+      "hero hero hero hero hero hero hero prog prog prog prog prog"
+      "stat stat stat stat stat stat stat stat stat stat stat stat"
+      "feed feed feed feed feed feed feed day  day  day  day  day"
+      "feed feed feed feed feed feed feed chron chron chron chron chron"
+      "quote quote quote quote quote quote quote quote quote quote quote quote";
+  }
+  .view.bento > .demo-banner { grid-area: ban; margin: 0; }
+  .view.bento > .hero { grid-area: hero; margin: 0; }
+  .view.bento .stats-grid { grid-area: stat; }
+  .view.bento .dash-grid,
+  .view.bento .dash-column { display: contents; }
+  .view.bento .bento-activity { grid-area: feed; margin: 0; }
+  .view.bento .bento-timeline { grid-area: chron; margin: 0; }
+  .view.bento .bento-day { grid-area: day; }
+  .view.bento .progress-panel { grid-area: prog; margin: 0; }
+  .view.bento .quote-panel { grid-area: quote; margin: 0; }
+
+  /* «Летопись оживает» на две строки: кольцо сверху, проверки списком */
+  .view.bento .progress-panel { display: flex; flex-direction: column; }
+  .view.bento .progress-panel .progress-checks { flex: 1 1 auto; }
+
+  /* эпиграф — широкая книжная строка, а не узкая колонка */
+  .view.bento .quote-panel {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-areas:
+      "mark text"
+      "mark cite";
+    align-content: center;
+    column-gap: 20px;
+    padding: 26px 34px;
+  }
+  .view.bento .quote-panel .quote-mark {
+    grid-area: mark;
+    align-self: center;
+    height: auto;
+    margin: 0;
+    font-size: 64px;
+    line-height: .7;
+  }
+  .view.bento .quote-panel blockquote {
+    grid-area: text;
+    max-width: 920px;
+    margin: 0 0 8px;
+    font-size: 21px;
+    line-height: 1.45;
+  }
+  .view.bento .quote-panel cite { grid-area: cite; }
+
+  /* лента записей тянется на две строки — список прижимаем к верху */
+  .view.bento .bento-activity .activity-list { flex: 1 1 auto; }
+  .view.bento .bento-activity { display: flex; flex-direction: column; }
+  .view.bento .bento-timeline { display: flex; flex-direction: column; }
+  .view.bento .bento-timeline .mini-timeline { flex: 1 1 auto; }
+}
+
+/* ---------- Полоса счётчиков на средних и узких экранах ---------- */
+@media (max-width: 1179px) {
+  .view.bento .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  /* в узкой правой колонке кольцо и подпись лучше друг под другом */
+  .view.bento .progress-top { flex-direction: column; align-items: flex-start; gap: 12px; }
+}
+@media (max-width: 719px) {
+  .view.bento .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .view.bento .stat-card { padding: 13px 12px; }
+  .view.bento .stat-value { font-size: 26px; }
+  .view.bento .bento-day { grid-template-columns: 108px minmax(0, 1fr); min-height: 148px; }
+  .view.bento .bento-day h3 { font-size: 19px; }
+}

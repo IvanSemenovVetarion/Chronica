@@ -1,0 +1,230 @@
+/* =========================================================
+   Chronica — modern layer 1.0
+   Типошкала 2026 + три уровня материала:
+     хром (сайдбар/топбар/модалки) — стекло,
+     контент (карточки) — плотная поверхность,
+     данные (строки, поля) — плоско.
+   Грузится ПОСЛЕ liquid-glass.css. Откат: убрать <link>.
+   ========================================================= */
+:root {
+  --shadow-card-soft: 0 1px 2px rgb(0 0 0 / .18), 0 12px 32px -20px rgb(0 0 0 / .45);
+  --shadow-card-hover: 0 2px 4px rgb(0 0 0 / .20), 0 18px 44px -20px rgb(0 0 0 / .55);
+  /* плотная «бумага» контента: чуть светлее полотна, но без стекла.
+     В тёмной теме --surface темнее подложки, поэтому поднимаем её на 10% текста. */
+  /* плотная «бумага» контента: чуть светлее полотна, но без стекла.
+     В тёмной теме --surface темнее подложки, поэтому поднимаем её тёплым
+     оттенком акцента и текста — карточка читается как лист, а не как дыра. */
+  --content-surface: color-mix(in srgb, color-mix(in srgb, var(--surface) 92%, var(--accent) 8%) 88%, var(--text-strong) 12%);
+  --border-card: color-mix(in srgb, var(--text-strong) 9%, transparent);
+  --content-surface-hover: color-mix(in srgb, color-mix(in srgb, var(--surface) 88%, var(--accent) 12%) 84%, var(--text-strong) 16%);
+}
+html[data-theme="light"] {
+  --shadow-card-soft: 0 1px 2px rgb(72 52 22 / .08), 0 10px 28px -18px rgb(72 52 22 / .25);
+  --shadow-card-hover: 0 2px 4px rgb(72 52 22 / .10), 0 16px 36px -18px rgb(72 52 22 / .32);
+  /* в светлых палитрах поверхность уже светлее крема — смешивать не нужно */
+  --content-surface: var(--surface);
+  --content-surface-hover: color-mix(in srgb, var(--surface) 94%, var(--text-strong) 6%);
+}
+
+/* ---------- 1. Типошкала и размеры целей ---------- */
+body { font-size: var(--fs-body); }                    /* 14 → 15px */
+.nav-item { font-size: 13.5px; padding: 10px 12px 10px 14px; }
+.nav-label {                                            /* капс с трекингом .22em → спокойная подпись */
+  font-size: 12px; font-weight: 600;
+  letter-spacing: .03em; text-transform: none;
+}
+.nav-count { font-size: 12px; height: 20px; min-width: 22px; }
+.btn { font-size: 13px; min-height: 40px; padding: 10px 16px; }
+.btn-sm { min-height: 34px; padding: 7px 12px; font-size: 12.5px; }
+.btn-lg { min-height: 46px; padding: 12px 20px; font-size: 14px; }
+.icon-btn { width: 40px; height: 40px; }
+.search-trigger { height: 40px; font-size: 13px; }
+.input, .textarea, .select, .select-compact { min-height: 40px; font-size: 14px; }
+.textarea { min-height: 96px; }
+.page-subtitle { font-size: 13.5px; }
+.section-kicker { letter-spacing: .08em; }              /* eyebrow страницы остаётся фирменным капсом */
+.badge { font-size: 12px; padding: 4px 9px; }
+.chip { font-size: 13px; min-height: 32px; }
+.clock-date { font-size: 12px; }
+.clock-time { font-size: 14px; }
+.form-index-link { font-size: 12px; padding: 6px 12px; }
+.rpg-chip, .gm-badge { font-size: 11px; }
+
+/* ---------- 2. Кнопки: сплошной акцент вместо градиентного «бевела» ---------- */
+.btn.btn-primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / .2);
+}
+.btn.btn-primary:hover {
+  background: var(--accent-hover);
+  filter: none;
+  transform: none;
+  box-shadow: 0 4px 14px -6px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.btn.btn-primary:active { transform: scale(.98); }
+html[data-theme="light"] .btn.btn-primary { color: var(--accent-ink); }
+html[data-theme="light"] .btn.btn-primary:hover { background: color-mix(in srgb, var(--accent) 88%, #000); }
+
+/* вторичные кнопки: лёгкая полупрозрачность БЕЗ blur (дёшево для GPU) */
+.btn-ghost, .btn-soft, .icon-btn, .search-trigger,
+.relation-filter, .calendar-chip, .relation-node {
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--border-subtle);
+  box-shadow: none;
+}
+.btn-ghost:hover, .btn-soft:hover, .icon-btn:hover, .search-trigger:hover,
+.relation-filter:hover, .calendar-chip:hover, .relation-node:hover {
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border-color: var(--border-strong);
+}
+
+/* ---------- 3. Поля: плотные, без стекла и внутренней «грани» ---------- */
+.input, .textarea, .select, .select-compact,
+.search-field input, .tree-search input, .storage-path {
+  background: var(--input-bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--border-subtle);
+  box-shadow: none;
+}
+.input:focus, .textarea:focus, .select:focus, .search-field input:focus {
+  background: var(--input-bg);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+/* ---------- 4. Контент: карточки и панели — плотная поверхность ---------- */
+.panel, .stat-card, .settings-card, .world-mini,
+.character-card, .catalog-item-card, .theme-option,
+.dnd-sheet-card, .dnd-reference-card, .dnd-rule-card,
+.dice-panel, .dice-history, .tree-shell, .map-shell,
+.location-card, .lore-card, .faction-card, .timeline-card,
+.book-card, .note-card, .rpg-section, .calendar-sky-card,
+.language-card, .genre-card, .onb-style, .onb-pattern,
+.pattern-option, .menu-config-group, .relations-canvas {
+  background: var(--content-surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--border-card, var(--border-subtle));
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card-soft);
+}
+@media (hover: hover) and (pointer: fine) {
+  .character-card:hover, .catalog-item-card:hover, .stat-card:hover, .world-mini:hover,
+  .location-card:hover, .lore-card:hover, .faction-card:hover, .timeline-card:hover,
+  .book-card:hover, .note-card:hover, .language-card:hover, .genre-card:hover,
+  .onb-style:hover, .onb-pattern:hover, .theme-option:hover, .pattern-option:hover,
+  .dnd-sheet-card:hover, .calendar-sky-card:hover {
+    background: var(--content-surface-hover);
+    border-color: color-mix(in srgb, var(--accent) 30%, var(--border-card));
+    box-shadow: var(--shadow-card-hover);
+    transform: translateY(-2px);
+  }
+  /* рабочие полотна не «парят» — только контентные карточки */
+  .panel:hover, .settings-card:hover, .rpg-section:hover, .tree-shell:hover,
+  .map-shell:hover, .dnd-reference-card:hover, .dnd-rule-card:hover,
+  .dice-panel:hover, .dice-history:hover {
+    background: var(--content-surface);
+    border-color: var(--border-card, var(--border-subtle));
+    box-shadow: var(--shadow-card-soft);
+    transform: none;
+  }
+}
+/* активные плитки выбора — акцентная рамка, без свечения */
+.theme-option.active, .genre-card.active, .onb-style.active,
+.onb-pattern.active, .pattern-option.active {
+  background: color-mix(in srgb, var(--accent) 9%, var(--content-surface));
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: none;
+}
+
+/* ---------- 5. Данные: строки списков — плоско ---------- */
+.relation-row, .rpg-fighter, .rpg-session, .backlink {
+  background: color-mix(in srgb, var(--bg-primary) 45%, var(--content-surface));
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--border-subtle);
+  box-shadow: none;
+}
+.rpg-fighter.is-current, .relation-filter.is-active, .calendar-chip.is-active {
+  background: color-mix(in srgb, var(--accent) 12%, var(--content-surface));
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+/* ---------- 6. Навигация: активный пункт проще ---------- */
+.nav-item.active {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 22%, transparent);
+  box-shadow: none;
+}
+/* фирменная золотая полоска слева из base.css остаётся */
+
+/* ---------- 7. Поповер без «хвостика» ---------- */
+.create-popover { border-radius: var(--radius-lg); }
+.create-popover::before { display: none; }
+
+/* ---------- 8. Единое кольцо фокуса ---------- */
+.btn:focus-visible, .icon-btn:focus-visible, .nav-item:focus-visible,
+.chip:focus-visible, .stat-card:focus-visible, .character-card:focus-visible,
+.location-card:focus-visible, .faction-card:focus-visible, .book-card:focus-visible,
+.note-card:focus-visible, .lore-card:focus-visible, .catalog-item-card:focus-visible,
+.theme-option:focus-visible, .pattern-option:focus-visible,
+.form-index-link:focus-visible, .link-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- 9. View Transitions (см. transitions.js) ---------- */
+.vt-page { view-transition-name: page; }
+/* во время снимка лист и подложку двигает сам переход, а не их CSS-вход */
+html.vt-drawer .drawer,
+html.vt-drawer .overlay { animation: none; }
+
+/* ---------- 9a. Подложка окна без полноэкранного blur ----------
+   blur(8px) на весь экран — самая дорогая поверхность в приложении: именно
+   она давала рывок при открытии листа и модалки. Обычная затемнённая
+   подложка рисуется на порядок дешевле, а карточка листа не «плавает». */
+.overlay {
+  background: rgba(4, 9, 13, .76);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html[data-theme="light"] .overlay { background: rgba(48, 36, 19, .34); }
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
+  ::view-transition-old(page) { animation: vt-page-out .2s ease both; }
+  ::view-transition-new(page) { animation: vt-page-in .26s cubic-bezier(.22, .61, .36, 1) both; }
+  @keyframes vt-page-out { to { opacity: 0; transform: translateY(-8px); } }
+  @keyframes vt-page-in { from { opacity: 0; transform: translateY(12px); } }
+  ::view-transition-new(sheet-panel) { animation: vt-sheet-in .3s cubic-bezier(.22, .61, .36, 1) both; }
+  ::view-transition-old(sheet-panel) { animation: vt-sheet-out .22s ease both; }
+  @keyframes vt-sheet-in { from { transform: translateX(48px); opacity: 0; } }
+  @keyframes vt-sheet-out { to { transform: translateX(48px); opacity: 0; } }
+  ::view-transition-group(sheet-hero), ::view-transition-group(sheet-title) {
+    animation-duration: .3s;
+    animation-timing-function: cubic-bezier(.22, .61, .36, 1);
+  }
+  ::view-transition-old(sheet-hero), ::view-transition-new(sheet-hero) { object-fit: cover; }
+}
+/* там, где есть View Transitions, ступенчатый glass-rise не нужен —
+   вход страницы делает переход, а не 30 параллельных анимаций */
+@supports (view-transition-name: none) {
+  .view .panel, .view .stat-card, .view .settings-card, .view .world-mini,
+  .view .character-card, .view .catalog-item-card, .view .dnd-sheet-card,
+  .view .tree-shell, .view .map-shell, .view .location-card, .view .lore-card,
+  .view .faction-card, .view .timeline-card, .view .book-card, .view .note-card,
+  .view .rpg-section, .view .calendar-sky-card, .view .relations-canvas {
+    animation: none;
+  }
+}
+
+/* ---------- 10. Опционально: перф длинных списков ----------
+   Раскомментировать после проверки на 500+ героях:
+   .card-grid > .character-card, .location-grid > .location-card {
+     content-visibility: auto;
+     contain-intrinsic-size: auto 340px;
+   } */

@@ -31,6 +31,7 @@
       document.documentElement.dataset.theme = savedTheme;
       document.documentElement.removeAttribute('data-palette');
     }
+    if (localStorage.getItem('mifarium.sidebarRail') === '1') document.documentElement.classList.add('sidebar-rail');
     var savedFont = localStorage.getItem('mifarium.font') || 'forum';
     var validFonts = ['forum', 'manuscript', 'antiqua', 'modern', 'classic', 'script', 'compact'];
     var customFonts = [];
@@ -74,6 +75,10 @@
 <link rel="stylesheet" href="liquid-glass.css">
 <link rel="stylesheet" href="editor.css">
 <link rel="stylesheet" href="wiki.css">
+<!-- последний слой: типошкала 2026 и три уровня материала -->
+<link rel="stylesheet" href="modern.css">
+<link rel="stylesheet" href="bento.css">
+<link rel="stylesheet" href="rail.css">
 </head>
 <body>
 
@@ -591,6 +596,10 @@
 <script src="i18n.js"></script>
 <script src="art.js"></script>
 <script src="views.js"></script>
+<!-- bento-обзор: раскладывает главную после отрисовки -->
+<script src="bento.js"></script>
+<!-- сайдбар-рельс: кнопка сворачивания и подсказки -->
+<script src="rail.js"></script>
 <script src="pages.js"></script>
 <script src="tree.js"></script>
 <script src="calendar.js"></script>
@@ -605,5 +614,7 @@
 <script src="wiki.js"></script>
 <script src="onboarding.js"></script>
 <script src="mobile.js"></script>
+<!-- View Transitions: подключается последним, поверх публичного API MF -->
+<script src="transitions.js"></script>
 </body>
 </html>

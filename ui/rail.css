@@ -1,0 +1,114 @@
+/* =========================================================
+   Chronica — сайдбар-рельс 1.0
+   Сворачивает меню в 76px-рельс с иконками: ширина анимируется,
+   подписи и счётчики скрываются, у пунктов появляются подсказки.
+   Класс sidebar-rail ставится в <head> ещё до первой отрисовки,
+   чтобы не было прыжка при загрузке. Откат: убрать <link> и скрипт.
+   ========================================================= */
+
+.sidebar,
+.main-wrap {
+  transition: width .24s cubic-bezier(.2, .7, .3, 1), margin-left .24s cubic-bezier(.2, .7, .3, 1);
+}
+
+/* ---------- Кнопка-переключатель: нижняя строка сайдбара ---------- */
+.sidebar-rail-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: calc(100% - 24px);
+  margin: 0 12px 8px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--muted-2);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--transition), background var(--transition), border-color var(--transition);
+}
+.sidebar-rail-toggle:hover,
+.sidebar-rail-toggle:focus-visible {
+  color: var(--text);
+  background: var(--hover);
+  border-color: var(--border-subtle);
+}
+.sidebar-rail-toggle .icon {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  transition: transform .24s cubic-bezier(.2, .7, .3, 1);
+}
+
+@media (max-width: 980px) {
+  .sidebar-rail-toggle { display: none; }
+}
+
+/* ---------- Рельс ---------- */
+@media (min-width: 981px) {
+  html.sidebar-rail { --sidebar-w: 76px; }
+
+  html.sidebar-rail .brand-words,
+  html.sidebar-rail .brand-sub,
+  html.sidebar-rail .nav-label,
+  html.sidebar-rail .nav-count,
+  html.sidebar-rail .save-state-text,
+  html.sidebar-rail .sidebar-version,
+  html.sidebar-rail .sidebar-signature,
+  html.sidebar-rail .sidebar-rule { display: none; }
+
+  html.sidebar-rail .brand {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    padding: 16px 0 12px;
+  }
+  html.sidebar-rail .brand-mark { width: 34px; height: 34px; }
+
+  html.sidebar-rail .sidebar-nav { padding-top: 2px; }
+  html.sidebar-rail .nav-group { margin-top: 10px; }
+  html.sidebar-rail .nav-group:first-child { margin-top: 2px; }
+
+  html.sidebar-rail .nav-item {
+    width: 44px;
+    margin: 3px auto;
+    padding: 10px 0;
+    justify-content: center;
+    gap: 0;
+  }
+  /* подпись пункта скрывается, но остаётся в дереве доступности */
+  html.sidebar-rail .nav-item > span:not(.nav-count) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  html.sidebar-rail .nav-item .icon { width: 19px; height: 19px; }
+  /* золотая полоска активного пункта в базовом слое абсолютная — в рельсе
+     она не нужна: активность читается фоном */
+  html.sidebar-rail .nav-item.active::before { display: none; }
+
+  html.sidebar-rail .sidebar-footer { padding-left: 0; padding-right: 0; align-items: center; }
+  html.sidebar-rail .save-state { justify-content: center; padding: 0; }
+  html.sidebar-rail .nav-settings { width: 44px; margin-left: auto; margin-right: auto; }
+  html.sidebar-rail .sidebar-rail-toggle {
+    justify-content: center;
+    width: 44px;
+    margin: 0 auto 8px;
+    padding: 9px 0;
+  }
+  html.sidebar-rail .sidebar-rail-toggle span { display: none; }
+  html.sidebar-rail .sidebar-rail-toggle .icon { transform: rotate(180deg); }
+}
+
+/* Рельс — это про мышь и клавиатуру; на тач-экранах узкой ширины
+   меню по-прежнему выезжает целиком (мобильный слой). */
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .main-wrap { transition: none; }
+}

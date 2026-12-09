@@ -220,6 +220,8 @@
       '<p class="settings-description">Если интерфейс подтормаживает на офисном ПК или старом ноутбуке, включите лёгкий режим: размытие стекла, свечение и анимации появления отключатся, а узоры и палитра останутся.</p>' +
       '<label class="settings-row" style="cursor:pointer"><div class="settings-row-copy"><strong>Лёгкий режим</strong><span>Меньше нагрузки на GPU. Настройка сохраняется для этого устройства; полные эффекты выглядят богаче.</span></div>' +
       '<span class="switch"><input type="checkbox" id="effectsLiteToggle"' + (MF.effectsLite() ? ' checked' : '') + '><span class="switch-track"></span></span></label>' +
+(MF.vt ? '<label class="settings-row" style="cursor:pointer"><div class="settings-row-copy"><strong>' + (MF.LANG === 'en' ? 'Smooth page transitions' : 'Плавная смена разделов') + '</strong><span>' + (MF.LANG === 'en' ? 'Sections and record sheets cross-fade instead of swapping instantly. Turn it off if you notice stutter on a weaker PC.' : 'Разделы и листы сменяются кроссфейдом вместо мгновенной подмены. Если на слабом ПК заметны рывки — выключите, станет мгновенно.') + '</span></div>' +
+'<span class="switch"><input type="checkbox" id="viewTransitionToggle"' + (MF.vt.isUserEnabled() ? ' checked' : '') + '><span class="switch-track"></span></span></label>' : '') +
       '</section>' +
 
       '<section class="panel settings-card"><div class="section-heading"><h2 class="section-title">' + MF.icon('i-moon') + 'Оформление</h2><span class="section-kicker">Палитра и шрифт</span></div>' +
@@ -428,6 +430,21 @@
       });
     }
     const effectsToggle = MF.$('#effectsLiteToggle');
+const vtToggle = MF.$('#viewTransitionToggle');
+if (vtToggle && MF.vt) {
+  vtToggle.addEventListener('change', function () {
+    MF.vt.setEnabled(vtToggle.checked);
+    if (MF.toast) MF.toast(
+      vtToggle.checked
+        ? (MF.LANG === 'en' ? 'Page transitions on' : 'Плавная смена разделов включена')
+        : (MF.LANG === 'en' ? 'Page transitions off' : 'Плавная смена разделов выключена'),
+      vtToggle.checked
+        ? (MF.LANG === 'en' ? 'Sections cross-fade.' : 'Разделы сменяются кроссфейдом.')
+        : (MF.LANG === 'en' ? 'Sections switch instantly.' : 'Разделы сменяются мгновенно, без лишних кадров.'),
+      'success'
+    );
+  });
+}
     if (effectsToggle) {
       effectsToggle.addEventListener('change', function () {
         MF.setEffectsLite(effectsToggle.checked);
