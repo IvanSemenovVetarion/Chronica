@@ -1139,6 +1139,6 @@ namespace Mifarium
 
     internal static class AppInfo
     {
-        public const string Version = "2.14.0";
+        public const string Version = "2.15.0";
     }
 }

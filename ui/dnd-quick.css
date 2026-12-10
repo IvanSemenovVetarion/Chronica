@@ -1,0 +1,114 @@
+/* =========================================================
+   Chronica — D&D quick actions 1.0
+   Быстрые действия прямо из листа персонажа:
+     • шесть бросков d20 + модификатор
+     • состояния (синхронизируются с фишкой на карте)
+     • «Применить» для заклинаний из листа с расходом ячеек
+   Подключать последним, после srd-ui.js и forms.js.
+   Откат: убрать <link> и <script>.
+   ========================================================= */
+
+/* ---------- быстрые броски в карточке листа ---------- */
+.dnd-quick-rolls { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin: 7px 0 2px; }
+.dnd-roll-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  padding: 4px 2px; border: 1px solid var(--line); border-radius: 5px;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  color: var(--muted); font-family: inherit; font-size: 9px; line-height: 1.15; cursor: pointer;
+  transition: border-color .16s ease, color .16s ease, background .16s ease, transform .12s ease;
+}
+.dnd-roll-btn b { color: var(--gold); font-size: 7px; font-weight: 700; letter-spacing: .05em; }
+.dnd-roll-btn span { font-variant-numeric: tabular-nums; }
+.dnd-roll-btn:hover { border-color: var(--gold); color: var(--text-strong); background: var(--active); transform: translateY(-1px); }
+.dnd-roll-btn:active { transform: translateY(0) scale(.97); }
+.dnd-roll-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- состояния ---------- */
+.dnd-cond-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 6px; }
+.dnd-cond {
+  padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--red, #cd7d72) 12%, transparent);
+  color: var(--text-strong); font-family: inherit; font-size: 8px; line-height: 1.5; cursor: pointer;
+}
+.dnd-cond:hover { border-color: var(--red, #cd7d72); }
+.dnd-cond-more {
+  width: 20px; height: 20px; display: grid; place-items: center;
+  border-radius: 99px; border: 1px dashed var(--line-strong);
+  background: transparent; color: var(--muted); font-size: 12px; line-height: 1; cursor: pointer;
+}
+.dnd-cond-more:hover { color: var(--gold); border-color: var(--gold); }
+.dnd-cond-menu {
+  margin-top: 6px; padding: 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 3px;
+  border: 1px solid var(--line); border-radius: 7px; background: var(--input-bg);
+  max-height: 190px; overflow-y: auto;
+}
+.dnd-cond-menu .dnd-cond { text-align: left; border-radius: 5px; font-size: 8px; }
+.dnd-cond-menu .dnd-cond.is-on { background: color-mix(in srgb, var(--red, #cd7d72) 20%, transparent); border-color: var(--red, #cd7d72); }
+
+/* ---------- заклинания ---------- */
+.dnd-cast-list { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.dnd-cast-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line);
+  background: var(--input-bg); color: var(--text); font-family: inherit; font-size: 8px; line-height: 1.5; cursor: pointer;
+}
+.dnd-cast-chip small { color: var(--muted-2); font-size: 7px; }
+.dnd-cast-chip:hover:not(.is-empty) { border-color: var(--gold); color: var(--gold-bright); }
+.dnd-cast-chip.is-empty { opacity: .42; cursor: not-allowed; }
+
+/* ---------- результат броска ---------- */
+.dnd-roll-popup {
+  position: fixed; left: 50%; bottom: 52px; z-index: 320;
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px 18px; border-radius: 14px;
+  border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  box-shadow: var(--shadow);
+  opacity: 0; pointer-events: none;
+  transform: translate(-50%, 12px) scale(.96);
+  transition: opacity .18s ease, transform .18s ease;
+}
+.dnd-roll-popup.is-open { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.dnd-roll-die {
+  width: 54px; height: 54px; display: grid; place-items: center;
+  border-radius: 12px; border: 1px solid var(--line-strong);
+  background: var(--input-bg); color: var(--text-strong);
+  font-family: var(--font-display); font-size: 26px; line-height: 1;
+}
+.dnd-roll-popup.is-open .dnd-roll-die { animation: diceRoll .6s cubic-bezier(.2, .7, .3, 1); }
+.dnd-roll-die.is-crit { color: #ffd700; border-color: #ffd700; box-shadow: 0 0 18px color-mix(in srgb, #ffd700 42%, transparent); }
+.dnd-roll-die.is-fail { color: #ff5a5a; border-color: #ff5a5a; }
+.dnd-roll-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dnd-roll-copy strong { color: var(--text-strong); font-size: 12px; font-weight: 600; }
+.dnd-roll-copy span { color: var(--muted); font-size: 11px; }
+@keyframes diceRoll {
+  0% { transform: rotate(0deg) scale(.5); opacity: 0; }
+  50% { transform: rotate(180deg) scale(1.18); }
+  100% { transform: rotate(360deg) scale(1); opacity: 1; }
+}
+
+/* крит и провал в панели кубов */
+.dice-result strong.is-crit { color: #ffd700; text-shadow: 0 0 12px color-mix(in srgb, #ffd700 45%, transparent); }
+.dice-result strong.is-fail { color: #ff5a5a; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dnd-roll-popup { transition: none; }
+  .dnd-roll-popup.is-open .dnd-roll-die { animation: none; }
+  .dnd-roll-btn:hover { transform: none; }
+}
+@media (max-width: 560px) {
+  .dnd-quick-rolls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dnd-roll-popup { left: 12px; right: 12px; transform: translateY(12px); }
+  .dnd-roll-popup.is-open { transform: translateY(0); }
+}
+
+/* ---------- быстрый урон/лечение в меню фишки ---------- */
+.rpg-token-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 6px; }
+.rpg-token-quick .btn { min-height: 26px; padding: 3px 0; font-size: 10px; line-height: 1; }
+.rpg-token-quick .btn[data-token-quick^="-"] { color: var(--red, #cd7d72); border-color: color-mix(in srgb, var(--red, #cd7d72) 30%, transparent); }
+.rpg-token-quick .btn[data-token-quick^="+"] { color: var(--green, #7fac8d); border-color: color-mix(in srgb, var(--green, #7fac8d) 30%, transparent); }
+.rpg-token-quick .btn:hover { background: var(--hover); }
+
+/* ---------- кнопка печати листа ---------- */
+.dnd-quick-foot { display: flex; justify-content: flex-end; margin-top: 7px; }
+.dnd-quick-foot .btn { min-height: 26px; padding: 3px 9px; font-size: 8px; }

@@ -1,0 +1,55 @@
+/* =========================================================
+   Chronica — custom classes & races 1.0
+   Свои классы и народы для листов D&D: данные в
+   data.customClasses / data.customRaces, вкладка «Свои» на
+   странице D&D, подстановка в форму листа.
+   Подключать последним. Откат: убрать <link> и <script>
+   (dnd.js терпит отсутствие MF.renderDndCustom).
+   ========================================================= */
+
+.dnd-custom-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 900px) {
+  .dnd-custom-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.dnd-custom-card { padding: 16px 18px 18px; }
+.dnd-custom-card h3 {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--text-strong);
+}
+.dnd-custom-hint {
+  margin: 0 0 12px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.dnd-custom-form { display: grid; gap: 8px; }
+.dnd-custom-form .input, .dnd-custom-form .select { width: 100%; }
+.dnd-custom-form .select { padding-right: 28px; }
+.dnd-custom-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; }
+.dnd-custom-form textarea.input { min-height: 64px; resize: vertical; }
+.dnd-custom-form .btn { justify-self: start; }
+
+.dnd-custom-list { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.dnd-custom-list li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--input-bg);
+}
+.dnd-custom-copy { min-width: 0; display: grid; gap: 2px; }
+.dnd-custom-copy strong { font-size: 13px; color: var(--text-strong); }
+.dnd-custom-copy small { font-size: 11px; color: var(--muted); line-height: 1.5; }
+.dnd-custom-empty { font-size: 12px; color: var(--muted-2); }

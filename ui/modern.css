@@ -85,14 +85,14 @@ html[data-theme="light"] .btn.btn-primary:hover { background: color-mix(in srgb,
 /* ---------- 3. Поля: плотные, без стекла и внутренней «грани» ---------- */
 .input, .textarea, .select, .select-compact,
 .search-field input, .tree-search input, .storage-path {
-  background: var(--input-bg);
+  background-color: var(--input-bg);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   border: 1px solid var(--border-subtle);
   box-shadow: none;
 }
 .input:focus, .textarea:focus, .select:focus, .search-field input:focus {
-  background: var(--input-bg);
+  background-color: var(--input-bg);
   border-color: var(--accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
 }

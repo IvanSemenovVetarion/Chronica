@@ -246,6 +246,8 @@
           return '<article class="dnd-rule-card"><h3>' + MF.esc(MF.dndLabel(rule, 'title')) + '</h3><p>' + MF.esc(MF.dndLabel(rule, 'text')) + '</p></article>';
         }).join('') + '</div>' +
         '<p class="dnd-disclaimer">' + MF.icon('i-info') + '<span>' + MF.t('Правила D&D принадлежат Wizards of the Coast. Здесь приведены краткие авторские памятки; для полного текста используйте официальные книги и dnd.su.') + '</span></p>';
+    } else if (tab === 'custom') {
+      content = MF.renderDndCustom ? MF.renderDndCustom() : '';
     } else {
       content = '<div class="dice-layout"><section class="dice-panel"><div class="dnd-section-head"><div><span class="dnd-kicker">' + MF.t('Броски') + '</span><h2>' + MF.t('Кубы D&D') + '</h2><p>' + MF.t('Бросьте стандартный куб или введите формулу, например 2d6+3.') + '</p></div></div>' +
         '<div class="dice-buttons">' + [4, 6, 8, 10, 12, 20, 100].map(function (sides) { return '<button class="dice-btn" data-dnd-roll="d' + sides + '">d' + sides + '</button>'; }).join('') + '</div>' +
@@ -257,7 +259,7 @@
     return '<div class="view dnd-page"><div class="page-head"><div class="page-head-main"><div class="eyebrow">' + MF.t('D&D Edition') + '</div><h1 class="page-title">' + MF.t('Игровой стол') + '</h1>' +
       '<p class="page-subtitle">' + MF.t('Листы D&D 5e и D&D 2024, стандартные народы, кампании, правила и кубы — в одном месте.') + '</p></div>' +
       '<div class="page-head-actions"><a class="btn btn-subtle" href="' + MF.DND_LINK + '" target="_blank" rel="noreferrer">' + MF.icon('i-external') + 'dnd.su</a><button class="btn btn-primary" data-action="new-dnd-sheet">' + MF.icon('i-plus') + MF.t('Новый лист') + '</button></div></div>' +
-      '<div class="dnd-tabs">' + tabButton('sheets', 'Листы') + tabButton('races', 'Расы') + tabButton('campaigns', 'Кампании') + tabButton('lore', 'Лор') + tabButton('rules', 'Правила') + tabButton('dice', 'Кубы') + '</div>' +
+      '<div class="dnd-tabs">' + tabButton('sheets', 'Листы') + tabButton('races', 'Расы') + tabButton('campaigns', 'Кампании') + tabButton('lore', 'Лор') + tabButton('rules', 'Правила') + tabButton('dice', 'Кубы') + (MF.renderDndCustom ? tabButton('custom', 'Свои') : '') + '</div>' +
       '<div class="dnd-content">' + content + '</div></div>';
   };
 

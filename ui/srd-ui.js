@@ -886,6 +886,10 @@
         '<div class="rpg-token-menu-hp"><input class="input" type="number" min="1" max="999" value="5" data-token-amount aria-label="Сколько">' +
         '<button type="button" class="btn btn-ghost btn-sm" data-token-damage>Урон</button>' +
         '<button type="button" class="btn btn-soft btn-sm" data-token-heal>Исцелить</button></div>' +
+      '<div class="rpg-token-quick"><button type="button" class="btn btn-ghost btn-sm" data-token-quick="-5" title="Снять 5 хитов">−5</button>' +
+      '<button type="button" class="btn btn-ghost btn-sm" data-token-quick="-1" title="Снять 1 хит">−1</button>' +
+      '<button type="button" class="btn btn-ghost btn-sm" data-token-quick="1" title="Вернуть 1 хит">+1</button>' +
+      '<button type="button" class="btn btn-ghost btn-sm" data-token-quick="5" title="Вернуть 5 хитов">+5</button></div>' +
         '<div class="rpg-token-menu-cond">' + MF.DND_CONDITIONS.map(function (condition) {
           return '<button type="button" class="rpg-cond-chip' + (token.conditions.indexOf(condition.id) !== -1 ? ' is-on' : '') + '" data-token-cond="' + condition.id + '" title="' + MF.esc(condition.rule) + '">' + MF.esc(condition.label) + '</button>';
         }).join('') + '</div>' +
@@ -896,17 +900,27 @@
       menu.style.top = Math.min(window.innerHeight - rect.height - 12, Math.max(12, y)) + 'px';
 
       const amount = function () { return Math.max(1, Math.round(Number(menu.querySelector('[data-token-amount]').value) || 0)); };
-      const applyHp = function (delta) {
+      const applyHp = function (delta, keepOpen) {
         if (!token.maxHp) { MF.toast('Хиты не заданы', 'Укажите максимум хитов в листе персонажа.', 'info'); return; }
         token.hp = Math.max(0, Math.min(token.maxHp, (Number(token.hp) || 0) + delta));
         if (token.hp === 0 && token.conditions.indexOf('unconscious') === -1) token.conditions.push('unconscious');
         if (token.hp > 0) token.conditions = token.conditions.filter(function (id) { return id !== 'unconscious'; });
         if (MF.saveNow) MF.saveNow().catch(function () {});
+        if (keepOpen) {
+          /* быстрые кнопки: меню не закрываем, чтобы досчитать серию ударов */
+          const label = menu.querySelector('.rpg-token-menu-head small');
+          if (label) label.textContent = token.hp + ' / ' + token.maxHp + (token.ac ? ' · КД ' + token.ac : '');
+          MF.renderCurrentPage({ keepScroll: true });
+          return;
+        }
         closeMenu();
         MF.renderCurrentPage({ keepScroll: true });
       };
       menu.querySelector('[data-token-damage]').addEventListener('click', function () { applyHp(-amount()); });
       menu.querySelector('[data-token-heal]').addEventListener('click', function () { applyHp(amount()); });
+      Array.prototype.slice.call(menu.querySelectorAll('[data-token-quick]')).forEach(function (button) {
+        button.addEventListener('click', function () { applyHp(Number(button.getAttribute('data-token-quick')) || 0, true); });
+      });
       const setMax = menu.querySelector('[data-token-setmax]');
       if (setMax) setMax.addEventListener('click', function () {
         const max = Math.max(1, Math.round(Number(menu.querySelector('[data-token-max]').value) || 0));
@@ -945,6 +959,8 @@
 
     MF.$$('[data-rpg-token]').forEach(function (el) {
       let dragging = false;
+    let startX = 0;
+    let startY = 0;
       const wrapper = el.closest('.rpg-token-wrap') || el;
       const move = function (event) {
         if (!dragging) return;
@@ -957,7 +973,7 @@
         wrapper.dataset.x = String(Math.round(x));
         wrapper.dataset.y = String(Math.round(y));
       };
-      const finish = function () {
+      const finish = function (event) {
         if (!dragging) return;
         dragging = false;
         el.classList.remove('is-dragging');
@@ -970,12 +986,19 @@
         }
         window.removeEventListener('pointermove', move);
         window.removeEventListener('pointerup', finish);
+      /* короткий клик без перетаскивания открывает панель фишки */
+      if (event && Math.abs(event.clientX - startX) < 5 && Math.abs(event.clientY - startY) < 5) {
+        const clicked = (t.tokens || []).find(function (item) { return item.id === id; });
+        if (clicked) openMenu(clicked, event.clientX, event.clientY);
+      }
       };
       el.addEventListener('pointerdown', function (event) {
         if (event.button !== 0) return;
         event.preventDefault();
         event.stopPropagation();
         dragging = true;
+      startX = event.clientX;
+      startY = event.clientY;
         el.classList.add('is-dragging');
         window.addEventListener('pointermove', move);
         window.addEventListener('pointerup', finish);
